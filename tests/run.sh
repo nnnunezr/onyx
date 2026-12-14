@@ -12,6 +12,10 @@ swiftc -target arm64-apple-macos14.0 -sdk "$(xcrun --show-sdk-path)" \
     "$DIR/Sources/Core/TabReorder.swift" \
     "$DIR/Sources/Core/DownloadSpeed.swift" \
     "$DIR/Sources/Core/SiteZoom.swift" \
+    "$DIR/Sources/Core/FilterList.swift" \
+    "$DIR/Sources/Core/SearchBangs.swift" \
+    "$DIR/Sources/Core/KeyShortcut.swift" \
+    "$DIR/Sources/Core/OnyxTheme.swift" \
     "$DIR/Sources/Support/ErrorPage.swift" \
     "$DIR/Sources/Passwords/PasswordVault.swift" \
     "$DIR/Sources/Support/JavaScript.swift" \

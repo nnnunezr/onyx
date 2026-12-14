@@ -22,7 +22,7 @@ extension BrowserController {
     
     func sendSettingsPayload(to webView: WKWebView) {
         let defaults = UserDefaults.standard
-        let startup = defaults.string(forKey: "OnyxStartupBehavior") ?? "startpage"
+        let startup = startupBehavior
         let showBookmarks = defaults.object(forKey: "OnyxShowBookmarksBar") as? Bool ?? true
         let newsEnabled = defaults.object(forKey: "OnyxNewsEnabled") as? Bool ?? true
         let offerSavePasswords = defaults.object(forKey: "OnyxOfferSavePasswords") as? Bool ?? true
@@ -50,6 +50,12 @@ extension BrowserController {
             "offerSavePasswords": offerSavePasswords,
             "downloadsPath": downloadsPath,
             "isDefaultBrowser": DefaultBrowser.isDefault,
+            "shortcuts": shortcutList,
+            "bangs": customBangs.sorted { $0.key < $1.key }.map { ["key": $0.key, "url": $0.value] },
+            "themes": OnyxTheme.all.map { ["id": $0.id, "name": $0.name, "accent": OnyxTheme.css($0.accent), "chrome": OnyxTheme.css($0.chrome)] },
+            "theme": theme.id,
+            "verticalTabs": isVerticalTabs,
+            "compactMode": isCompactMode,
             "profiles": profList,
             "activeProfileId": activeProfile.id,
             "appVersion": appVersionString,
@@ -106,7 +112,7 @@ extension BrowserController {
                 return ["title": String(title.prefix(40)), "url": url.absoluteString]
             }
             if let data = try? JSONSerialization.data(withJSONObject: clean) {
-                defaults.set(data, forKey: "OnyxStartPins")
+                defaults.set(data, forKey: pinsKey(for: profileID(owning: webView)))
                 OnyxLog.persistence.notice("saved \(clean.count, privacy: .public) start page pins")
             } else {
                 OnyxLog.persistence.error("could not encode start page pins")
@@ -122,6 +128,48 @@ extension BrowserController {
                 OnyxLog.persistence.notice("saved start page layout")
             } else {
                 OnyxLog.persistence.error("rejected malformed start page layout")
+            }
+            
+        case "addBang":
+            if let key = (dict["key"] as? String).flatMap(SearchBangs.key),
+               let template = (dict["url"] as? String).flatMap(SearchBangs.template) {
+                var bangs = customBangs
+                bangs[key] = template
+                defaults.set(bangs, forKey: "OnyxBangs")
+            } else {
+                showVaultToastHUD(icon: "exclamationmark.triangle.fill", title: "BANG NOT SAVED", message: "Use letters for the bang and an address containing %s")
+            }
+            
+        case "removeBang":
+            if let key = dict["key"] as? String {
+                var bangs = customBangs
+                bangs.removeValue(forKey: key)
+                defaults.set(bangs, forKey: "OnyxBangs")
+            }
+            
+        case "recordShortcut":
+            if let id = dict["id"] as? String {
+                recordShortcut(for: id) { [weak self] in
+                    if let webView = webView { self?.sendSettingsPayload(to: webView) }
+                }
+            }
+            
+        case "resetShortcuts":
+            resetShortcuts()
+            
+        case "setTheme":
+            if let id = dict["id"] as? String {
+                setTheme(id)
+            }
+            
+        case "setVerticalTabs":
+            if let enabled = dict["enabled"] as? Bool {
+                setVerticalTabs(enabled)
+            }
+            
+        case "setCompactMode":
+            if let enabled = dict["enabled"] as? Bool {
+                setCompactMode(enabled)
             }
             
         case "setStartup":
@@ -196,9 +244,20 @@ extension BrowserController {
     
     /// Pushes saved pins to the start page; nothing saved yet leaves its built-in defaults.
     /// Always sent (null when nothing is saved) so the page can restore its local backup.
-    func startPagePinsScript() -> String? {
-        let json = UserDefaults.standard.data(forKey: "OnyxStartPins").flatMap { String(data: $0, encoding: .utf8) } ?? "null"
+    func startPagePinsScript(for webView: WKWebView) -> String? {
+        let json = UserDefaults.standard.data(forKey: pinsKey(for: profileID(owning: webView))).flatMap { String(data: $0, encoding: .utf8) } ?? "null"
         return "if (window.setPins) window.setPins(\(json));"
+    }
+    
+    /// Each workspace has its own Pinned list. Personal keeps the original key, so the pins saved
+    /// before workspaces had their own stay there.
+    func pinsKey(for profileID: String) -> String {
+        profileID == "personal" ? "OnyxStartPins" : "OnyxStartPins.\(profileID)"
+    }
+    
+    /// The workspace a web view belongs to: a background workspace's tab, else the open one.
+    func profileID(owning webView: WKWebView?) -> String {
+        profileTabs.first { $0.value.contains { $0.webView === webView } }?.key ?? activeProfile.id
     }
     
     /// Whether the first-run card was dismissed, and the current search engine for its picker.

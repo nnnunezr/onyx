@@ -179,6 +179,7 @@ extension BrowserController {
         popover.contentViewController = controller
         
         let anchor = (downloadsButton.isHidden || downloadsButton.window == nil) ? extensionsButton! : downloadsButton!
+        revealChrome(animated: false)
         popover.show(relativeTo: anchor.bounds, of: anchor, preferredEdge: .maxY)
         if let popWin = container.window {
             popWin.isOpaque = false

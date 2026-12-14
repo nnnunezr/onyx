@@ -200,6 +200,7 @@ extension BrowserController {
         popover.contentViewController = vc
         self.extensionsPopover = popover
         
+        revealChrome(animated: false)
         popover.show(relativeTo: extensionsButton.bounds, of: extensionsButton, preferredEdge: .maxY)
         if let popWin = container.window {
             popWin.isOpaque = false

@@ -1718,6 +1718,10 @@
     cursor: pointer;
   }
   .pin-field.wide { grid-column: 1 / -1; }
+  .workspace-card.dragging { opacity: 0.4; }
+  .workspace-card.drop-target { border-color: var(--accent, rgba(147, 197, 253, 0.8)); }
+  .deck-tab-btn.active { box-shadow: inset 0 -2px 0 var(--accent, rgba(255, 255, 255, 0.5)), 0 1px 4px rgba(0, 0, 0, 0.35); }
+  body { transition: background-color 280ms ease; }
   .onboarding {
     width: 100%;
     display: grid;
@@ -1862,7 +1866,7 @@
       </select>
     </div>
     <div class="onboarding-step">
-      <span>Make it yours: the pencil on a card edits it, the Workspaces and News tabs drag, ⌘T opens a tab.</span>
+      <span>Make it yours: add your own cards, drag to reorder, the pencil edits them, ⌘T opens a tab.</span>
     </div>
   </section>
 
@@ -1894,6 +1898,7 @@
 
       <!-- Contextual Header Meta / Actions -->
       <div class="deck-actions">
+        <button type="button" class="pins-edit-btn" id="ws-add-btn">Add card</button>
         <!-- News Category Pills & Refresh (hidden by default) -->
         <div class="news-header-meta" id="deck-news-meta" style="display: none;">
           <div class="news-status-pill" id="news-status-pill" title="Live news automatically updated daily">
@@ -1924,6 +1929,7 @@
         <label class="pin-field wide"><span>Address</span><input id="ws-url" type="text" placeholder="github.com" autocomplete="off" spellcheck="false"></label>
         <div class="pin-form-actions">
           <span class="pin-form-error" id="ws-form-error" role="alert"></span>
+          <button type="button" class="pin-btn" id="ws-remove">Remove</button>
           <button type="button" class="pin-btn" id="ws-reset">Reset</button>
           <button type="button" class="pin-btn" id="ws-cancel">Cancel</button>
           <button type="submit" class="pin-btn primary">Save</button>
@@ -3439,6 +3445,33 @@
   const pinUrl = document.getElementById('pin-url');
   const pinError = document.getElementById('pin-form-error');
 
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  // Re-renders a grid, sliding each item from where it was; new ones grow in.
+  function flip(grid, render) {
+    const before = new Map();
+    grid.querySelectorAll('[data-key]').forEach(el => before.set(el.dataset.key, el.getBoundingClientRect()));
+    render();
+    if (calm.matches || !before.size) return;
+    grid.querySelectorAll('[data-key]').forEach(el => {
+      const was = before.get(el.dataset.key);
+      const now = el.getBoundingClientRect();
+      if (!was) {
+        el.animate([{ opacity: 0, transform: 'scale(0.8)' }, { opacity: 1, transform: 'none' }], { duration: 340, easing: 'cubic-bezier(0.175, 0.885, 0.32, 1.275)' });
+      } else if (was.left !== now.left || was.top !== now.top) {
+        el.animate([{ transform: 'translate(' + (was.left - now.left) + 'px, ' + (was.top - now.top) + 'px)' }, { transform: 'none' }], { duration: 360, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' });
+      }
+    });
+  }
+
+  // Theme colors, pushed by Onyx after each load and remembered so the next load starts in them.
+  window.setOnyxTheme = function(theme) {
+    if (!theme) return;
+    document.documentElement.style.setProperty('--bg', theme.page);
+    document.documentElement.style.setProperty('--accent', theme.accent);
+    try { localStorage.setItem('onyx-theme', JSON.stringify(theme)); } catch (e) {}
+  };
+  try { window.setOnyxTheme(JSON.parse(localStorage.getItem('onyx-theme') || 'null')); } catch (e) {}
+
   function pinHost(url) {
     try { return new URL(url).hostname.replace(/^www\./, ''); } catch (e) { return ''; }
   }
@@ -3483,6 +3516,9 @@
   }
 
   function renderPins() {
+    flip(pinsGrid, drawPins);
+  }
+  function drawPins() {
     pinsGrid.textContent = '';
     pinsGrid.classList.toggle('editing', pinsEditing);
     pins.forEach((pin, index) => {
@@ -3491,6 +3527,7 @@
       item.href = pin.url;
       item.title = pin.title + ' · ' + pinHost(pin.url);
       item.dataset.index = String(index);
+      item.dataset.key = pin.url;
       item.draggable = pinsEditing;
 
       const tile = document.createElement('div');
@@ -3657,17 +3694,26 @@
   let deckOrder = DECK_TABS.slice();
   let editingWorkspace = null;
 
-  // Cards stay in place and tabs stay known: anything missing or invalid falls back to defaults.
+  const MAX_CARDS = 12;
+
+  // Saved cards are kept in their order, including none at all; unknown tabs and broken cards are
+  // dropped, and a missing layout means the defaults.
   function sanitizeLayout(raw) {
     if (!raw || typeof raw !== 'object') return null;
-    const saved = Array.isArray(raw.workspaces) ? raw.workspaces : [];
-    const cards = DEFAULT_WORKSPACES.map(def => {
-      const s = saved.find(w => w && w.id === def.id);
-      const url = s && normalizePinURL(s.url);
-      const title = s && typeof s.title === 'string' ? s.title.trim().slice(0, 40) : '';
-      if (!url || !title) return { ...def };
-      return { id: def.id, title, desc: typeof s.desc === 'string' ? s.desc.trim().slice(0, 60) : '', url };
-    });
+    let cards = DEFAULT_WORKSPACES.map(w => ({ ...w }));
+    if (Array.isArray(raw.workspaces)) {
+      const seen = new Set();
+      cards = [];
+      for (const s of raw.workspaces) {
+        const url = s && normalizePinURL(s.url);
+        const title = s && typeof s.title === 'string' ? s.title.trim().slice(0, 40) : '';
+        const id = s && typeof s.id === 'string' ? s.id.slice(0, 24) : '';
+        if (!url || !title || !id || seen.has(id)) continue;
+        seen.add(id);
+        cards.push({ id, title, desc: typeof s.desc === 'string' ? s.desc.trim().slice(0, 60) : '', url });
+        if (cards.length >= MAX_CARDS) break;
+      }
+    }
     const order = (Array.isArray(raw.order) ? raw.order : []).filter((k, i, a) => DECK_TABS.includes(k) && a.indexOf(k) === i);
     DECK_TABS.forEach(k => { if (!order.includes(k)) order.push(k); });
     return { workspaces: cards, order };
@@ -3710,16 +3756,26 @@
   const wsUrl = document.getElementById('ws-url');
   const wsError = document.getElementById('ws-form-error');
 
+  const addCardBtn = document.getElementById('ws-add-btn');
+  const wsReset = document.getElementById('ws-reset');
+  const wsRemove = document.getElementById('ws-remove');
+
   function renderWorkspaces() {
+    flip(wsGrid, drawWorkspaces);
+    addCardBtn.hidden = workspaces.length >= MAX_CARDS;
+  }
+  function drawWorkspaces() {
     wsGrid.textContent = '';
-    workspaces.forEach((ws) => {
+    workspaces.forEach((ws, index) => {
       const def = DEFAULT_WORKSPACES.find(d => d.id === ws.id);
       const host = pinHost(ws.url);
       // The hand-drawn icon belongs to the default site; another site gets its pin icon or a letter.
-      const path = host === pinHost(def.url) ? WS_ICONS[ws.id] : builtInIcon(host);
+      const path = def && host === pinHost(def.url) ? WS_ICONS[ws.id] : builtInIcon(host);
 
       const card = document.createElement('a');
       card.className = 'workspace-card';
+      card.dataset.key = ws.id;
+      card.draggable = true;
       card.href = ws.url;
       card.title = ws.title + ' · ' + host;
 
@@ -3764,19 +3820,45 @@
         triggerReaction('working', 3000);
         setTimeout(() => { OnyxBridge.openUrl(ws.url); }, 140);
       });
+      card.addEventListener('dragstart', (e) => {
+        card.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/x-onyx-card', String(index));
+      });
+      card.addEventListener('dragend', () => card.classList.remove('dragging'));
+      card.addEventListener('dragover', (e) => {
+        if (!e.dataTransfer.types.includes('text/x-onyx-card')) return;
+        e.preventDefault();
+        card.classList.add('drop-target');
+      });
+      card.addEventListener('dragleave', () => card.classList.remove('drop-target'));
+      card.addEventListener('drop', (e) => {
+        e.preventDefault();
+        card.classList.remove('drop-target');
+        const from = parseInt(e.dataTransfer.getData('text/x-onyx-card'), 10);
+        if (isNaN(from) || from === index) return;
+        const [moved] = workspaces.splice(from, 1);
+        workspaces.splice(index, 0, moved);
+        saveLayout();
+        renderWorkspaces();
+      });
       wsGrid.appendChild(card);
     });
   }
 
+  // `id` null opens an empty form for a new card.
   function openWorkspaceForm(id) {
-    const ws = workspaces.find(w => w.id === id);
+    const ws = id === null ? { title: '', desc: '', url: '' } : workspaces.find(w => w.id === id);
     if (!ws) return;
     editingWorkspace = id;
     wsName.value = ws.title;
     wsDesc.value = ws.desc;
     wsUrl.value = ws.url;
     wsError.textContent = '';
+    wsReset.hidden = !DEFAULT_WORKSPACES.some(d => d.id === id);
+    wsRemove.hidden = id === null;
     wsForm.hidden = false;
+    if (!calm.matches) wsForm.animate([{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' });
     wsForm.scrollIntoView({ block: 'nearest' });
     wsName.focus();
     wsName.select();
@@ -3786,11 +3868,15 @@
     wsError.textContent = '';
     editingWorkspace = null;
   }
-  function replaceWorkspace(next) {
-    workspaces[workspaces.findIndex(w => w.id === next.id)] = next;
+  function commitWorkspaces() {
     saveLayout();
     closeWorkspaceForm();
     renderWorkspaces();
+  }
+  function replaceWorkspace(next) {
+    const index = workspaces.findIndex(w => w.id === next.id);
+    if (index < 0) workspaces.push(next); else workspaces[index] = next;
+    commitWorkspaces();
   }
   wsForm.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -3798,11 +3884,17 @@
     const title = wsName.value.trim().slice(0, 40);
     if (!title) { wsError.textContent = 'Enter a name'; wsName.focus(); return; }
     if (!url) { wsError.textContent = 'Enter a web address, like github.com'; wsUrl.focus(); return; }
-    replaceWorkspace({ id: editingWorkspace, title, desc: wsDesc.value.trim().slice(0, 60), url });
+    const id = editingWorkspace === null ? 'card-' + Date.now().toString(36) : editingWorkspace;
+    replaceWorkspace({ id, title, desc: wsDesc.value.trim().slice(0, 60), url });
   });
-  document.getElementById('ws-reset').addEventListener('click', () => {
+  wsReset.addEventListener('click', () => {
     replaceWorkspace({ ...DEFAULT_WORKSPACES.find(d => d.id === editingWorkspace) });
   });
+  wsRemove.addEventListener('click', () => {
+    workspaces = workspaces.filter(w => w.id !== editingWorkspace);
+    commitWorkspaces();
+  });
+  addCardBtn.addEventListener('click', () => openWorkspaceForm(null));
   document.getElementById('ws-cancel').addEventListener('click', closeWorkspaceForm);
   wsForm.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { e.stopPropagation(); closeWorkspaceForm(); }
@@ -4504,6 +4596,7 @@
 
       viewWorkspaces?.classList.add('hidden');
       viewNews?.classList.remove('hidden');
+      document.getElementById('ws-add-btn').style.display = 'none';
 
       if (metaNews) metaNews.style.display = 'flex';
 
@@ -4516,6 +4609,7 @@
 
       viewNews?.classList.add('hidden');
       viewWorkspaces?.classList.remove('hidden');
+      document.getElementById('ws-add-btn').style.display = '';
 
       if (metaNews) metaNews.style.display = 'none';
     }

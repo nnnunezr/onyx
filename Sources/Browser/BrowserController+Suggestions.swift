@@ -40,6 +40,7 @@ extension BrowserController {
         suggestionsPopover?.contentSize = NSSize(width: popoverWidth, height: popoverHeight)
         
         if suggestionsPopover?.isShown != true {
+            revealChrome(animated: false)
             suggestionsPopover?.show(relativeTo: searchContainer.bounds, of: searchContainer, preferredEdge: .maxY)
         }
     }

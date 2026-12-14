@@ -5,6 +5,9 @@ import WebKit
 extension BrowserController {
     private static let sessionDefaultsKey = "OnyxSessionTabs"
 
+    /// What to open at launch. Unset means restore: the browser remembers unless told otherwise.
+    var startupBehavior: String { UserDefaults.standard.string(forKey: "OnyxStartupBehavior") ?? "restore" }
+
     private struct SavedWorkspace: Codable {
         var urls: [String]
         var activeIndex: Int
@@ -111,7 +114,7 @@ extension BrowserController {
     @discardableResult
     func restoreSessionTabs(for profile: BrowserProfile) -> Bool {
         let fromLastSession = reopenLastSessionRequested
-        guard fromLastSession || UserDefaults.standard.string(forKey: "OnyxStartupBehavior") == "restore" else { return false }
+        guard fromLastSession || startupBehavior == "restore" else { return false }
         let source = fromLastSession
             ? loadSavedSession(forKey: BrowserController.lastSessionDefaultsKey)
             : loadSavedSession()

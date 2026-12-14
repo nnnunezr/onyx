@@ -9,7 +9,7 @@ extension BrowserController {
         // 0. Titlebar band: the strip across the top where the traffic lights sit. The system drags
         // the window from here, so nothing interactive lives in it (tabs that did were dragged
         // along with the window). It is plain drag area; the tab row starts below it.
-        let titlebarBand = TabBarView()
+        titlebarBand = TabBarView()
         titlebarBand.translatesAutoresizingMaskIntoConstraints = false
         titlebarBand.wantsLayer = true
         titlebarBand.layer?.backgroundColor = NSColor(red: 14/255.0, green: 14/255.0, blue: 17/255.0, alpha: 1.0).cgColor
@@ -32,6 +32,7 @@ extension BrowserController {
         tabBar.addSubview(tabSeparator)
         
         tabStack = NSStackView()
+        topTabStack = tabStack
         tabStack.translatesAutoresizingMaskIntoConstraints = false
         tabStack.orientation = .horizontal
         tabStack.spacing = 6
@@ -229,7 +230,8 @@ extension BrowserController {
         webContainerView.translatesAutoresizingMaskIntoConstraints = false
         webContainerView.wantsLayer = true
         webContainerView.layer?.backgroundColor = NSColor(red: 7/255.0, green: 7/255.0, blue: 9/255.0, alpha: 1.0).cgColor
-        contentView.addSubview(webContainerView)
+        // Under everything, so the bars can slide over the page in compact mode.
+        contentView.addSubview(webContainerView, positioned: .below, relativeTo: titlebarBand)
         // Above the page, not inside the bookmarks bar, so it still shows when that bar is hidden.
         contentView.addSubview(progressBar)
         
@@ -255,6 +257,16 @@ extension BrowserController {
         }
         tabBar.postsFrameChangedNotifications = true
         
+        chromeTopConstraint = tabBar.topAnchor.constraint(equalTo: belowTitlebar)
+        tabBarHeightConstraint = tabBar.heightAnchor.constraint(equalToConstant: 38)
+        setupSidebar(in: contentView)
+        webTopToBookmarks = webContainerView.topAnchor.constraint(equalTo: bookmarksBar.bottomAnchor)
+        webTopToTitlebar = webContainerView.topAnchor.constraint(equalTo: belowTitlebar)
+        webLeadingToSidebar = webContainerView.leadingAnchor.constraint(equalTo: sidebar.trailingAnchor)
+        webLeadingToEdge = webContainerView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor)
+        // The titlebar band stays on top: bars slide away underneath it.
+        contentView.addSubview(titlebarBand, positioned: .above, relativeTo: nil)
+        
         NSLayoutConstraint.activate([
             // Row 0: titlebar band (drag only), from the window top down to the titlebar's bottom edge
             titlebarBand.topAnchor.constraint(equalTo: contentView.topAnchor),
@@ -263,10 +275,10 @@ extension BrowserController {
             titlebarBand.bottomAnchor.constraint(equalTo: belowTitlebar),
             
             // Row 1: Tab row (38px, directly below the titlebar band)
-            tabBar.topAnchor.constraint(equalTo: belowTitlebar),
+            chromeTopConstraint,
             tabBar.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
             tabBar.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
-            tabBar.heightAnchor.constraint(equalToConstant: 38),
+            tabBarHeightConstraint,
             
             tabSeparator.bottomAnchor.constraint(equalTo: tabBar.bottomAnchor),
             tabSeparator.leadingAnchor.constraint(equalTo: tabBar.leadingAnchor),
@@ -341,13 +353,13 @@ extension BrowserController {
             manageBookmarksBtn.centerYAnchor.constraint(equalTo: bookmarksBar.centerYAnchor),
             
             progressBar.topAnchor.constraint(equalTo: webContainerView.topAnchor),
-            progressBar.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
+            progressBar.leadingAnchor.constraint(equalTo: webContainerView.leadingAnchor),
             progressBar.heightAnchor.constraint(equalToConstant: 2),
             progressConstraint,
             
             // Web Content Container
-            webContainerView.topAnchor.constraint(equalTo: bookmarksBar.bottomAnchor),
-            webContainerView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
+            webTopToBookmarks,
+            webLeadingToEdge,
             webContainerView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
             webContainerView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor)
         ])

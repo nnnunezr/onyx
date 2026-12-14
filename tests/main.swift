@@ -138,6 +138,49 @@ check(SiteZoom.clamped(1.0999999999) == 1.1, "zoom steps are rounded to 2 decima
 check(SiteZoom.updated([:], host: "finviz.com", zoom: 0.9) == ["finviz.com": 0.9], "zoom is saved for the host")
 check(SiteZoom.updated(["finviz.com": 0.9], host: "finviz.com", zoom: 1.0).isEmpty, "100% removes the saved entry")
 check(SiteZoom.updated(["a.com": 1.2], host: "", zoom: 2.0) == ["a.com": 1.2], "empty host (start page, file) saves nothing")
+// Filter list conversion
+func convert(_ lines: String) -> [[String: Any]] { FilterList.rules(from: lines) }
+func trigger(_ r: [String: Any]) -> [String: Any] { r["trigger"] as! [String: Any] }
+func action(_ r: [String: Any]) -> [String: String] { r["action"] as! [String: String] }
+let net = convert("||ads.example.com^$third-party")
+check(net.count == 1 && trigger(net[0])["url-filter"] as? String == "^[^:]+://+([^:/]+\\.)?ads\\.example\\.com[:/]", "host rule is anchored to the host")
+check((trigger(net[0])["load-type"] as? [String]) == ["third-party"] && (trigger(net[0])["resource-type"] as! [String]).contains("document"), "third-party rule blocks ad frames too")
+check(!(trigger(convert("/banner/ads.js")[0])["resource-type"] as! [String]).contains("document"), "a rule without third-party never blocks the page itself")
+let exc = convert("@@||good.com^$script,domain=a.com|~b.com\n||good.com^")
+check(action(exc[0])["type"] == "block" && action(exc[1])["type"] == "ignore-previous-rules", "exceptions come after blocks")
+check((trigger(exc[1])["if-domain"] as? [String]) == ["*a.com"] && (trigger(exc[1])["resource-type"] as? [String]) == ["script"], "domain and type options carry over")
+let frame = convert("||x.example^$subdocument")
+check((trigger(frame[0])["load-context"] as? [String]) == ["child-frame"], "subdocument only blocks frames")
+check(FilterList.urlFilter("/ad_*/img?x=1") == "/ad_.*/img\\?x=1", "wildcards and specials are converted")
+check(FilterList.urlFilter("|https://a.test/|") == "^https://a\\.test/$", "start and end anchors")
+let css = convert("example.com##.ad-box\n##.generic\nshop.com#@#.generic\nexample.org#@#.never")
+check(css.count == 2 && css.contains { (trigger($0)["if-domain"] as? [String]) == ["*example.com"] && action($0)["selector"] == ".ad-box" }, "site hiding rule")
+check(css.contains { (trigger($0)["unless-domain"] as? [String]) == ["*shop.com"] && action($0)["selector"] == ".generic" }, "hiding exception becomes unless-domain")
+let skipped = "! comment\n[Adblock Plus 2.0]\n||a.com^$csp=script-src\n||a.com^$redirect=noopjs\nb.com#?#.x:-abp-has(.y)\nb.com##+js(foo)\n##a{} body{background:url(//evil)}\n/ad[0-9]+/\nab\ngoogle.*##.x\n||ads.com^$domain=google.*"
+check(convert(skipped).isEmpty, "unsupported and unsafe rules are skipped, never widened")
+check(convert("##article:has(header:has(.sponsored))").isEmpty && convert("##li:has(.ad)").count == 1, "nested :has() is skipped, a single one is kept")
+check(convert((0..<65).map { "##.c\($0)" }.joined(separator: "\n")).count == 3, "selectors are grouped")
+// Sites with blocking off
+check(ShieldSites.covers(["example.com"], host: "WWW.Example.com") && ShieldSites.covers(["example.com"], host: "a.example.com"), "a site covers www and subdomains")
+check(!ShieldSites.covers(["example.com"], host: "badexample.com"), "lookalike host is not covered")
+check(ShieldSites.toggled([], host: "www.example.com") == ["example.com"] && ShieldSites.toggled(["example.com"], host: "a.example.com") == [], "toggle adds and removes")
+// Your own bangs
+check(SearchBangs.key(" !Jira ") == "jira" && SearchBangs.key("a b") == nil && SearchBangs.key("") == nil, "bang key is cleaned or refused")
+check(SearchBangs.template("jira.test/s?q=%s") == "https://jira.test/s?q=%s", "template gets https")
+check(SearchBangs.template("javascript:alert(%s)") == nil && SearchBangs.template("file:///%s") == nil && SearchBangs.template("https://a.test/") == nil, "only http(s) with %s")
+let bangs = ["j": "https://jira.test/s?q=%s"]
+check(SearchBangs.resolve("!j a&b c", custom: bangs)?.absoluteString == "https://jira.test/s?q=a%26b%20c", "leading bang searches, encoded")
+check(SearchBangs.resolve("login bug !J", custom: bangs)?.absoluteString == "https://jira.test/s?q=login%20bug", "trailing bang works")
+check(SearchBangs.resolve("!j", custom: bangs)?.absoluteString == "https://jira.test/", "bang alone opens the site")
+check(SearchBangs.resolve("!x hi", custom: bangs) == nil && SearchBangs.resolve("hello", custom: bangs) == nil, "unknown bang and plain text fall through")
+// Keyboard shortcuts
+let sc = KeyShortcut(key: "T", command: true, shift: true)
+check(sc.stored == "cmd+shift+t" && KeyShortcut(stored: sc.stored) == sc && sc.display == "⇧⌘T", "shortcut round trip")
+check(KeyShortcut(stored: "cmd++")?.key == "+" && KeyShortcut(stored: "hyper+a") == nil && KeyShortcut(stored: "") == nil, "plus key and junk")
+check(!KeyShortcut(key: "a").isUsable && !KeyShortcut(key: "a", option: true).isUsable && KeyShortcut(key: "a", control: true).isUsable, "needs command or control")
+check(KeyShortcut(key: "}", command: true, shift: true) == KeyShortcut(key: "}", command: true) && KeyShortcut(key: "t", command: true, shift: true).shift, "shift is part of a punctuation key")
+check(KeyShortcut(key: "\u{f702}", command: true).display == "⌘←" && KeyShortcut(key: "\u{7f}", command: true).display == "⌘⌫", "special keys have names")
+check(OnyxTheme.named("nope").id == "black" && OnyxTheme.css(0x0E0E11) == "#0E0E11", "theme fallback and css color")
 d.removePersistentDomain(forName: suite)
 try? FileManager.default.removeItem(at: scratchRecovery)
 print(fails == 0 ? "ALL PASS" : "\(fails) FAILED")

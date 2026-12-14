@@ -20,11 +20,15 @@
 
 | | |
 |---|---|
-| **Workspaces** | Each workspace keeps its own cookies and logins, so you can stay signed in to two accounts at once. Switch from the start page or the menu. |
-| **Start page you can edit** | Rename or re-point the workspace cards with the pencil, pin your own sites, and drag the Workspaces and News tabs into the order you want. |
-| **Tabs that move** | Drag a tab to reorder it, reopen a closed one with ⇧⌘T, and restore your last session from the File menu. |
+| **Workspaces** | Each workspace keeps its own cookies, logins and pinned sites, so you can stay signed in to two accounts at once. Switch from the start page or the menu. |
+| **Start page you can edit** | Add, remove, edit and drag your own cards, pin your own sites, and drag the Workspaces and News tabs into the order you want. |
+| **Themes** | Six dark themes (Onyx, Slate, Midnight, Forest, Plum, Ember) color the toolbar, tabs, start page and settings. |
+| **Vertical tabs and compact mode** | Run tabs down the left side (⌃⌘V), or hide the bars until the pointer reaches the top edge (⌃⌘C). |
+| **Your own shortcuts and bangs** | Change Onyx's keyboard shortcuts, and add search bangs like `!jira words` for any site. |
+| **Tabs that move** | Drag a tab to reorder it and reopen a closed one with ⇧⌘T. |
+| **Picks up where you left off** | Onyx reopens your last workspace and its tabs, at the same window size. Change it under Settings > On Startup. |
 | **Password vault** | Logins live in the macOS Keychain. Autofill only fills on the saved site and its subdomains, and you can import and export CSV. |
-| **Ad and tracker blocking** | Blocks a built-in list of third-party ad and tracker hosts and skips YouTube video ads. One switch in Settings turns it off. |
+| **Ad, tracker and cookie-banner blocking** | Uses [EasyList, EasyPrivacy and the EasyList Cookie List](https://easylist.to/) (CC BY-SA 3.0), refreshed every few days, and skips YouTube video ads. Turn it off for one site from the Shield button, or everywhere in Settings. |
 | **Downloads that show their progress** | A downloads panel with a bar, size and speed per file, and a notice when each one finishes. |
 | **Everyday tools** | Find in page, print and save as PDF, per-site zoom, a bookmarks bar, readable error pages, and a right-click menu with the usual links and images actions. |
 | **Your search engine** | DuckDuckGo, Google, Brave, Perplexity, Kagi or Bing. Type `!r` on the start page for an AI research chat. |
@@ -60,6 +64,9 @@ Requires an Apple silicon Mac on macOS 14 or later.
 | ⌘J | Downloads | ⇧⌘B | Show or hide bookmarks bar |
 | ⇧⌘P | Passwords | ⌘+ / ⌘− / ⌘0 | Zoom in / out / reset |
 | ⌘, | Settings | ⌘P / ⌘S | Print / save page |
+| ⌃⌘V | Vertical tabs | ⌃⌘C | Compact mode |
+
+Change any of Onyx's own shortcuts under Settings > Shortcuts & Bangs.
 
 ## Build from source
 

@@ -71,15 +71,17 @@ extension BrowserController {
             let engineJS = "if (window.setSearchEngine) window.setSearchEngine(\(JS.string(SearchEngines.current)));"
             webView.evaluateJavaScript(engineJS, completionHandler: nil)
             webView.evaluateJavaScript(startPageNewsScript(), completionHandler: nil)
-            if let pinsJS = startPagePinsScript() {
+            if let pinsJS = startPagePinsScript(for: webView) {
                 webView.evaluateJavaScript(pinsJS, completionHandler: nil)
             }
             webView.evaluateJavaScript(startPageLayoutScript(), completionHandler: nil)
             webView.evaluateJavaScript(startPageOnboardingScript(), completionHandler: nil)
+            webView.evaluateJavaScript(themeScript, completionHandler: nil)
         }
         scheduleSessionSave()
         
         if let url = webView.url, isSettingsURL(url) {
+            webView.evaluateJavaScript(themeScript, completionHandler: nil)
             sendSettingsPayload(to: webView)
         }
         
@@ -208,6 +210,12 @@ extension BrowserController {
     
     // MARK: - WKNavigationDelegate Policy Decisions & Download Handover
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, preferences: WKWebpagePreferences, decisionHandler: @escaping (WKNavigationActionPolicy, WKWebpagePreferences) -> Void) {
+        // Blocking turned off for this site: WebKit then skips the rule lists for that page load.
+        // A frame follows the page it sits in.
+        if isShieldOff(for: navigationAction.targetFrame?.isMainFrame == false ? webView.url : navigationAction.request.url) {
+            PrivateWebKit.set(preferences, key: "contentBlockersEnabled", setter: "_setContentBlockersEnabled:", value: false)
+        }
+        
         // ⌘-click or middle-click on a link: open it in a background tab (no opener relationship needed).
         // WebKit numbers the buttons 1 = left, 2 = right, 4 = middle.
         if navigationAction.navigationType == .linkActivated,

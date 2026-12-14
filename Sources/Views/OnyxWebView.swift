@@ -30,6 +30,30 @@ final class OnyxWebView: WKWebView {
         super.didCloseMenu(menu, with: event)
         contextInfo = nil
     }
+
+    private let quietKeys = QuietKeys()
+
+    /// AppKit sets the next responder (the superview) on every move, including into WebKit's own
+    /// full-screen window, so the quiet stop is slipped in here rather than after a move.
+    override var nextResponder: NSResponder? {
+        get { super.nextResponder }
+        set {
+            quietKeys.nextResponder = newValue
+            super.nextResponder = newValue == nil ? nil : quietKeys
+        }
+    }
+}
+
+/// Sits between the web view and its superview. A key the page did not claim comes back from
+/// WebKit and climbs to the window, which beeps; games read keys without claiming them, so every
+/// press beeped. Menu shortcuts were already offered the key before this point.
+private final class QuietKeys: NSResponder {
+    override func keyDown(with event: NSEvent) {
+        // Escape (leaving full screen), Tab (keyboard focus) and ⌘ / ⌃ combinations carry on.
+        if event.keyCode == 53 || event.keyCode == 48 || !event.modifierFlags.isDisjoint(with: [.command, .control]) {
+            super.keyDown(with: event)
+        }
+    }
 }
 
 /// Runs in Onyx's own content world in every frame, so pages can neither see the listener nor

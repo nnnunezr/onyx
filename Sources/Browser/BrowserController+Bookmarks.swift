@@ -25,13 +25,16 @@ extension BrowserController {
     func setBookmarksBarVisible(_ show: Bool) {
         let currentlyVisible = bookmarksBarHeightConstraint.constant > 0
         guard show != currentlyVisible else { return }
-        NSAnimationContext.runAnimationGroup { ctx in
+        NSAnimationContext.runAnimationGroup({ ctx in
             ctx.duration = 0.18
             Motion.prepare(ctx)
             ctx.timingFunction = CAMediaTimingFunction(controlPoints: 0.16, 1.0, 0.3, 1.0)
             self.bookmarksBarHeightConstraint.animator().constant = show ? 28 : 0
             self.bookmarksBar.animator().alphaValue = show ? 1.0 : 0.0
-        }
+        }, completionHandler: { [weak self] in
+            // Compact mode slides the bars by their total height, which just changed.
+            self?.applyChromeLayout(animated: false)
+        })
         UserDefaults.standard.set(show, forKey: "OnyxShowBookmarksBar")
     }
     
@@ -578,8 +581,10 @@ extension BrowserController {
         self.bookmarkManagerPopover = popover
         
         if let btn = manageBookmarksBtn {
+            revealChrome(animated: false)
             popover.show(relativeTo: btn.bounds, of: btn, preferredEdge: .maxY)
         } else {
+            revealChrome(animated: false)
             popover.show(relativeTo: bookmarksBar.bounds, of: bookmarksBar, preferredEdge: .maxY)
         }
         if let popWin = container.window {

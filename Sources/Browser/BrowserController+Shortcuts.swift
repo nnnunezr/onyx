@@ -19,7 +19,6 @@ extension BrowserController {
             let isPopover = String(describing: type(of: eventWindow)).contains("Popover")
             guard eventWindow === win || isPopover else { return event }
             let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
-            let key = event.charactersIgnoringModifiers?.lowercased()
             
             // Ctrl+Tab / Ctrl+Shift+Tab cycle tabs.
             if flags.contains(.control) && !flags.contains(.command) && event.keyCode == 48 {
@@ -29,26 +28,24 @@ extension BrowserController {
                 return nil
             }
             
-            // Reserved browser keys. Cmd+W goes through menuCloseTab, which knows about sheets.
-            let onlyCommand = flags.contains(.command) && !flags.contains(.control) && !flags.contains(.option)
-            guard onlyCommand else { return event }
-            if flags.contains(.shift) {
-                if key == "w" { win.performClose(nil); return nil }
-                if key == "t" { self.menuReopenClosedTab(); return nil }
-                return event
-            }
-            switch key {
-            case "w": self.menuCloseTab(); return nil
-            case "t": self.menuNewTab(); return nil
-            case "l", "r":
+            // Reserved browser keys, wherever the user bound them. Close Tab goes through
+            // menuCloseTab, which knows about sheets.
+            guard let pressed = KeyShortcut(event: event), pressed.command || pressed.control else { return event }
+            func bound(_ action: Selector) -> Bool { self.shortcuts(for: action).contains(pressed) }
+            if pressed == KeyShortcut(key: "w", command: true, shift: true) { win.performClose(nil); return nil }
+            if pressed == KeyShortcut(key: "q", command: true) { NSApp.terminate(nil); return nil }
+            if bound(#selector(BrowserController.menuCloseTab)) { self.menuCloseTab(); return nil }
+            if bound(#selector(BrowserController.menuNewTab)) { self.menuNewTab(); return nil }
+            if bound(#selector(BrowserController.menuReopenClosedTab)) { self.menuReopenClosedTab(); return nil }
+            let focuses = bound(#selector(BrowserController.menuFocusAddressBar))
+            if focuses || bound(#selector(BrowserController.menuReload)) {
                 // A WKWebView without a live process swallows key equivalents, so the menu would
                 // never see these. Live pages get them first, like any other key.
                 guard win.attachedSheet == nil, self.activeTab.needsReload || self.activeWebView.url == nil else { return event }
-                if key == "l" { self.menuFocusAddressBar() } else { self.reloadPage() }
+                if focuses { self.menuFocusAddressBar() } else { self.reloadPage() }
                 return nil
-            case "q": NSApp.terminate(nil); return nil
-            default: return event
             }
+            return event
         }
     }
 }

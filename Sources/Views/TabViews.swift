@@ -79,7 +79,7 @@ class TabItemView: NSView {
     /// The mouse was released after a press on the tab; `reordered` is true after a drag. The
     /// tab strip is not rebuilt before this, so the view being dragged stays alive.
     var onPressEnd: ((BrowserTab, Bool) -> Void)?
-    private var pressStartX: CGFloat?
+    private var pressStart: NSPoint?
     private var isReordering = false
     var onClose: ((BrowserTab) -> Void)?
     var onDuplicate: ((BrowserTab) -> Void)?
@@ -135,8 +135,10 @@ class TabItemView: NSView {
         closeBtn.action = #selector(closeClicked)
         addSubview(closeBtn)
         
+        let height = self.heightAnchor.constraint(equalToConstant: 28)
+        height.identifier = "onyxTabHeight"
         NSLayoutConstraint.activate([
-            self.heightAnchor.constraint(equalToConstant: 28),
+            height,
             // Width is set by BrowserController.layoutTabStrip(). A required minimum here (it was
             // 110 pt) made every extra tab push the window wider than the screen.
             
@@ -279,7 +281,7 @@ class TabItemView: NSView {
         if closeBtn.frame.contains(loc) {
             return
         }
-        pressStartX = event.locationInWindow.x
+        pressStart = event.locationInWindow
         isReordering = false
         
         NSAnimationContext.runAnimationGroup { ctx in
@@ -289,11 +291,11 @@ class TabItemView: NSView {
         }
     }
     
-    /// A sideways drag of a few points starts a reorder; a plain click never moves anything.
+    /// A drag of a few points starts a reorder; a plain click never moves anything.
     override func mouseDragged(with event: NSEvent) {
-        guard let startX = pressStartX else { return }
+        guard let start = pressStart else { return }
         if !isReordering {
-            guard abs(event.locationInWindow.x - startX) >= 4 else { return }
+            guard hypot(event.locationInWindow.x - start.x, event.locationInWindow.y - start.y) >= 4 else { return }
             isReordering = true
             alphaValue = 0.85
         }
@@ -306,9 +308,9 @@ class TabItemView: NSView {
             Motion.prepare(ctx)
             self.layer?.setAffineTransform(.identity)
         }
-        guard pressStartX != nil else { return }
+        guard pressStart != nil else { return }
         let reordered = isReordering
-        pressStartX = nil
+        pressStart = nil
         isReordering = false
         alphaValue = 1
         onPressEnd?(tab, reordered)
@@ -362,7 +364,13 @@ enum TabStripDrag {
     /// its ends. Called for every drag event; does nothing while the tab is already in its slot.
     static func move(_ item: TabItemView, to event: NSEvent, in stack: NSStackView) {
         let views = stack.arrangedSubviews
-        let slot = TabReorder.slot(forX: stack.convert(event.locationInWindow, from: nil).x, rightEdges: views.map { $0.frame.maxX })
+        let point = stack.convert(event.locationInWindow, from: nil)
+        let vertical = stack.orientation == .vertical
+        // Positions are measured from the first tab: rightwards, or downwards.
+        let flipped = stack.isFlipped
+        let position = vertical ? (flipped ? point.y : stack.bounds.height - point.y) : point.x
+        let ends = views.map { vertical ? (flipped ? $0.frame.maxY : stack.bounds.height - $0.frame.minY) : $0.frame.maxX }
+        let slot = TabReorder.slot(forX: position, rightEdges: ends)
         if let from = views.firstIndex(of: item), from != slot {
             stack.removeArrangedSubview(item)
             stack.insertArrangedSubview(item, at: slot)
@@ -372,7 +380,7 @@ enum TabStripDrag {
                 stack.layoutSubtreeIfNeeded()
             }
         }
-        scrollSideways(for: event, in: stack)
+        if vertical { stack.autoscroll(with: event) } else { scrollSideways(for: event, in: stack) }
     }
 
     /// The tab ids in the order they are on screen.

@@ -25,7 +25,10 @@ extension BrowserController {
     
     func setupYouTubeAdBlocker(for config: WKWebViewConfiguration) {
         guard isAdBlockEnabled else { return }
-        let userScript = WKUserScript(source: youTubeAdBlockerSource, injectionTime: .atDocumentStart, forMainFrameOnly: false)
+        // Sites with blocking turned off keep the script out as well.
+        let off = JS.literal(shieldOffSites) ?? "[]"
+        let source = "if (!\(off).some(h => location.hostname === h || location.hostname.endsWith('.' + h))) {\n\(youTubeAdBlockerSource)\n}"
+        let userScript = WKUserScript(source: source, injectionTime: .atDocumentStart, forMainFrameOnly: false)
         config.userContentController.addUserScript(userScript)
     }
 
@@ -119,10 +122,8 @@ extension BrowserController {
         let enabled = isAdBlockEnabled
         for (_, config) in profileConfigurations {
             let ucc = config.userContentController
-            if let ruleList = adBlockRuleList {
-                ucc.remove(ruleList)
-                if enabled { ucc.add(ruleList) }
-            }
+            ucc.removeAllContentRuleLists()
+            if enabled { activeRuleLists.forEach(ucc.add) }
             ucc.removeAllUserScripts()
             installUserScripts(for: config)
         }
@@ -134,5 +135,94 @@ extension BrowserController {
         installSearchThemeScripts(for: config)
         // Onyx's own content world: pages cannot see or spoof the context-menu probe.
         config.userContentController.addUserScript(WKUserScript(source: onyxContextMenuScript, injectionTime: .atDocumentStart, forMainFrameOnly: false, in: .defaultClient))
+    }
+}
+
+// MARK: - Filter lists and per-site switch
+extension BrowserController {
+    static let filterListSources: [(name: String, url: URL)] = [
+        ("easylist", URL(string: "https://easylist.to/easylist/easylist.txt")!),
+        ("easyprivacy", URL(string: "https://easylist.to/easylist/easyprivacy.txt")!),
+        ("cookie", URL(string: "https://secure.fanboy.co.nz/fanboy-cookiemonster.txt")!)
+    ]
+    /// The lists ask to be refreshed every 4 days.
+    static let filterListMaxAge: TimeInterval = 4 * 24 * 60 * 60
+
+    /// The built-in rules plus whichever filter lists are compiled.
+    var activeRuleLists: [WKContentRuleList] {
+        [adBlockRuleList].compactMap { $0 } + filterRuleLists.sorted { $0.key < $1.key }.map(\.value)
+    }
+
+    func filterListDate(_ name: String) -> Date? {
+        UserDefaults.standard.object(forKey: "OnyxFilterListDate.\(name)") as? Date
+    }
+
+    /// Uses the lists compiled on an earlier run at once, then refreshes the old or missing ones.
+    /// shortcut: checked at launch only; add a timer if Onyx stays open for weeks.
+    func setupFilterLists() {
+        for list in Self.filterListSources {
+            WKContentRuleListStore.default().lookUpContentRuleList(forIdentifier: "Onyx-\(list.name)") { [weak self] found, _ in
+                guard let self = self else { return }
+                if let found = found {
+                    self.filterRuleLists[list.name] = found
+                    self.applyAdBlockSetting()
+                }
+                let age = self.filterListDate(list.name).map { Date().timeIntervalSince($0) }
+                if found == nil || age == nil || age! > Self.filterListMaxAge {
+                    self.updateFilterList(list.name, from: list.url)
+                }
+            }
+        }
+    }
+
+    /// Downloads, converts and compiles one list. A failure keeps whatever was compiled before.
+    private func updateFilterList(_ name: String, from url: URL) {
+        let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 60)
+        URLSession(configuration: .ephemeral).dataTask(with: request) { [weak self] data, response, _ in
+            guard (response as? HTTPURLResponse)?.statusCode == 200, let data = data, data.count < 20_000_000,
+                  let text = String(data: data, encoding: .utf8), text.hasPrefix("[Adblock") else {
+                OnyxLog.webkit.error("filter list \(name, privacy: .public): download failed")
+                return
+            }
+            let rules = FilterList.rules(from: text)
+            guard !rules.isEmpty, let json = try? JSONSerialization.data(withJSONObject: rules),
+                  let encoded = String(data: json, encoding: .utf8) else { return }
+            DispatchQueue.main.async {
+                WKContentRuleListStore.default().compileContentRuleList(forIdentifier: "Onyx-\(name)", encodedContentRuleList: encoded) { compiled, error in
+                    guard let self = self, let compiled = compiled else {
+                        OnyxLog.webkit.error("filter list \(name, privacy: .public): \(error?.localizedDescription ?? "not compiled", privacy: .public)")
+                        return
+                    }
+                    self.filterRuleLists[name] = compiled
+                    UserDefaults.standard.set(Date(), forKey: "OnyxFilterListDate.\(name)")
+                    self.applyAdBlockSetting()
+                }
+            }
+        }.resume()
+    }
+
+    var shieldOffSites: [String] {
+        UserDefaults.standard.stringArray(forKey: "OnyxShieldOffSites") ?? []
+    }
+
+    func isShieldOff(for url: URL?) -> Bool {
+        guard let url = url, ["http", "https"].contains(url.scheme?.lowercased() ?? ""), let host = url.host else { return false }
+        return ShieldSites.covers(shieldOffSites, host: host)
+    }
+
+    func toggleShield(for host: String) {
+        UserDefaults.standard.set(ShieldSites.toggled(shieldOffSites, host: host), forKey: "OnyxShieldOffSites")
+        applyAdBlockSetting()
+        activeWebView.reload()
+    }
+
+    /// What the Shield dialog says about the lists.
+    var filterListStatus: String {
+        let dates = Self.filterListSources.compactMap { filterRuleLists[$0.name] != nil ? filterListDate($0.name) : nil }
+        guard dates.count == Self.filterListSources.count, let oldest = dates.min() else {
+            return "Filter lists are not all downloaded yet, so a short built-in list is filling in."
+        }
+        let day = DateFormatter.localizedString(from: oldest, dateStyle: .medium, timeStyle: .none)
+        return "Blocking ads, trackers and cookie banners with EasyList, EasyPrivacy and the EasyList Cookie List (easylist.to), updated \(day)."
     }
 }

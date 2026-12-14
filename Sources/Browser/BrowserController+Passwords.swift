@@ -276,6 +276,7 @@ extension BrowserController {
         
         refreshPasswordManagerList(query: "")
         let anchor = (passwordsButton.isHidden || passwordsButton.window == nil) ? extensionsButton! : passwordsButton!
+        revealChrome(animated: false)
         popover.show(relativeTo: anchor.bounds, of: anchor, preferredEdge: .maxY)
         if let popWin = container.window {
             popWin.isOpaque = false

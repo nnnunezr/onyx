@@ -50,6 +50,25 @@ class BrowserController: NSWindowController, WKNavigationDelegate, WKUIDelegate,
     var profilePopover: NSPopover?
     var edgeGlowView: DirectionalEdgeGlowView!
     var adBlockRuleList: WKContentRuleList?
+    /// The menu's built-in shortcuts, remembered before the user's own are applied.
+    var defaultShortcuts: [String: KeyShortcut] = [:]
+    // Layout modes (themes, vertical tabs, compact mode): see BrowserController+Layout.swift.
+    var titlebarBand: TabBarView!
+    var topTabStack: NSStackView!
+    var sideStack: NSStackView!
+    var sidebar: NSView!
+    var sidebarWidthConstraint: NSLayoutConstraint!
+    var tabBarHeightConstraint: NSLayoutConstraint!
+    var chromeTopConstraint: NSLayoutConstraint!
+    var webTopToBookmarks: NSLayoutConstraint!
+    var webTopToTitlebar: NSLayoutConstraint!
+    var webLeadingToSidebar: NSLayoutConstraint!
+    var webLeadingToEdge: NSLayoutConstraint!
+    var isChromeRevealed = false
+    var isSidebarRevealed = false
+    var renderedTabIDs: Set<UUID> = []
+    /// The compiled EasyList, EasyPrivacy and cookie lists, by name.
+    var filterRuleLists: [String: WKContentRuleList] = [:]
     var sessionSaveWorkItem: DispatchWorkItem?
     /// Set by File > Reopen Last Session: workspaces opened later this run restore from the
     /// previous run's snapshot even when the startup mode is not Restore.
@@ -201,12 +220,25 @@ class BrowserController: NSWindowController, WKNavigationDelegate, WKUIDelegate,
         
         self.init(window: window)
         
+        // Reopen at the size and place the window was left.
+        shouldCascadeWindows = false
+        windowFrameAutosaveName = "OnyxMainWindow"
+        
         loadSavedProfiles()
+        // Back to the workspace that was open last (Personal if it no longer exists).
+        if let id = UserDefaults.standard.string(forKey: "OnyxActiveProfile"), let last = profiles.first(where: { $0.id == id }) {
+            activeProfile = last
+        }
         loadSavedBookmarks()
         loadBrowsingHistory()
         setupAdBlocker()
+        setupFilterLists()
         setupUI()
         setupShortcuts()
+        useTabStack(vertical: isVerticalTabs)
+        applyTheme(animated: false)
+        applyChromeLayout(animated: false)
+        setupCompactTracking()
         NotificationCenter.default.addObserver(forName: OnyxPasswordStore.didLoadNotification, object: nil, queue: .main) { [weak self] _ in
             guard let self = self else { return }
             if !self.passwordStore.isLoaded {
@@ -224,7 +256,7 @@ class BrowserController: NSWindowController, WKNavigationDelegate, WKUIDelegate,
         showStartupNotices()
         
         // Open initial tab(s) based on user preference
-        let startupMode = UserDefaults.standard.string(forKey: "OnyxStartupBehavior") ?? "startpage"
+        let startupMode = startupBehavior
         if startupMode == "restore", restoreSessionTabs(for: activeProfile) {
             return
         }

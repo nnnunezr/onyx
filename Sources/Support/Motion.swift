@@ -17,6 +17,19 @@ enum Motion {
         if reduceMotion { ctx.duration = 0 }
     }
 
+    /// Fast start, long soft landing (the drawer curve the pages use too).
+    static var drawer: CAMediaTimingFunction { CAMediaTimingFunction(controlPoints: 0.32, 0.72, 0, 1) }
+
+    static func fadeIn(_ layer: CALayer?, from: Float, duration: CFTimeInterval) {
+        guard let layer = layer, !reduceMotion else { return }
+        let fade = CABasicAnimation(keyPath: "opacity")
+        fade.fromValue = from
+        fade.toValue = 1
+        fade.duration = duration
+        fade.timingFunction = drawer
+        layer.add(fade, forKey: "fadeIn")
+    }
+
     /// Transform that scales by `s` (and shifts by `dx`) around the layer's center.
     static func centered(_ layer: CALayer, scale s: CGFloat, dx: CGFloat = 0) -> CATransform3D {
         let w = layer.bounds.width, h = layer.bounds.height

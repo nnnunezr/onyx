@@ -39,7 +39,10 @@ class BrowserTab: NSObject {
         if #available(macOS 12.0, *) {
             self.webView.underPageBackgroundColor = NSColor(red: 7/255.0, green: 7/255.0, blue: 9/255.0, alpha: 1.0)
         }
-        PrivateWebKit.set(self.webView, key: "drawsBackground", setter: "_setDrawsBackground:", value: false)
+        // The web view stays opaque: a page that sets no background expects the browser's white
+        // canvas. Making it transparent put those pages on the near-black backdrop above, with
+        // their dark text unreadable. The backdrop only shows before the first paint and when
+        // overscrolling, and Onyx's own pages paint their own dark background.
         
         super.init()
     }

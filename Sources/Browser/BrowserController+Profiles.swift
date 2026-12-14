@@ -59,8 +59,8 @@ extension BrowserController {
         // deliberately left OFF: with them on, any local HTML file could read other local files.
         // Bundled pages get subresource access via loadFileURL(_:allowingReadAccessTo:) instead.
         
-        if let ruleList = adBlockRuleList, isAdBlockEnabled {
-            config.userContentController.add(ruleList)
+        if isAdBlockEnabled {
+            activeRuleLists.forEach(config.userContentController.add)
         }
         installUserScripts(for: config)
         
@@ -101,6 +101,7 @@ extension BrowserController {
         
         // 3. Switch active profile & update button
         activeProfile = profile
+        UserDefaults.standard.set(profile.id, forKey: "OnyxActiveProfile")
         profileButton.configure(profile: profile)
         
         // 4. Restore tabs for this profile or create a fresh start page tab
@@ -259,6 +260,7 @@ extension BrowserController {
         popover.contentViewController = vc
         profilePopover = popover
         
+        revealChrome(animated: false)
         popover.show(relativeTo: profileButton.bounds, of: profileButton, preferredEdge: .maxY)
         if let popWin = container.window {
             popWin.isOpaque = false
@@ -310,6 +312,7 @@ extension BrowserController {
         
         profiles.removeAll(where: { $0.id == id })
         removeSavedSession(forWorkspace: id)
+        UserDefaults.standard.removeObject(forKey: pinsKey(for: id))
         // Its background tabs still have KVO observers and delegates pointing here; releasing
         // the web views with those attached is a KVO crash waiting for the deallocation.
         for tab in profileTabs[id] ?? [] {

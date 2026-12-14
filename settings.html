@@ -717,6 +717,21 @@
       grid-template-columns: 1fr !important;
     }
   }
+  .theme-swatches { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .theme-swatch {
+    width: 32px; height: 32px; border-radius: 50%; cursor: pointer; padding: 0;
+    border: 1px solid var(--border-hover); position: relative;
+    transition: transform 200ms cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 200ms ease;
+  }
+  .theme-swatch::after { content: ""; position: absolute; inset: 10px; border-radius: 50%; background: var(--dot); }
+  .theme-swatch:hover { transform: scale(1.12); }
+  .theme-swatch[aria-checked="true"] { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--dot); }
+  .bang-form { gap: 8px; }
+  .bang-form .text-input:first-child { width: 96px; flex-shrink: 0; }
+  .bang-form .bang-url { flex: 1; min-width: 0; }
+  .keycap { font: 12px ui-monospace, Menlo, monospace; color: var(--text); min-width: 56px; }
+  body { transition: background-color 260ms ease; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body>
@@ -739,6 +754,7 @@
     <button type="button" class="mobile-cat-tab" data-sec="workspaces" onclick="switchSection('workspaces')">Workspaces</button>
     <button type="button" class="mobile-cat-tab" data-sec="shield" onclick="switchSection('shield')">Shield</button>
     <button type="button" class="mobile-cat-tab" data-sec="appearance" onclick="switchSection('appearance')">Appearance</button>
+    <button type="button" class="mobile-cat-tab" data-sec="shortcuts" onclick="switchSection('shortcuts')">Shortcuts</button>
     <button type="button" class="mobile-cat-tab" data-sec="passwords" onclick="switchSection('passwords')">Vault</button>
     <button type="button" class="mobile-cat-tab" data-sec="about" onclick="switchSection('about')">About</button>
   </nav>
@@ -806,6 +822,14 @@
           <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
         </svg>
         <span>Appearance</span>
+      </button>
+
+      <button class="nav-item" onclick="switchSection('shortcuts')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+          <path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M7 15h10"></path>
+        </svg>
+        <span>Shortcuts & Bangs</span>
       </button>
 
       <button class="nav-item" onclick="switchSection('passwords')">
@@ -976,14 +1000,14 @@
             <span>Shield Active</span>
           </div>
         </div>
-        <div class="content-desc">Zero-compromise privacy protection. Eliminates video ads, trackers, and anti-adblock detection.</div>
+        <div class="content-desc">Blocks ads, trackers and cookie banners. Turn it off for a single site from the Shield button in the toolbar.</div>
       </div>
 
       <div class="card">
         <div class="row-item">
           <div class="row-info">
-            <div class="row-title">Global Web Ad & Tracker Blocking</div>
-            <div class="row-desc">High-speed native WebKit ContentRuleList blocks ad networks (DoubleClick, Criteo, GoogleAdServices).</div>
+            <div class="row-title">Ad, Tracker and Cookie-Banner Blocking</div>
+            <div class="row-desc">Uses EasyList, EasyPrivacy and the EasyList Cookie List (easylist.to, CC BY-SA 3.0), refreshed every few days.</div>
           </div>
           <div class="row-control">
             <label class="toggle">
@@ -1050,21 +1074,41 @@
         <div class="content-title">
           <span>Appearance & Design</span>
         </div>
-        <div class="content-desc">Fine-tune Onyx's pitch-black aesthetics, typography, and fluid micro-interactions.</div>
+        <div class="content-desc">Colors and layout. Animations follow the Mac's Reduce Motion setting.</div>
       </div>
 
       <div class="card">
         <div class="row-item">
           <div class="row-info">
-            <div class="row-title">Interface Theme</div>
-            <div class="row-desc">Engineered for OLED displays with zero backlight bleed and high text contrast. Additional themes are not available yet.</div>
+            <div class="row-title">Theme</div>
+            <div class="row-desc">Colors the toolbar, the tabs, the start page and this page.</div>
+          </div>
+          <div class="row-control theme-swatches" id="theme-swatches" role="radiogroup" aria-label="Theme"></div>
+        </div>
+
+        <div class="row-item">
+          <div class="row-info">
+            <div class="row-title">Vertical Tabs</div>
+            <div class="row-desc">Tabs run down the left side instead of across the top.</div>
           </div>
           <div class="row-control">
-            <select class="custom-select" id="select-theme" disabled title="Additional themes are not available yet">
-              <option value="pitch-black">Pitch Black OLED (Default)</option>
-              <option value="slate">Deep Slate</option>
-              <option value="frosted">Frosted Glass</option>
-            </select>
+            <label class="toggle">
+              <input type="checkbox" id="toggle-vertical-tabs" onchange="sendToSwift('setVerticalTabs', { enabled: this.checked })">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="row-item">
+          <div class="row-info">
+            <div class="row-title">Compact Mode</div>
+            <div class="row-desc">Hides the tabs and toolbar. Move the pointer to the top edge to bring them back.</div>
+          </div>
+          <div class="row-control">
+            <label class="toggle">
+              <input type="checkbox" id="toggle-compact" onchange="sendToSwift('setCompactMode', { enabled: this.checked })">
+              <span class="slider"></span>
+            </label>
           </div>
         </div>
 
@@ -1081,14 +1125,31 @@
           </div>
         </div>
 
+      </div>
+    </section>
+
+    <section id="section-shortcuts" class="settings-section" style="display: none;">
+      <div class="content-header">
+        <div class="content-title"><span>Shortcuts & Bangs</span></div>
+        <div class="content-desc">Your own search shortcuts and keys.</div>
+      </div>
+
+      <div class="section-label">Search bangs</div>
+      <div class="card">
+        <div id="bang-list"></div>
+        <form class="row-item bang-form" id="bang-form">
+          <input type="text" class="text-input" id="bang-key" maxlength="13" placeholder="!jira" aria-label="Bang" autocomplete="off" spellcheck="false">
+          <input type="text" class="text-input bang-url" id="bang-url" placeholder="jira.example.com/search?q=%s" aria-label="Address with %s where the search goes" autocomplete="off" spellcheck="false">
+          <button type="submit" class="btn">Add</button>
+        </form>
+      </div>
+
+      <div class="section-label" style="margin-top: var(--space-4);">Keyboard shortcuts</div>
+      <div class="card">
+        <div id="shortcut-list"></div>
         <div class="row-item">
-          <div class="row-info">
-            <div class="row-title">Motion & Transitions</div>
-            <div class="row-desc">Anime.js inspired fluid spring curves for tab switching, hover pills, and dialogs.</div>
-          </div>
-          <div class="row-control">
-            <span style="font-size: 12px; color: var(--text-muted);">Fluid 60 FPS</span>
-          </div>
+          <div class="row-info"><div class="row-desc">Copy, paste, Quit and other Mac shortcuts stay as they are.</div></div>
+          <div class="row-control"><button type="button" class="btn" onclick="sendToSwift('resetShortcuts')">Restore all</button></div>
         </div>
       </div>
     </section>
@@ -1359,6 +1420,75 @@
     }
   }
 
+  // Theme colors, pushed by Onyx after each load.
+  window.setOnyxTheme = function(theme) {
+    if (!theme) return;
+    document.documentElement.style.setProperty('--bg', theme.page);
+    try { localStorage.setItem('onyx-theme', JSON.stringify(theme)); } catch (e) {}
+  };
+  try { window.setOnyxTheme(JSON.parse(localStorage.getItem('onyx-theme') || 'null')); } catch (e) {}
+
+  function element(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+  function listRow(title, detail, buttonLabel, onClick) {
+    const row = element('div', 'row-item');
+    const info = element('div', 'row-info');
+    info.append(element('div', 'row-title', title), element('div', 'row-desc', detail));
+    const control = element('div', 'row-control');
+    const button = element('button', 'btn', buttonLabel);
+    button.type = 'button';
+    button.setAttribute('aria-label', buttonLabel + ' ' + title);
+    button.addEventListener('click', onClick);
+    control.append(button);
+    row.append(info, control);
+    return row;
+  }
+  function renderCustomization(data) {
+    const swatches = document.getElementById('theme-swatches');
+    if (swatches && data.themes) {
+      swatches.textContent = '';
+      data.themes.forEach(t => {
+        const b = element('button', 'theme-swatch');
+        b.type = 'button';
+        b.title = t.name;
+        b.setAttribute('role', 'radio');
+        b.setAttribute('aria-label', t.name);
+        b.setAttribute('aria-checked', String(t.id === data.theme));
+        b.style.background = t.chrome;
+        b.style.setProperty('--dot', t.accent);
+        b.addEventListener('click', () => sendToSwift('setTheme', { id: t.id }));
+        swatches.append(b);
+      });
+    }
+    const bangs = document.getElementById('bang-list');
+    if (bangs && data.bangs) {
+      bangs.textContent = '';
+      data.bangs.forEach(b => bangs.append(listRow('!' + b.key, b.url, 'Remove', () => sendToSwift('removeBang', { key: b.key }))));
+    }
+    const keys = document.getElementById('shortcut-list');
+    if (keys && data.shortcuts) {
+      keys.textContent = '';
+      data.shortcuts.forEach(k => {
+        const row = listRow(k.title, k.custom ? 'Changed by you' : '', 'Change', () => sendToSwift('recordShortcut', { id: k.id }));
+        row.querySelector('.row-control').prepend(element('span', 'keycap', k.keys));
+        keys.append(row);
+      });
+    }
+  }
+  document.getElementById('bang-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const key = document.getElementById('bang-key');
+    const url = document.getElementById('bang-url');
+    if (!key.value.trim() || !url.value.trim()) return;
+    sendToSwift('addBang', { key: key.value, url: url.value });
+    key.value = '';
+    url.value = '';
+  });
+
   // Receive settings from Swift (native calls window.renderSettings with the full state)
   window.renderSettings = function(data) {
     if (!data) return;
@@ -1381,6 +1511,9 @@
     setChecked('toggle-bookmarks', data.showBookmarksBar);
     setChecked('toggle-adblock', data.adBlockEnabled);
     setChecked('toggle-news', data.newsEnabled);
+    setChecked('toggle-vertical-tabs', data.verticalTabs);
+    setChecked('toggle-compact', data.compactMode);
+    renderCustomization(data);
     setChecked('toggle-save-passwords', data.offerSavePasswords);
 
     if (data.isDefaultBrowser !== undefined) {

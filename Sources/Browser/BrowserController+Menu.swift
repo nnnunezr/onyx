@@ -38,6 +38,7 @@ extension BrowserController {
     
     @objc func menuFocusAddressBar() {
         guard !isShowingSheet else { return }
+        revealChrome()
         searchField.selectText(nil)
         window?.makeFirstResponder(searchField)
     }
@@ -118,15 +119,27 @@ extension BrowserController {
     @objc func showPrivacyReport() {
         let alert = NSAlert()
         alert.messageText = "Onyx Shield"
-        alert.informativeText = isAdBlockEnabled
-            ? "Ad and tracker blocking: On\n\nBlocks a built-in list of third-party ad and tracker hosts, and skips YouTube video ads. Turn it off in Settings > Shield."
-            : "Ad and tracker blocking: Off\n\nTurn it on in Settings > Shield."
+        let url = activeWebView.url
+        let host = ["http", "https"].contains(url?.scheme?.lowercased() ?? "") ? url?.host : nil
+        let offHere = isShieldOff(for: url)
+        if !isAdBlockEnabled {
+            alert.informativeText = "Blocking is off everywhere.\n\nTurn it on in Settings > Shield."
+        } else if let host = host, offHere {
+            alert.informativeText = "Blocking is off for \(host)."
+        } else {
+            alert.informativeText = "Blocking is on.\n\n\(filterListStatus)\n\nIf a page looks broken, turn blocking off for that site."
+        }
         alert.alertStyle = .informational
         alert.addButton(withTitle: "Done")
+        if isAdBlockEnabled, host != nil {
+            alert.addButton(withTitle: offHere ? "Turn On for This Site" : "Turn Off for This Site")
+        }
         if let icon = NSApp.applicationIconImage {
             alert.icon = icon
         }
-        alert.runModal()
+        if alert.runModal() == .alertSecondButtonReturn, let host = host {
+            toggleShield(for: host)
+        }
     }
     
     /// App menu > "Show Welcome Card": brings the first-run card back on the start page.

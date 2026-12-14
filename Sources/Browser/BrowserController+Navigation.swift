@@ -167,11 +167,9 @@ extension BrowserController {
             self.searchContainer.layer?.shadowColor = shadowColor
             self.searchContainer.layer?.shadowRadius = shadowRadius
             self.searchContainer.layer?.shadowOpacity = shadowOpacity
-            if isFocused {
-                self.searchContainer.layer?.backgroundColor = NSColor(red: 26/255.0, green: 26/255.0, blue: 30/255.0, alpha: 1.0).cgColor
-            } else {
-                self.searchContainer.layer?.backgroundColor = NSColor(red: 32/255.0, green: 32/255.0, blue: 36/255.0, alpha: 1.0).cgColor
-            }
+            // The theme's field color, a shade lighter at rest than while typing.
+            let field = NSColor(rgb: self.theme.field)
+            self.searchContainer.layer?.backgroundColor = (isFocused ? field : field.blended(withFraction: 0.05, of: .white) ?? field).cgColor
         }
     }
     
@@ -299,6 +297,10 @@ extension BrowserController {
         tab.typedGuess = (!typedScheme && isWeb && !isSearchURL(url) && !isResearchURL(url)) ? (input, url) : nil
     }
     
+    var customBangs: [String: String] {
+        UserDefaults.standard.dictionary(forKey: "OnyxBangs") as? [String: String] ?? [:]
+    }
+    
     func resolveQuery(_ rawInput: String) -> URL {
         let input = rawInput.trimmingCharacters(in: .whitespacesAndNewlines)
         if input.isEmpty { return startPageURL }
@@ -316,6 +318,9 @@ extension BrowserController {
             cs.remove(charactersIn: "&+=#?")
             return text.addingPercentEncoding(withAllowedCharacters: cs) ?? text
         }
+        
+        // Your own bangs first, so one of yours can replace a built-in one.
+        if let url = SearchBangs.resolve(input, custom: customBangs) { return url }
         
         // Dedicated Deep Research Bangs (!r, !ai, !d)
         if input.hasPrefix("!r ") || input.hasPrefix("!ai ") {

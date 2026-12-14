@@ -19,6 +19,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         browserController = BrowserController()
         setupMainMenu()
+        browserController?.applyShortcuts()
         browserController?.showWindow(nil)
         browserController?.window?.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
@@ -220,6 +221,24 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         viewMenu.addItem(reloadItem)
         viewMenu.addItem(NSMenuItem.separator())
         viewMenu.addItem(toggleBookmarksItem)
+        let verticalTabsItem = NSMenuItem(title: "Vertical Tabs", action: #selector(BrowserController.menuToggleVerticalTabs), keyEquivalent: "v")
+        verticalTabsItem.keyEquivalentModifierMask = [.command, .control]
+        verticalTabsItem.target = controller
+        let compactItem = NSMenuItem(title: "Compact Mode", action: #selector(BrowserController.menuToggleCompactMode), keyEquivalent: "c")
+        compactItem.keyEquivalentModifierMask = [.command, .control]
+        compactItem.target = controller
+        let themeItem = NSMenuItem(title: "Theme", action: nil, keyEquivalent: "")
+        let themeMenu = NSMenu(title: "Theme")
+        for theme in OnyxTheme.all {
+            let item = NSMenuItem(title: theme.name, action: #selector(BrowserController.menuChooseTheme(_:)), keyEquivalent: "")
+            item.target = controller
+            item.representedObject = theme.id
+            themeMenu.addItem(item)
+        }
+        themeItem.submenu = themeMenu
+        viewMenu.addItem(verticalTabsItem)
+        viewMenu.addItem(compactItem)
+        viewMenu.addItem(themeItem)
         viewMenu.addItem(downloadsItem)
         viewMenu.addItem(downloadsAltItem)
         viewMenu.addItem(NSMenuItem.separator())

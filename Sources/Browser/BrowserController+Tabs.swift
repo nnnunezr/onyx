@@ -61,6 +61,7 @@ extension BrowserController {
         } ?? true
         
         // Remove previous web view safely without triggering computed properties
+        let switching = !webContainerView.subviews.contains { $0 === tabs[index].webView }
         webContainerView.subviews.forEach { view in
             if view !== edgeGlowView {
                 view.removeFromSuperview()
@@ -77,6 +78,7 @@ extension BrowserController {
         }
         
         currentTab.webView.frame = webContainerView.bounds
+        if switching { Motion.fadeIn(currentTab.webView.layer, from: 0.35, duration: 0.2) }
         
         if pageHadFocus {
             window?.makeFirstResponder(currentTab.webView)
@@ -201,7 +203,7 @@ extension BrowserController {
                 self?.finishTabPress(t, reordered: reordered)
             }
             tabView.onClose = { [weak self] t in
-                self?.closeTab(tab: t)
+                self?.closeTabAnimated(t)
             }
             tabView.onDuplicate = { [weak self] t in
                 self?.duplicateTab(t)
@@ -219,6 +221,13 @@ extension BrowserController {
             tabStack.addArrangedSubview(tabView)
         }
         layoutTabStrip()
+        // One new tab grows in; a whole new set (launch, workspace switch) just appears.
+        let added = tabs.filter { !renderedTabIDs.contains($0.id) }
+        if added.count == 1, !renderedTabIDs.isEmpty,
+           let view = tabStack.arrangedSubviews.first(where: { ($0 as? TabItemView)?.tab.id == added[0].id }) {
+            animateTabAppearing(view)
+        }
+        renderedTabIDs = Set(tabs.map(\.id))
     }
     
     /// Title KVO path: updates one tab's label in place instead of rebuilding every tab view
@@ -236,6 +245,21 @@ extension BrowserController {
     /// tab in view.
     func layoutTabStrip() {
         guard let tabBar = tabBar, let stack = tabStack, let strip = tabScrollView else { return }
+        if isVerticalTabs {
+            for view in stack.arrangedSubviews {
+                if !view.constraints.contains(where: { $0.identifier == "onyxTabWidth" }) {
+                    let width = view.widthAnchor.constraint(equalToConstant: Self.sidebarWidth - 16)
+                    width.identifier = "onyxTabWidth"
+                    width.isActive = true
+                }
+            }
+            stack.layoutSubtreeIfNeeded()
+            if activeTabIndex < stack.arrangedSubviews.count {
+                let active = stack.arrangedSubviews[activeTabIndex]
+                active.scrollToVisible(active.bounds.insetBy(dx: 0, dy: -8))
+            }
+            return
+        }
         let maxWidth: CGFloat = 220, minWidth: CGFloat = 72
         let leading: CGFloat = 12, reservedTrailing: CGFloat = 120, newTabSpace: CGFloat = 4 + 24
         let available = max(minWidth, tabBar.bounds.width - leading - reservedTrailing - newTabSpace)
@@ -493,6 +517,7 @@ extension BrowserController {
         suggestedPopover = popover
         
         let anchor = (suggestedTabsBtn.isHidden || suggestedTabsBtn.window == nil) ? extensionsButton! : suggestedTabsBtn!
+        revealChrome(animated: false)
         popover.show(relativeTo: anchor.bounds, of: anchor, preferredEdge: .maxY)
         if let popWin = container.window {
             popWin.isOpaque = false
