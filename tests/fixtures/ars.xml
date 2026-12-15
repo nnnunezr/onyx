@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:sy="http://purl.org/rss/1.0/modules/syndication/" xmlns:slash="http://purl.org/rss/1.0/modules/slash/" xmlns:media="http://search.yahoo.com/mrss/" >
+    <channel>
+        <title>Ars Technica</title>
+        <atom:link href="https://arstechnica.com/feed/" rel="self" type="application/rss+xml" />
+        <link>https://arstechnica.com</link>
+        <description>Serving the Technologist since 1998. News, reviews, and analysis.</description>
+        <lastBuildDate>Mon, 14 Dec 2026 19:47:27 +0000</lastBuildDate>
+        <language>en-US</language>
+        <sy:updatePeriod>
+            hourly        </sy:updatePeriod>
+        <sy:updateFrequency>
+            1        </sy:updateFrequency>
+        
+<image>
+	<url>https://cdn.arstechnica.net/wp-content/uploads/2016/10/cropped-ars-logo-512_480-60x60.png</url>
+	<title>Ars Technica</title>
+	<link>https://arstechnica.com</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+            <item>
+                <title>Microsoft cloud reliability woes continue with 11-hour Azure outage</title>
+                <link>https://arstechnica.com/gadgets/2026/12/microsoft-cloud-reliability-woes-continue-with-11-hour-azure-outage/</link>
+                                    <comments>https://arstechnica.com/gadgets/2026/12/microsoft-cloud-reliability-woes-continue-with-11-hour-azure-outage/#comments</comments>
+                
+                <dc:creator>
+                    <![CDATA[Nick Indge]]>
+                </dc:creator>
+                <pubDate>Mon, 14 Dec 2026 19:47:27 +0000</pubDate>
+                		<category><![CDATA[Tech]]></category>
+		<category><![CDATA[Microsoft Azure]]></category>
+		<category><![CDATA[Microsoft Cloud]]></category>
+		<category><![CDATA[Microsoft365]]></category>
+		<category><![CDATA[RDAgent]]></category>
+                <guid isPermaLink="true">https://arstechnica.com/gadgets/2026/12/microsoft-cloud-reliability-woes-continue-with-11-hour-azure-outage/</guid>
+
+                                    <description>
+                        <![CDATA[Tooling and permissions issues led to a delay in automated recovery. ]]>
+                    </description>
+                                                                <content:encoded></content:encoded>
+                                    
+                                    <slash:comments>6</slash:comments>
+                
+                
+                <media:content url="https://cdn.arstechnica.net/wp-content/uploads/2026/12/Microsoft_Azure_Storage_Racks.png" type="image/png" medium="image">
+<media:thumbnail url="https://cdn.arstechnica.net/wp-content/uploads/2026/12/Microsoft_Azure_Storage_Racks-500x445.png" width="500" height="445" />
+<media:credit>Microsoft</media:credit></media:content>
+            </item>
+                    <item>
+                <title>Are those mods California-compliant? Ars visits SEMA&#039;s emissions lab.</title>
+                <link>https://arstechnica.com/cars/2026/12/are-those-mods-california-compliant-ars-visits-semas-emissions-lab/</link>
+                
+                <dc:creator>
+                    <![CDATA[Peter Nelson]]>
+                </dc:creator>
+                <pubDate>Mon, 14 Dec 2026 19:42:07 +0000</pubDate>
+                		<category><![CDATA[Cars]]></category>
+		<category><![CDATA[CARb]]></category>
+		<category><![CDATA[emissions]]></category>
+		<category><![CDATA[EPA]]></category>
+		<category><![CDATA[SEMA]]></category>
+                <guid isPermaLink="true">https://arstechnica.com/cars/2026/12/are-those-mods-california-compliant-ars-visits-semas-emissions-lab/</guid>
+
+                                    <description>
+                        <![CDATA[It even tests modded EVs to ensure their range isn't too diminished. ]]>
+                    </description>
+                                                                <content:encoded></content:encoded>
+                                    
+                
+                
+                <media:content url="https://cdn.arstechnica.net/wp-content/uploads/2026/12/SEMAGarageEmissionsLab2-1152x648.jpg" type="image/jpeg" medium="image" width="1152" height="648">
+<media:thumbnail url="https://cdn.arstechnica.net/wp-content/uploads/2026/12/SEMAGarageEmissionsLab2-500x500.jpg" width="500" height="500" />
+<media:credit>Peter Nelson</media:credit><media:text>A truck on the rolling road.</media:text></media:content>
+            </item>
+                    <item>
+                <title>Trolls exploit Xbox moderation to get players suspended over GTA VI achievement</title>
+                <link>https://arstechnica.com/gaming/2026/12/trolls-exploit-xbox-moderation-to-get-players-suspended-over-gta-vi-achievement/</link>
+                                    <comments>https://arstechnica.com/gaming/2026/12/trolls-exploit-xbox-moderation-to-get-players-suspended-over-gta-vi-achievement/#comments</comments>
+                
+                <dc:creator>
+                    <![CDATA[Kyle Orland]]>
+                </dc:creator>
+                <pubDate>Mon, 14 Dec 2026 17:55:56 +0000</pubDate>
+                		<category><![CDATA[Gaming]]></category>
+		<category><![CDATA[enforcement]]></category>
+		<category><![CDATA[microsoft]]></category>
+		<category><![CDATA[suspension]]></category>
+		<category><![CDATA[XBox]]></category>
+		<category><![CDATA[XBox Live]]></category>
+                <guid isPermaLink="true">https://arstechnica.com/gaming/2026/12/trolls-exploit-xbox-moderation-to-get-players-suspended-over-gta-vi-achievement/</guid>
+
+                                    <description>
+                        <![CDATA[Microsoft says it has fixed an issue that "incorrectly suspended" many players.]]>
+                    </description>
+                                                                <content:encoded></content:encoded>
+                                    
+                                    <slash:comments>41</slash:comments>
+                
+                
+                <media:content url="https://cdn.arstechnica.net/wp-content/uploads/2026/12/gta6-1152x648.jpg" type="image/jpeg" medium="image" width="1152" height="648">
+<media:thumbnail url="https://cdn.arstechnica.net/wp-content/uploads/2026/12/gta6-500x500.jpg" width="500" height="500" />
+<media:credit>Rockstar</media:credit><media:text>Dude, all I did was beat Chapter 2, this is BS, man!</media:text></media:content>
+            </item>
+                    <item>
+                <title>The Nissan Sentra review: Someone remembered how to make a good car</title>
+                <link>https://arstechnica.com/cars/2026/12/thought-regular-cars-were-extinct-the-nissan-sentra-says-otherwise/</link>
+                                    <comments>https://arstechnica.com/cars/2026/12/thought-regular-cars-were-extinct-the-nissan-sentra-says-otherwise/#comments</comments>
+                
+                <dc:creator>
+                    <![CDATA[Jonathan M. Gitlin]]>
+                </dc:creator>
+                <pubDate>Mon, 14 Dec 2026 17:20:58 +0000</pubDate>
+                		<category><![CDATA[Cars]]></category>
+		<category><![CDATA[car review]]></category>
+		<category><![CDATA[Nissan Sentra]]></category>
+                <guid isPermaLink="true">https://arstechnica.com/cars/2026/12/thought-regular-cars-were-extinct-the-nissan-sentra-says-otherwise/</guid>
+
+                                    <description>
+                        <![CDATA[The sub-$30,000 sedan still exists, and this one is actually rather decent.
+]]>
+                    </description>
+                                                                <content:encoded></content:encoded>
+                                    
+                                    <slash:comments>79</slash:comments>
+                
+                
+                <media:content url="https://cdn.arstechnica.net/wp-content/uploads/2026/12/Nissan-Sentra-SL-1-of-8-1152x648.jpg" type="image/jpeg" medium="image" width="1152" height="648">
+<media:thumbnail url="https://cdn.arstechnica.net/wp-content/uploads/2026/12/Nissan-Sentra-SL-1-of-8-500x500-1797265016.jpg" width="500" height="500" />
+<media:credit>Jonathan Gitlin</media:credit><media:text>Finally, I get to drive a regular car.</media:text></media:content>
+            </item>
+                    <item>
+                <title>Monkeys solve the &quot;knapsack problem&quot; using approaches like algorithms</title>
+                <link>https://arstechnica.com/science/2026/12/monkeys-solve-the-knapsack-problem-using-approaches-like-algorithms/</link>
+                                    <comments>https://arstechnica.com/science/2026/12/monkeys-solve-the-knapsack-problem-using-approaches-like-algorithms/#comments</comments>
+                
+                <dc:creator>
+                    <![CDATA[Jacek Krywko]]>
+                </dc:creator>
+                <pubDate>Mon, 14 Dec 2026 17:10:12 +0000</pubDate>
+                		<category><![CDATA[Science]]></category>
+		<category><![CDATA[algorithms]]></category>
+		<category><![CDATA[Biology]]></category>
+		<category><![CDATA[brains]]></category>
+		<category><![CDATA[neurobiology]]></category>
+		<category><![CDATA[neurons]]></category>
+                <guid isPermaLink="true">https://arstechnica.com/science/2026/12/monkeys-solve-the-knapsack-problem-using-approaches-like-algorithms/</guid>
+
+                                    <description>
+                        <![CDATA[Evidence suggests they identify an upper bounds on the best possible result.]]>
+                    </description>
+                                                                <content:encoded></content:encoded>
+                                    
+                                    <slash:comments>10</slash:comments>
+                
+                
+                <media:content url="https://cdn.arstechnica.net/wp-content/uploads/2026/12/GettyImages-2288667988-1152x648.jpg" type="image/jpeg" medium="image" width="1152" height="648">
+<media:thumbnail url="https://cdn.arstechnica.net/wp-content/uploads/2026/12/GettyImages-2288667988-500x500.jpg" width="500" height="500" />
+<media:credit>Captique Studio / 500px</media:credit></media:content>
+            </item>
+                    <item>
+                <title>The free Gemini Agent begins rolling out in Gemini app today</title>
+                <link>https://arstechnica.com/ai/2026/12/the-free-gemini-agent-begins-rolling-out-in-gemini-app-today/</link>
+                                    <comments>https://arstechnica.com/ai/2026/12/the-free-gemini-agent-begins-rolling-out-in-gemini-app-today/#comments</comments>
+                
+                <dc:creator>
+                    <![CDATA[Ryan Whitwam]]>
+                </dc:creator>
+                <pubDate>Mon, 14 Dec 2026 17:00:04 +0000</pubDate>
+                		<category><![CDATA[AI]]></category>
+		<category><![CDATA[Google]]></category>
+		<category><![CDATA[Artificial Intelligence]]></category>
+		<category><![CDATA[gemini]]></category>
+		<category><![CDATA[google]]></category>
+                <guid isPermaLink="true">https://arstechnica.com/ai/2026/12/the-free-gemini-agent-begins-rolling-out-in-gemini-app-today/</guid>
+
+                                    <description>
+                        <![CDATA[The Gemini Agent lives in a single continuous chat across mobile, web, macOS, and Windows. ]]>
+                    </description>
+                                                                <content:encoded></content:encoded>
+                                    
+                                    <slash:comments>35</slash:comments>
+                
+                
+                <media:content url="https://cdn.arstechnica.net/wp-content/uploads/2026/04/gemini-general-1-1152x648.jpg" type="image/jpeg" medium="image" width="1152" height="648">
+<media:thumbnail url="https://cdn.arstechnica.net/wp-content/uploads/2026/04/gemini-general-1-500x500.jpg" width="500" height="500" />
+<media:credit>Aurich Lawson</media:credit></media:content>
+            </item>
+                    <item>
+                <title>&quot;Zombie Planets&quot; appear to harbor life, but that may be an illusion</title>
+                <link>https://arstechnica.com/science/2026/12/zombie-planets-appear-to-harbor-life-but-that-may-be-an-illusion/</link>
+                                    <comments>https://arstechnica.com/science/2026/12/zombie-planets-appear-to-harbor-life-but-that-may-be-an-illusion/#comments</comments>
+                
+                <dc:creator>
+                    <![CDATA[Javier Carbajal]]>
+                </dc:creator>
+                <pubDate>Mon, 14 Dec 2026 15:38:29 +0000</pubDate>
+                		<category><![CDATA[Science]]></category>
+		<category><![CDATA[exop;anets]]></category>
+		<category><![CDATA[extraterrestrial life]]></category>
+		<category><![CDATA[syndication]]></category>
+		<category><![CDATA[TRAPPIST-1]]></category>
+                <guid isPermaLink="true">https://arstechnica.com/science/2026/12/zombie-planets-appear-to-harbor-life-but-that-may-be-an-illusion/</guid>
+
+                                    <description>
+                        <![CDATA[New study casts doubt on how we read atmospheric gases to find extraterrestrial life.]]>
+                    </description>
+                                                                <content:encoded></content:encoded>
+                                    
+                                    <slash:comments>19</slash:comments>
+                
+                
+                <media:content url="https://cdn.arstechnica.net/wp-content/uploads/2026/12/trappist-1152x648.webp" type="image/webp" medium="image" width="1152" height="648">
+<media:thumbnail url="https://cdn.arstechnica.net/wp-content/uploads/2026/12/trappist-500x500.webp" width="500" height="500" />
+<media:credit>Photo-illustration: Education Images/Getty Images</media:credit></media:content>
+            </item>
+                    <item>
+                <title>The Soviet space program was born there—now it&#039;s part of NASA&#039;s new Moon program</title>
+                <link>https://arstechnica.com/space/2026/12/the-soviet-space-program-was-born-there-now-its-part-of-nasas-new-moon-program/</link>
+                                    <comments>https://arstechnica.com/space/2026/12/the-soviet-space-program-was-born-there-now-its-part-of-nasas-new-moon-program/#comments</comments>
+                
+                <dc:creator>
+                    <![CDATA[Eric Berger]]>
+                </dc:creator>
+                <pubDate>Mon, 14 Dec 2026 14:59:03 +0000</pubDate>
+                		<category><![CDATA[Space]]></category>
+		<category><![CDATA[artemis accords]]></category>
+		<category><![CDATA[Kazakhstan]]></category>
+		<category><![CDATA[NASA]]></category>
+		<category><![CDATA[space]]></category>
+                <guid isPermaLink="true">https://arstechnica.com/space/2026/12/the-soviet-space-program-was-born-there-now-its-part-of-nasas-new-moon-program/</guid>
+
+                                    <description>
+                        <![CDATA["We look forward to working with NASA."]]>
+                    </description>
+                                                                <content:encoded></content:encoded>
+                                    
+                                    <slash:comments>33</slash:comments>
+                
+                
+                <media:content url="https://cdn.arstechnica.net/wp-content/uploads/2025/01/GettyImages-967063580-1152x648.jpg" type="image/jpeg" medium="image" width="1152" height="648">
+<media:thumbnail url="https://cdn.arstechnica.net/wp-content/uploads/2025/01/GettyImages-967063580-500x500.jpg" width="500" height="500" />
+<media:credit>VYACHESLAV OSELEDKO/AFP via Getty Images</media:credit><media:text>A Soyuz MS-09 spacecraft, on a Soyuz variant of the R-7 rocket, is transported to the launch pad at Baikonur Cosmodrome in 2018.</media:text></media:content>
+            </item>
+                    <item>
+                <title>AI vultures devour remains of bankrupt companies and feast on employee data</title>
+                <link>https://arstechnica.com/tech-policy/2026/12/ai-vultures-devour-remains-of-bankrupt-companies-and-feast-on-employee-data/</link>
+                                    <comments>https://arstechnica.com/tech-policy/2026/12/ai-vultures-devour-remains-of-bankrupt-companies-and-feast-on-employee-data/#comments</comments>
+                
+                <dc:creator>
+                    <![CDATA[Ashley Belanger]]>
+                </dc:creator>
+                <pubDate>Mon, 14 Dec 2026 12:00:59 +0000</pubDate>
+                		<category><![CDATA[AI]]></category>
+		<category><![CDATA[Features]]></category>
+		<category><![CDATA[Policy]]></category>
+		<category><![CDATA[AI training]]></category>
+		<category><![CDATA[bankruptcy]]></category>
+		<category><![CDATA[Consumer protection]]></category>
+		<category><![CDATA[FTC]]></category>
+		<category><![CDATA[google]]></category>
+		<category><![CDATA[Identity theft]]></category>
+		<category><![CDATA[online privacy]]></category>
+		<category><![CDATA[spirit airlines]]></category>
+                <guid isPermaLink="true">https://arstechnica.com/tech-policy/2026/12/ai-vultures-devour-remains-of-bankrupt-companies-and-feast-on-employee-data/</guid>
+
+                                    <description>
+                        <![CDATA[FTC urged to stop sketchy bankruptcy sales as Google prepares to buy Spirit data.]]>
+                    </description>
+                                                                <content:encoded></content:encoded>
+                                    
+                                    <slash:comments>85</slash:comments>
+                
+                
+                <media:content url="https://cdn.arstechnica.net/wp-content/uploads/2026/11/personal-data-vulture-1152x648.jpg" type="image/jpeg" medium="image" width="1152" height="648">
+<media:thumbnail url="https://cdn.arstechnica.net/wp-content/uploads/2026/11/personal-data-vulture-500x500-1796667536.jpg" width="500" height="500" />
+<media:credit>Aurich Lawson | Getty Images</media:credit></media:content>
+            </item>
+                    <item>
+                <title>El Niños can trigger disease outbreaks. Can surveillance get ahead of it?</title>
+                <link>https://arstechnica.com/science/2026/12/el-ninos-can-trigger-disease-outbreaks-can-surveillance-get-ahead-of-it/</link>
+                                    <comments>https://arstechnica.com/science/2026/12/el-ninos-can-trigger-disease-outbreaks-can-surveillance-get-ahead-of-it/#comments</comments>
+                
+                <dc:creator>
+                    <![CDATA[Amisha Kumar, Inside Climate News]]>
+                </dc:creator>
+                <pubDate>Sun, 13 Dec 2026 12:05:14 +0000</pubDate>
+                		<category><![CDATA[Science]]></category>
+		<category><![CDATA[disease outbreak]]></category>
+		<category><![CDATA[El Niño]]></category>
+		<category><![CDATA[syndication]]></category>
+                <guid isPermaLink="true">https://arstechnica.com/science/2026/12/el-ninos-can-trigger-disease-outbreaks-can-surveillance-get-ahead-of-it/</guid>
+
+                                    <description>
+                        <![CDATA[As "Super El Niño” breaks records, an early-warning model can help detect disease.]]>
+                    </description>
+                                                                <content:encoded></content:encoded>
+                                    
+                                    <slash:comments>21</slash:comments>
+                
+                
+                <media:content url="https://cdn.arstechnica.net/wp-content/uploads/2026/12/GettyImages-2308813126-1152x648.jpg" type="image/jpeg" medium="image" width="1152" height="648">
+<media:thumbnail url="https://cdn.arstechnica.net/wp-content/uploads/2026/12/GettyImages-2308813126-500x500.jpg" width="500" height="500" />
+<media:credit>Jose Bogado / AFP via Getty Images</media:credit><media:text>This aerial view shows flooded streets and houses in the flood-affected Banado Sur neighborhood of Asuncion, on December 11, 2026, amid flooding caused by the rising Paraguay River linked to the El Nino weather phenomenon. </media:text></media:content>
+            </item>
+            </channel>
+</rss>

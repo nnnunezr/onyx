@@ -46,6 +46,7 @@ extension BrowserController {
         tab.webView.addObserver(self, forKeyPath: "title", options: .new, context: nil)
         tab.webView.addObserver(self, forKeyPath: "URL", options: .new, context: nil)
         tab.isObserved = true
+        watchAudio(of: tab)
         tabs.append(tab)
     }
     
@@ -68,6 +69,11 @@ extension BrowserController {
             }
         }
         activeTabIndex = index
+        // A tab picked in a collapsed group opens the group.
+        if let gid = tabs[index].groupID, tabGroups[gid]?.collapsed == true {
+            tabGroups[gid]?.collapsed = false
+            scheduleSessionSave()
+        }
         
         // Add new active web view positioned below edge glow overlay
         let currentTab = tabs[index]
@@ -156,6 +162,8 @@ extension BrowserController {
             closingTab.webView.removeObserver(self, forKeyPath: "URL")
             closingTab.isObserved = false
         }
+        closingTab.audioWatcher?.stop()
+        closingTab.audioWatcher = nil
         closingTab.webView.navigationDelegate = nil
         closingTab.webView.uiDelegate = nil
         closingTab.webView.pauseAllMediaPlayback(completionHandler: nil)
@@ -191,118 +199,13 @@ extension BrowserController {
         createNewTab(url: last.url, switchTo: true)
     }
     
-    func renderTabs() {
-        tabStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
-        for (i, tab) in tabs.enumerated() {
-            let tabView = TabItemView(tab: tab, index: i, isSelected: (i == activeTabIndex))
-            tabView.onReorder = { [weak self] item, event in
-                guard let self = self else { return }
-                TabStripDrag.move(item, to: event, in: self.tabStack)
-            }
-            tabView.onPressEnd = { [weak self] t, reordered in
-                self?.finishTabPress(t, reordered: reordered)
-            }
-            tabView.onClose = { [weak self] t in
-                self?.closeTabAnimated(t)
-            }
-            tabView.onDuplicate = { [weak self] t in
-                self?.duplicateTab(t)
-            }
-            tabView.onReload = { t in
-                t.webView.reload()
-            }
-            tabView.onCloseOthers = { [weak self] t in
-                self?.closeOtherTabs(t)
-            }
-            tabView.onCopyURL = { t in
-                NSPasteboard.general.clearContents()
-                NSPasteboard.general.setString(t.url.absoluteString, forType: .string)
-            }
-            tabStack.addArrangedSubview(tabView)
-        }
-        layoutTabStrip()
-        // One new tab grows in; a whole new set (launch, workspace switch) just appears.
-        let added = tabs.filter { !renderedTabIDs.contains($0.id) }
-        if added.count == 1, !renderedTabIDs.isEmpty,
-           let view = tabStack.arrangedSubviews.first(where: { ($0 as? TabItemView)?.tab.id == added[0].id }) {
-            animateTabAppearing(view)
-        }
-        renderedTabIDs = Set(tabs.map(\.id))
-    }
-    
-    /// Title KVO path: updates one tab's label in place instead of rebuilding every tab view
-    /// (pages that retitle often, like chats and tickers, rebuilt the whole strip each time).
-    /// Background-workspace tabs have no view and need nothing.
-    func refreshTabTitle(_ tab: BrowserTab) {
-        for case let item as TabItemView in tabStack.arrangedSubviews where item.tab.id == tab.id {
-            if item.titleText != tab.title { item.updateTitle(tab.title) }
-            return
-        }
-    }
-    
-    /// Tabs share the space between the left edge and the right-hand controls: 220 pt each
-    /// when they fit, shrinking evenly to 72 pt; past that the row scrolls and keeps the active
-    /// tab in view.
-    func layoutTabStrip() {
-        guard let tabBar = tabBar, let stack = tabStack, let strip = tabScrollView else { return }
-        if isVerticalTabs {
-            for view in stack.arrangedSubviews {
-                if !view.constraints.contains(where: { $0.identifier == "onyxTabWidth" }) {
-                    let width = view.widthAnchor.constraint(equalToConstant: Self.sidebarWidth - 16)
-                    width.identifier = "onyxTabWidth"
-                    width.isActive = true
-                }
-            }
-            stack.layoutSubtreeIfNeeded()
-            if activeTabIndex < stack.arrangedSubviews.count {
-                let active = stack.arrangedSubviews[activeTabIndex]
-                active.scrollToVisible(active.bounds.insetBy(dx: 0, dy: -8))
-            }
-            return
-        }
-        let maxWidth: CGFloat = 220, minWidth: CGFloat = 72
-        let leading: CGFloat = 12, reservedTrailing: CGFloat = 120, newTabSpace: CGFloat = 4 + 24
-        let available = max(minWidth, tabBar.bounds.width - leading - reservedTrailing - newTabSpace)
-        let count = CGFloat(max(stack.arrangedSubviews.count, 1))
-        let spacing = stack.spacing * (count - 1)
-        let tabWidth = min(maxWidth, max(minWidth, ((available - spacing) / count).rounded(.down)))
-        for view in stack.arrangedSubviews {
-            if let c = view.constraints.first(where: { $0.identifier == "onyxTabWidth" }) {
-                c.constant = tabWidth
-            } else {
-                let c = view.widthAnchor.constraint(equalToConstant: tabWidth)
-                c.identifier = "onyxTabWidth"
-                c.isActive = true
-            }
-        }
-        let contentWidth = tabWidth * count + spacing
-        tabStripWidthConstraint.constant = min(contentWidth, available)
-        stack.layoutSubtreeIfNeeded()
-        strip.layoutSubtreeIfNeeded()
-        if activeTabIndex < stack.arrangedSubviews.count {
-            let active = stack.arrangedSubviews[activeTabIndex]
-            active.scrollToVisible(active.bounds.insetBy(dx: -8, dy: 0))
-        }
-    }
-
     func duplicateTab(_ tab: BrowserTab) {
         createNewTab(url: tab.url, switchTo: true)
     }
 
-    func closeOtherTabs(_ tab: BrowserTab) {
-        let tabsToClose = tabs.filter { $0.id != tab.id }
-        for t in tabsToClose {
-            closeTab(tab: t)
-        }
-    }
-
     func updateTabFavicon(for tab: BrowserTab, favicon: NSImage) {
         tab.favicon = favicon
-        for subview in tabStack.arrangedSubviews {
-            if let tabItem = subview as? TabItemView, tabItem.tab.id == tab.id {
-                tabItem.updateFavicon(favicon)
-            }
-        }
+        tabViews[tab.id]?.updateFavicon(favicon)
         if tab.id == activeTab.id {
             searchFaviconView.image = favicon
             searchFaviconView.contentTintColor = nil

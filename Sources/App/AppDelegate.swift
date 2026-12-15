@@ -267,6 +267,39 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         historyMenuItem.submenu = historyMenu
         mainMenu.addItem(historyMenuItem)
         
+        // 5a. Tab Menu (⌘1-9 open bookmarks, so tabs use ⌃1-9; ⌃Tab and ⇧⌘[ ⇧⌘] cycle, see Window menu)
+        let tabMenuItem = NSMenuItem()
+        let tabMenu = NSMenu(title: "Tab")
+        func tabItem(_ title: String, _ action: Selector) -> NSMenuItem {
+            let item = NSMenuItem(title: title, action: action, keyEquivalent: "")
+            item.target = controller
+            return item
+        }
+        tabMenu.addItem(tabItem("Pin Tab", #selector(BrowserController.menuToggleActiveTabPin)))
+        tabMenu.addItem(tabItem("Mute Tab", #selector(BrowserController.menuToggleActiveTabMute)))
+        tabMenu.addItem(NSMenuItem.separator())
+        tabMenu.addItem(tabItem("Add Tab to New Group…", #selector(BrowserController.menuNewGroupFromActiveTab)))
+        tabMenu.addItem(tabItem("Remove from Group", #selector(BrowserController.menuRemoveActiveTabFromGroup)))
+        tabMenu.addItem(NSMenuItem.separator())
+        tabMenu.addItem(tabItem("Duplicate Tab", #selector(BrowserController.menuDuplicateActiveTab)))
+        tabMenu.addItem(tabItem("Close Other Tabs", #selector(BrowserController.menuCloseOtherTabs)))
+        tabMenu.addItem(tabItem("Close Tabs to the Right", #selector(BrowserController.menuCloseTabsToRight)))
+        tabMenu.addItem(NSMenuItem.separator())
+        let selectMenu = NSMenu(title: "Select Tab")
+        for slot in 0..<9 {
+            let item = NSMenuItem(title: slot == 8 ? "Select Last Tab" : "Select Tab \(slot + 1)",
+                                  action: #selector(BrowserController.menuSelectTabSlot(_:)), keyEquivalent: "\(slot + 1)")
+            item.keyEquivalentModifierMask = [.control]
+            item.tag = slot
+            item.target = controller
+            selectMenu.addItem(item)
+        }
+        let selectItem = NSMenuItem(title: "Select Tab", action: nil, keyEquivalent: "")
+        selectItem.submenu = selectMenu
+        tabMenu.addItem(selectItem)
+        tabMenuItem.submenu = tabMenu
+        mainMenu.addItem(tabMenuItem)
+        
         // 5b. Bookmarks Menu (menu key equivalents let a focused page claim ⌘B/⌘D/⌘1-9 first)
         let bookmarksMenuItem = NSMenuItem()
         let bookmarksMenu = NSMenu(title: "Bookmarks")

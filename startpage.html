@@ -78,15 +78,6 @@
     }
   }
 
-  .canvas-container {
-    position: relative;
-    max-width: 580px;
-    width: 88%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--space-8);
-  }
 
   /* Anime.js-Inspired Pure CSS Startup Entrance (Fluid, Robust, GPU-Accelerated) */
   .fade-in {
@@ -128,113 +119,6 @@
     }
   }
 
-
-  /* Header Branding */
-  .header-area {
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--space-2);
-  }
-
-  /* Thinking Orb Canvas (Jakub Antalik AI Indicator) */
-  .orb-container {
-    position: relative;
-    width: 64px;
-    height: 64px;
-    margin-bottom: var(--space-1);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    border-radius: 50%;
-    transition: transform 300ms var(--ease-out);
-  }
-
-  .orb-container:hover {
-    transform: scale(1.08);
-  }
-
-  .orb-canvas {
-    width: 64px;
-    height: 64px;
-    display: block;
-    border-radius: 50%;
-  }
-
-  .orb-pill {
-    position: absolute;
-    bottom: -16px;
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: 9px;
-    font-weight: 500;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--text-dim);
-    padding: 1px 6px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 200ms ease, transform 200ms ease;
-    white-space: nowrap;
-  }
-
-  .orb-container:active {
-    transform: scale(0.92);
-    transition: transform 80ms ease;
-  }
-
-  .orb-pill.visible {
-    opacity: 1;
-    transform: translateX(-50%) translateY(2px);
-  }
-
-  .title {
-    font-size: 34px;
-    font-weight: 600;
-    letter-spacing: -0.04em;
-    margin: 0;
-    color: var(--text);
-    line-height: 1.1;
-    cursor: pointer;
-    user-select: none;
-    transition: opacity 180ms ease, transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .title:hover {
-    opacity: 0.88;
-    transform: scale(1.02);
-  }
-
-  /* Dynamic Greeting Banner (Lasts 12s, then gracefully dissolves) */
-  .greeting-banner {
-    font-size: 14px;
-    font-weight: 400;
-    color: var(--text-muted);
-    letter-spacing: -0.01em;
-    margin: 0;
-    max-height: 24px;
-    opacity: 1;
-    transform: translateY(0);
-    transition: 
-      opacity 1200ms var(--ease-out),
-      transform 1200ms var(--ease-out),
-      max-height 1200ms var(--ease-out),
-      margin-top 1200ms var(--ease-out);
-    margin-top: var(--space-1);
-  }
-
-  .greeting-banner.dissolve {
-    opacity: 0;
-    transform: translateY(-6px);
-    max-height: 0;
-    margin-top: 0;
-    pointer-events: none;
-  }
 
   /* Active Profile Capsule (Apple-style pill) */
   .startpage-profile-pill {
@@ -813,162 +697,239 @@
     }
   }
 
-  /* Workspaces Grid */
+  /* Workspace cards: compact shortcut cards, hairline surface, accent only on the icon tile */
   .workspaces-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-3);
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: var(--space-4);
     width: 100%;
   }
-
-  .workspace-card {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
+  .wgroup-head {
+    grid-column: 1 / -1;
+    padding-top: var(--space-4);
+    font: 500 11px/16px var(--mono, ui-monospace, "SF Mono", Menlo, monospace);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-subtle);
+  }
+  .wgroup-head:first-child { padding-top: 0; }
+  [data-accent] { --c: 161, 161, 170; }
+  [data-accent="slate"] { --c: 125, 145, 175; }
+  [data-accent="sage"] { --c: 126, 163, 140; }
+  [data-accent="sand"] { --c: 196, 176, 132; }
+  [data-accent="clay"] { --c: 190, 126, 106; }
+  [data-accent="dusk"] { --c: 150, 132, 184; }
+  .wcard { position: relative; min-width: 0; border-radius: 12px; }
+  .wcard-link {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    column-gap: var(--space-3);
+    align-items: start;
+    align-content: start;
+    height: 100%;
+    min-height: 104px;
     padding: var(--space-4);
-    background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 16px;
-    text-decoration: none;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.03);
     color: inherit;
+    text-decoration: none;
     cursor: pointer;
-    min-height: 96px;
-    min-width: 0;
-    transition: 
-      background-color 160ms ease, 
-      border-color 160ms ease, 
-      transform 160ms var(--ease-out), 
-      box-shadow 160ms ease;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
-    position: relative;
-    overflow: hidden;
-  }
-
-  .workspace-card:hover {
-    background: var(--surface-hover);
-    border-color: var(--border-hover);
-    transform: translateY(-2px);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
-  }
-
-  .workspace-card:active {
-    transform: translateY(0) scale(0.97);
-  }
-
-  .workspace-card-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-  }
-
-  .workspace-icon {
-    width: 28px;
-    height: 28px;
-    border-radius: 8px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
     transition: background-color 160ms ease, border-color 160ms ease;
   }
-
-  .workspace-icon svg {
-    width: 15px;
-    height: 15px;
-    stroke: var(--text-muted);
-    fill: none;
-    transition: stroke 160ms ease;
-  }
-
-  .workspace-card:hover .workspace-icon {
-    background: rgba(255, 255, 255, 0.08);
-    border-color: rgba(255, 255, 255, 0.16);
-  }
-
-  .workspace-card:hover .workspace-icon svg {
-    stroke: var(--text);
-  }
-
-  .workspace-edit {
+  .wcard:hover .wcard-link, .wcard-link:focus-visible { background: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.12); }
+  .wcard-link:focus-visible { outline: 2px solid rgba(147, 197, 253, 0.9); outline-offset: 2px; }
+  .wcard-tile {
     display: flex;
     align-items: center;
     justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    border: 1px solid rgba(var(--c), 0.22);
+    background: rgba(var(--c), 0.14);
+    color: rgb(var(--c));
+    overflow: hidden;
+    transition: transform 160ms var(--ease-out);
+  }
+  .wcard:hover .wcard-tile { transform: translateX(2px); }
+  .wcard-tile svg { width: 18px; height: 18px; stroke: currentColor; fill: none; }
+  .wcard-tile img { width: 20px; height: 20px; border-radius: 5px; }
+  .wcard-glyph { font-size: 20px; line-height: 1; }
+  .wcard-glyph.is-text { font: 600 15px/1 var(--display); letter-spacing: -0.02em; }
+  .wcard-text { display: flex; flex-direction: column; min-width: 0; min-height: 72px; }
+  .wcard-row { display: flex; align-items: baseline; gap: var(--space-2); min-width: 0; padding-right: var(--space-4); }
+  .wcard-title {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font: 600 15px/20px var(--display);
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .wcard-cat {
+    flex: 0 1 auto;
+    max-width: 45%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font: 500 11px/16px var(--mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-subtle);
+  }
+  .wcard-desc {
+    margin-top: 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--text-muted);
+  }
+  .wcard-host {
+    margin-top: auto;
+    padding-top: var(--space-2);
+    padding-right: var(--space-6);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font: 400 11px/16px var(--mono);
+    letter-spacing: 0.02em;
+    color: var(--text-subtle);
+  }
+  .wcard-go {
+    position: absolute;
+    right: var(--space-4);
+    bottom: var(--space-4);
+    font-size: 14px;
+    line-height: 16px;
+    color: var(--text-muted);
+    opacity: 0;
+    transform: translateX(-4px);
+    transition: opacity 160ms ease, transform 160ms var(--ease-out);
+    pointer-events: none;
+  }
+  .wcard:hover .wcard-go, .wcard-link:focus-visible .wcard-go { opacity: 1; transform: none; }
+  .wcard-more {
+    position: absolute;
+    top: var(--space-2);
+    right: var(--space-2);
     width: 24px;
     height: 24px;
-    margin-right: -4px;
     padding: 0;
-    background: none;
-    border: none;
+    border: 0;
     border-radius: 6px;
-    color: var(--text-dim);
-    opacity: 0.25;
-    cursor: pointer;
-    flex-shrink: 0;
-    transition: opacity 140ms ease, color 140ms ease, background-color 140ms ease;
-  }
-
-  .workspace-card:hover .workspace-edit { opacity: 0.6; }
-
-  .workspace-edit:hover,
-  .workspace-edit:focus-visible {
-    opacity: 1;
-    color: var(--text);
-    background: rgba(255, 255, 255, 0.08);
-  }
-
-  .workspace-edit:focus-visible { outline: 2px solid rgba(147, 197, 253, 0.7); }
-
-  .workspace-edit svg {
-    width: 12px;
-    height: 12px;
-    stroke: currentColor;
-    fill: none;
-  }
-
-  /* No hover on touch screens, so keep the pencil findable there. */
-  @media (hover: none) { .workspace-edit { opacity: 0.5; } }
-
-  .workspace-letter {
-    font-size: 12px;
-    font-weight: 600;
+    background: none;
     color: var(--text-muted);
+    font: 400 14px/1 var(--display);
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 140ms ease, background-color 140ms ease, color 140ms ease;
   }
+  .wcard:hover .wcard-more, .wcard:focus-within .wcard-more, .wcard-more[aria-expanded="true"] { opacity: 1; }
+  .wcard-more:hover, .wcard-more[aria-expanded="true"] { background: rgba(255, 255, 255, 0.08); color: var(--text); }
+  .wcard-more:focus-visible { outline: 2px solid rgba(147, 197, 253, 0.9); outline-offset: 0; }
+  @media (hover: none) { .wcard-more { opacity: 0.6; } }
+  .wcard.dragging { opacity: 0.4; }
+  .wcard.drop-before::before, .wcard.drop-after::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    border-radius: 1px;
+    background: rgba(147, 197, 253, 0.9);
+    pointer-events: none;
+  }
+  .wcard.drop-before::before { left: -9px; }
+  .wcard.drop-after::before { right: -9px; }
+  .wcard-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-  .workspace-meta {
+  /* Card menu (same look as the hub menus) */
+  .wmenu {
+    position: fixed;
+    z-index: 60;
+    min-width: 208px;
+    max-width: 280px;
+    padding: var(--space-1);
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    margin-top: var(--space-3);
-    min-width: 0;
+    background: #111114;
+    border: 1px solid var(--border-hover);
+    border-radius: 12px;
   }
-
-  .workspace-title {
+  .wmenu-label {
+    padding: var(--space-2) var(--space-3);
     overflow: hidden;
     text-overflow: ellipsis;
-    font-size: 13px;
-    font-weight: 590;
-    color: var(--text);
-    letter-spacing: -0.015em;
-    line-height: 1.2;
     white-space: nowrap;
-  }
-
-  .workspace-desc {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    font-size: 11px;
-    font-weight: 400;
+    font: 500 11px/16px var(--mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     color: var(--text-subtle);
-    letter-spacing: -0.01em;
-    line-height: 1.2;
-    white-space: nowrap;
   }
-
-  .workspace-card:hover .workspace-desc {
+  .wmi {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    background: none;
+    border: 0;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 13px;
+    text-align: left;
     color: var(--text-muted);
+    cursor: pointer;
+  }
+  .wmi:hover, .wmi:focus-visible { background: rgba(255, 255, 255, 0.08); color: var(--text); outline: none; }
+  .wmi:disabled { opacity: 0.35; cursor: default; }
+  .wmi.danger { color: #f87171; }
+  .wmi-note { font: 11px var(--mono); color: var(--text-subtle); }
+
+  /* Edit form: opens in place, height and opacity only */
+  .wform-wrap {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    visibility: hidden;
+    margin-bottom: 0;
+    transition: grid-template-rows 240ms var(--ease-drawer), opacity 200ms ease, margin-bottom 240ms var(--ease-drawer), visibility 0s linear 240ms;
+  }
+  .wform-wrap.open { grid-template-rows: 1fr; opacity: 1; visibility: visible; margin-bottom: var(--space-4); transition-delay: 0s; }
+  .wform-clip { min-height: 0; overflow: hidden; padding: var(--space-1); margin: calc(-1 * var(--space-1)); }
+  .pin-form.wform { max-width: none; padding: var(--space-5); border-radius: 12px; background: rgba(255, 255, 255, 0.03); }
+  .wform-title { grid-column: 1 / -1; font: 600 15px/20px var(--display); letter-spacing: -0.02em; color: var(--text); }
+  .wicon-row { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+  .wicon-row input { width: 96px; text-align: center; }
+  .wchip {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: none;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .wchip:hover { background: rgba(255, 255, 255, 0.08); border-color: var(--border-hover); }
+  .wchip:focus-visible, .wsw input:focus-visible + span, .wform-check input:focus-visible { outline: 2px solid rgba(147, 197, 253, 0.9); outline-offset: 2px; }
+  .wacc-set { grid-column: 1 / -1; min-width: 0; margin: 0; padding: 0; border: 0; }
+  .wacc-set legend { padding: 0; margin-bottom: var(--space-2); font-size: 11px; color: var(--text-muted); }
+  .wacc { display: flex; gap: var(--space-2); }
+  .wsw { position: relative; display: block; width: 24px; height: 24px; cursor: pointer; }
+  .wsw input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .wsw span { display: block; width: 24px; height: 24px; border-radius: 8px; background: rgba(var(--c), 0.4); border: 1px solid rgba(var(--c), 0.7); }
+  .wsw input:checked + span { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px rgba(255, 255, 255, 0.75); }
+  .wform-check { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--space-2); font-size: 13px; color: var(--text-muted); cursor: pointer; }
+  .wform-check input { width: 16px; height: 16px; margin: 0; accent-color: #fff; }
+  @media (prefers-reduced-motion: reduce) {
+    .wform-wrap, .wform-wrap.open, .wcard-link, .wcard-tile, .wcard-go, .wcard-more { transition: none; }
   }
 
   /* Live News Grid */
@@ -1496,14 +1457,7 @@
   }
 
   @media (max-width: 580px) {
-    .canvas-container {
-      width: 100%;
-      gap: var(--space-4);
-    }
 
-    .title {
-      font-size: 28px;
-    }
 
     .search-wrapper {
       margin-bottom: var(--space-1);
@@ -1718,8 +1672,6 @@
     cursor: pointer;
   }
   .pin-field.wide { grid-column: 1 / -1; }
-  .workspace-card.dragging { opacity: 0.4; }
-  .workspace-card.drop-target { border-color: var(--accent, rgba(147, 197, 253, 0.8)); }
   .deck-tab-btn.active { box-shadow: inset 0 -2px 0 var(--accent, rgba(255, 255, 255, 0.5)), 0 1px 4px rgba(0, 0, 0, 0.35); }
   body { transition: background-color 280ms ease; }
   .onboarding {
@@ -1750,7 +1702,6 @@
     font: inherit;
     font-size: 12px;
   }
-  #ws-form { margin-top: var(--space-3); max-width: none; }
   .pin-btn.primary { background: #fff; color: #070709; border-color: #fff; }
   @media (max-width: 520px) {
     .pin-form { grid-template-columns: 1fr; }
@@ -1775,36 +1726,387 @@
     padding: 1px 4px;
     color: var(--text-subtle);
   }
+  /* ---------- Home: the Earth, a kinetic clock, search ---------- */
+  :root {
+    --accent: #ffffff;
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+    --display: "SF Pro Display", -apple-system, BlinkMacSystemFont, sans-serif;
+    --hero-pad-x: var(--space-12);
+    --hero-pad-y: var(--space-8);
+    --ease-kinetic: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  html, body { display: block; }
+  html { scrollbar-width: none; }
+  html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; height: 0; }
+  .home { width: 100%; }
+
+  .hero {
+    position: relative;
+    min-height: calc(100vh - 64px);
+    display: grid;
+    grid-template-columns: minmax(360px, 500px) 1fr;
+    grid-template-rows: 1fr auto;
+    column-gap: var(--space-8);
+    padding: var(--hero-pad-y) var(--hero-pad-x) var(--space-6);
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .hero-col {
+    grid-column: 1;
+    grid-row: 1;
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    min-width: 0;
+  }
+  .hero-top { display: flex; align-items: center; gap: var(--space-3); }
+  .wordmark {
+    font: 600 13px/1 var(--display);
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .hero-top .startpage-profile-pill { margin-top: 0; }
+
+  /* Clock: the typographic centre of the page */
+  .clock { margin-top: auto; display: flex; flex-direction: column; min-width: 0; }
+  .clock-eyebrow, .clock-meta {
+    font: 500 11px/1.4 var(--mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-subtle);
+  }
+  .clock-city {
+    margin-top: var(--space-4);
+    font: 600 20px/1.2 var(--display);
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .clock-time {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    margin-top: var(--space-1);
+    font-family: var(--display);
+    font-weight: 200;
+    font-size: clamp(76px, 9vw, 144px);
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .clock-ampm {
+    font-size: 0.17em;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    color: var(--text-muted);
+  }
+  .clock-date {
+    margin-top: var(--space-3);
+    font: 500 13px/1.4 var(--display);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .clock-meta { margin-top: var(--space-4); display: flex; flex-wrap: wrap; column-gap: var(--space-4); row-gap: var(--space-1); }
+  .clock-meta .phase::before {
+    content: "";
+    display: inline-block;
+    width: 6px; height: 6px;
+    margin-right: 6px;
+    border-radius: 50%;
+    vertical-align: 1px;
+    background: currentColor;
+  }
+  .clock-meta .phase.day { color: #e8d9b5; }
+  .clock-meta .phase.golden { color: #e9b98a; }
+  .clock-meta .phase.twilight { color: #9fb4d8; }
+  .clock-meta .phase.night { color: #7d8aa8; }
+  .clock-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  .hero-col .search-wrapper { margin-top: var(--space-2); }
+  .hero-col .quick-bangs-bar { justify-content: flex-start; flex-wrap: wrap; overflow: visible; gap: 0; margin-top: calc(-1 * var(--space-3)); }
+  .hero-col .bang-chip { height: 28px; padding: 0 10px; background: transparent; border-color: transparent; color: var(--text-subtle); }
+  .hero-col .bang-chip:hover { background: var(--surface); color: var(--text); }
+  .hero-col .bang-chip.active { background: var(--surface-active); color: var(--text); }
+  .hero-col .favorites-area { margin-bottom: auto; align-items: flex-start; gap: var(--space-3); }
+  .hero-col .pins-header > span { font: 500 11px/1.4 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-subtle); }
+  .hero-col .favorites-grid { justify-content: flex-start; gap: var(--space-4); }
+  .hero-col .favorite-tile { width: 44px; height: 44px; border-radius: 12px; box-shadow: none; }
+  .hero-col .favorite-tile img, .hero-col .favorite-tile svg { width: 20px; height: 20px; }
+  .hero-col .favorite-title { max-width: 56px; }
+  .hero-col .pins-header { padding: 0; }
+
+  /* The globe sits behind the right of the hero and bleeds off the edge */
+  /* The globe sits in its own square, fully inside the window, so it always floats whole. */
+  .globe-stage {
+    grid-column: 2;
+    grid-row: 1;
+    position: relative;
+    z-index: 1;
+    justify-self: center;
+    align-self: center;
+    width: min(100%, calc(100vh - 200px));
+    aspect-ratio: 1;
+  }
+  .globe { position: absolute; inset: 0; }
+  .globe-stage.no-globe { display: none; }
+  .globe-controls {
+    position: absolute;
+    left: 50%;
+    bottom: 12%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: var(--space-1);
+    padding: var(--space-1);
+    border-radius: 12px;
+    background: rgba(10, 10, 12, 0.55);
+    opacity: 0;
+    transition: opacity 240ms ease;
+    z-index: 5;
+  }
+  .globe-stage:hover .globe-controls, .globe-controls:focus-within { opacity: 1; }
+  .globe-ctl {
+    width: 28px; height: 28px;
+    display: grid; place-items: center;
+    border: 0; border-radius: 8px;
+    background: transparent;
+    color: var(--text-muted);
+    font: 400 16px/1 var(--display);
+    cursor: pointer;
+    transition: background-color 160ms ease, color 160ms ease;
+  }
+  .globe-ctl:hover { background: var(--surface-hover); color: var(--text); }
+  .globe-ctl:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 1px; }
+  .globe-ctl svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+  .globe-ctl[aria-pressed="true"] { color: var(--text); }
+
+  .globe-tip {
+    position: fixed;
+    z-index: 40;
+    left: 0; top: 0;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: rgba(12, 12, 14, 0.88);
+    border: 1px solid var(--border);
+    font: 500 12px/1.3 var(--display);
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+    pointer-events: none;
+    white-space: nowrap;
+    transform: translate(14px, -50%);
+  }
+  .globe-tip span { color: var(--text-subtle); margin-left: 6px; }
+  /* Zooming past the globe's closest view becomes the solar system (solar-system.js draws it inside the stage). */
+  .globe-stage.sys-on .og-markers { visibility: hidden; }
+  .sr-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* City card */
+  .city-card {
+    position: absolute;
+    z-index: 20;
+    right: var(--hero-pad-x);
+    top: 96px;
+    width: 288px;
+    padding: var(--space-4);
+    border-radius: 14px;
+    background: rgba(12, 12, 15, 0.78);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+    border: 1px solid var(--border);
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45);
+  }
+  .city-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-3); }
+  .city-card-name { font: 600 15px/1.2 var(--display); letter-spacing: 0.16em; text-transform: uppercase; }
+  .city-card-zone { margin-top: var(--space-1); font: 500 11px/1.4 var(--mono); letter-spacing: 0.08em; color: var(--text-subtle); text-transform: uppercase; }
+  .city-card-close {
+    width: 24px; height: 24px; flex-shrink: 0;
+    border: 0; border-radius: 6px; background: transparent;
+    color: var(--text-subtle); font-size: 16px; cursor: pointer;
+  }
+  .city-card-close:hover { background: var(--surface-hover); color: var(--text); }
+  .city-card-facts {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: var(--space-4);
+    row-gap: var(--space-2);
+    margin: var(--space-4) 0;
+    font-size: 12px;
+  }
+  .city-card-facts dt { color: var(--text-subtle); }
+  .city-card-facts dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; color: var(--text); }
+  .city-card .pin-btn { width: 100%; }
+  .city-card .pin-btn[disabled] { opacity: 0.5; cursor: default; }
+
+  /* World strip: every city at a glance */
+  .world-strip {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    position: relative;
+    z-index: 10;
+    display: flex;
+    gap: var(--space-1);
+    margin-top: var(--space-6);
+    overflow-x: auto;
+    scrollbar-width: none;
+    mask-image: linear-gradient(90deg, #000 92%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, #000 92%, transparent);
+  }
+  .world-strip::-webkit-scrollbar { display: none; }
+  .wc {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 104px;
+    padding: var(--space-2) var(--space-3);
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text-muted);
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 160ms ease, color 160ms ease;
+  }
+  .wc:hover { background: var(--surface); color: var(--text); }
+  .wc:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -2px; }
+  .wc-name { font: 600 10px/1.3 var(--display); letter-spacing: 0.16em; text-transform: uppercase; display: flex; align-items: center; gap: 6px; }
+  .wc-name i { width: 5px; height: 5px; border-radius: 50%; background: #7d8aa8; flex-shrink: 0; }
+  .wc-name i.day { background: #e8d9b5; }
+  .wc-name i.golden { background: #e9b98a; }
+  .wc-name i.twilight { background: #9fb4d8; }
+  .wc-time { font: 300 18px/1.2 var(--display); font-variant-numeric: tabular-nums; color: var(--text); letter-spacing: -0.01em; }
+  .wc-time small { font-size: 10px; font-weight: 500; letter-spacing: 0.08em; margin-left: 3px; color: var(--text-subtle); }
+  .wc-off { font: 500 10px/1.3 var(--mono); color: var(--text-dim); }
+  .hub.news-off .oh-tab:not([data-id="workspaces"]) { display: none; }
+  .ws-panel-head { display: flex; justify-content: flex-end; margin-bottom: var(--space-3); }
+  .wc-mkt.open { color: #6fd39a; }
+  .wc-mkt.break { color: var(--text-subtle); }
+  .city-card { max-height: calc(100vh - 300px); overflow-y: auto; }
+  /* Three local headlines are enough on the card; the hub has the rest. */
+  .city-card-news > *:nth-child(n+4) { display: none; }
+  .city-card-news:empty { display: none; }
+  .city-card-news { margin: 0 0 var(--space-4); padding-top: var(--space-3); border-top: 1px solid var(--border); }
+  .wc.is-shown { background: var(--surface); color: var(--text); box-shadow: inset 0 -1px 0 var(--accent); }
+  .wc.is-home .wc-off { color: var(--text-subtle); }
+
+  /* Below the hero: workspaces and news */
+  .below {
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: var(--space-6) var(--hero-pad-x) var(--space-12);
+  }
+  .below .news-grid { grid-template-columns: 1.4fr 1fr 1fr; grid-auto-rows: minmax(96px, auto); }
+  .below .news-card { box-shadow: none; border-radius: 12px; }
+  .below .news-card:hover { transform: translateY(-1px); box-shadow: none; }
+  .below .news-card.lead { grid-row: span 2; justify-content: flex-start; gap: var(--space-4); padding: var(--space-6); }
+  .below .news-card.lead .news-headline { font-size: 20px; line-height: 1.3; font-weight: 500; letter-spacing: -0.01em; }
+  .below .news-card.lead .news-footer { margin-top: auto; }
+  .news-tag-dot.ai, .news-tag-dot.markets, .news-tag-dot.tech { box-shadow: none; }
+
+  /* Entrance: page, then globe, then type */
+  .hero-top, .clock, .hero-col .search-wrapper, .hero-col .quick-bangs-bar, .hero-col .favorites-area, .world-strip {
+    animation: homeRise 720ms var(--ease-kinetic) both;
+  }
+  .clock { animation-delay: 120ms; }
+  .hero-col .search-wrapper { animation-delay: 220ms; }
+  .hero-col .quick-bangs-bar { animation-delay: 280ms; }
+  .hero-col .favorites-area { animation-delay: 340ms; }
+  .world-strip { animation-delay: 420ms; }
+  .globe-stage { animation: globeIn 1400ms var(--ease-kinetic) both; }
+  @keyframes homeRise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  @keyframes globeIn { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
+  .city-card:not([hidden]) { animation: cardIn 320ms var(--ease-kinetic); }
+  @keyframes cardIn { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+
+  @media (max-width: 1100px) {
+    :root { --hero-pad-x: var(--space-6); }
+    .hero { grid-template-columns: 1fr; grid-template-rows: auto auto auto; min-height: 0; padding-top: var(--space-6); }
+    .globe-stage {
+      grid-column: 1;
+      grid-row: 1;
+      width: min(100%, 60vh, 640px);
+      margin-top: var(--space-10);
+    }
+    .hero-col { grid-row: 2; width: 100%; max-width: 560px; margin: 0 auto; }
+    .hero-col { position: static; }
+    .hero-top { position: absolute; z-index: 11; top: var(--space-4); left: var(--hero-pad-x); }
+    .hero:has(.no-globe) .clock { margin-top: var(--space-12); }
+    .clock { margin-top: var(--space-6); align-items: center; text-align: center; }
+    .clock-meta { justify-content: center; }
+    .hero-col .quick-bangs-bar, .hero-col .favorites-grid { justify-content: center; }
+    .hero-col .favorites-area { align-items: center; }
+    .world-strip { grid-row: 3; }
+    .city-card { position: fixed; top: auto; right: 50%; bottom: var(--space-4); transform: translateX(50%); }
+    .city-card:not([hidden]) { animation: none; }
+    .below .news-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 700px) {
+    :root { --hero-pad-x: var(--space-4); }
+    .clock-time { font-size: clamp(60px, 18vw, 96px); }
+    .clock-city { font-size: 16px; }
+    .below .news-grid { grid-template-columns: 1fr; }
+    .below .news-card.lead { grid-row: auto; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-top, .clock, .hero-col .search-wrapper, .hero-col .quick-bangs-bar, .hero-col .favorites-area, .world-strip, .globe-stage, .city-card:not([hidden]) { animation: none !important; }
+  }
 </style>
+<script src="onyx-time.js"></script>
+<script src="kinetic.js"></script>
+<script src="globe.js"></script>
+<script src="solar-system.js"></script>
+<script src="planet-view.js"></script>
+<script src="onyx-feeds.js"></script>
+<script src="onyx-hub.js"></script>
+<link rel="stylesheet" href="onyx-hub.css">
 </head>
 <body>
 
-<div class="canvas-container">
-  <!-- Header -->
-  <div class="header-area fade-in delay-1">
-    <!-- Jakub Antalik Thinking Orb (Dotted 3D AI Canvas) -->
-    <div class="orb-container" id="orb-container" title="Thinking Orb · Click to cycle states">
-      <canvas id="thinking-orb-canvas" class="orb-canvas" width="128" height="128"></canvas>
-      <div id="orb-pill" class="orb-pill">breathing</div>
-    </div>
-    
-    <h1 class="title" id="onyx-title" title="Onyx · Click to replay startup animation">Onyx</h1>
-    
-    <!-- Time-aware Greeting Banner (dissolves cleanly after 12s) -->
-    <div id="greeting-banner" class="greeting-banner">Good evening</div>
-
-    <!-- Active Workspace / Profile Capsule (Expanding on Hover) -->
-    <div id="startpage-profile-pill" class="startpage-profile-pill" title="Workspace: Click to switch profiles (⌥⌘O)" onclick="if(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.openProfileManager) { window.webkit.messageHandlers.openProfileManager.postMessage({}); }">
-      <span class="profile-indicator-dot" id="startpage-profile-dot"></span>
-      <span class="profile-indicator-name" id="startpage-profile-name">Personal</span>
-      <svg class="profile-indicator-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="6 9 12 15 18 9"></polyline>
-      </svg>
+<main class="home">
+<section class="hero" id="hero" aria-label="World clock and search">
+  <div class="globe-stage" id="globe-stage">
+    <div class="globe" id="globe"></div>
+    <div class="sr-live" id="solar-live" aria-live="polite"></div>
+    <div class="globe-controls" role="toolbar" aria-label="Globe">
+      <button type="button" class="globe-ctl" id="globe-zoom-out" aria-label="Zoom out" title="Zoom out (−)">−</button>
+      <button type="button" class="globe-ctl" id="globe-zoom-in" aria-label="Zoom in" title="Zoom in (+)">+</button>
+      <button type="button" class="globe-ctl" id="globe-reset" aria-label="Back to home city" title="Back to home city (0)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+      </button>
     </div>
   </div>
+  <div class="globe-tip" id="globe-tip" role="tooltip" hidden></div>
+
+  <div class="hero-col">
+    <div class="hero-top">
+      <span class="wordmark">Onyx</span>
+      <div id="startpage-profile-pill" class="startpage-profile-pill" role="button" tabindex="0" title="Switch workspace (⌥⌘O)">
+        <span class="profile-indicator-dot" id="startpage-profile-dot"></span>
+        <span class="profile-indicator-name" id="startpage-profile-name">Personal</span>
+        <svg class="profile-indicator-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </div>
+    </div>
+
+    <div class="clock" id="clock">
+      <div class="clock-eyebrow" id="clock-eyebrow">Good evening</div>
+      <div class="clock-city" id="clock-city">Local</div>
+      <div class="clock-time"><span class="clock-digits" id="clock-digits">00:00</span><span class="clock-ampm" id="clock-ampm">AM</span></div>
+      <div class="clock-date" id="clock-date"></div>
+      <div class="clock-meta" id="clock-meta"></div>
+      <div class="clock-sr" id="clock-sr" aria-live="polite"></div>
+    </div>
 
   <!-- Command Palette / Search Bar -->
-  <div class="search-wrapper fade-in delay-2" id="search-wrapper">
+  <div class="search-wrapper" id="search-wrapper">
     <div class="siri-aura-glow" id="siri-aura-glow" aria-hidden="true"></div>
     <div class="siri-specular-rim" id="siri-specular-rim" aria-hidden="true"></div>
     <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1815,7 +2117,7 @@
       type="text" 
       id="search-input" 
       class="search-box" 
-      placeholder="Search or enter address"
+      placeholder="Search or enter address" aria-label="Search or enter address"
       autocomplete="off"
       autocorrect="off"
       autocapitalize="off"
@@ -1834,7 +2136,7 @@
   </div>
 
   <!-- Quick Filter Pills (Horizontal Scroll on Mobile) -->
-  <div class="quick-bangs-bar fade-in delay-2" id="quick-bangs-bar">
+  <div class="quick-bangs-bar" id="quick-bangs-bar">
     <button type="button" class="bang-chip" data-engine="r" title="AI Deep Research">Research</button>
     <button type="button" class="bang-chip" data-engine="p" title="Perplexity Search">Perplexity</button>
     <button type="button" class="bang-chip" data-engine="g" title="Google Search">Google</button>
@@ -1870,83 +2172,8 @@
     </div>
   </section>
 
-  <!-- Apple-Crafted Deck Container (Workspaces & Live News) -->
-  <div class="deck-section fade-in delay-2">
-    <div class="deck-header">
-      <!-- Apple-style Segmented Pill Switcher -->
-      <div class="deck-segmented-pill" role="tablist">
-        <button type="button" class="deck-tab-btn active" id="deck-btn-workspaces" data-deck="workspaces" role="tab" aria-selected="true" title="Switch to Workspaces (Press W)">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="3" width="7" height="7"></rect>
-            <rect x="14" y="3" width="7" height="7"></rect>
-            <rect x="14" y="14" width="7" height="7"></rect>
-            <rect x="3" y="14" width="7" height="7"></rect>
-          </svg>
-          <span>Workspaces</span>
-        </button>
-        <button type="button" class="deck-tab-btn" id="deck-btn-news" data-deck="news" role="tab" aria-selected="false" title="Switch to Live News (Press N)">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"></path>
-            <path d="M18 14h-8"></path>
-            <path d="M15 18h-5"></path>
-            <path d="M10 6h8v4h-8V6Z"></path>
-          </svg>
-          <span>News</span>
-          <span class="live-news-badge" title="Live Updates"></span>
-        </button>
-      </div>
-
-      <!-- Contextual Header Meta / Actions -->
-      <div class="deck-actions">
-        <button type="button" class="pins-edit-btn" id="ws-add-btn">Add card</button>
-        <!-- News Category Pills & Refresh (hidden by default) -->
-        <div class="news-header-meta" id="deck-news-meta" style="display: none;">
-          <div class="news-status-pill" id="news-status-pill" title="Live news automatically updated daily">
-            <span class="news-status-dot"></span>
-            <span id="news-status-text">Today</span>
-          </div>
-          <div class="news-filters">
-            <button type="button" class="news-filter-btn active" data-cat="all">All</button>
-            <button type="button" class="news-filter-btn" data-cat="ai">AI</button>
-            <button type="button" class="news-filter-btn" data-cat="markets">Markets</button>
-            <button type="button" class="news-filter-btn" data-cat="tech">Tech</button>
-          </div>
-          <button type="button" class="news-refresh-btn" id="news-refresh-btn" title="Refresh Live News">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
-            </svg>
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- View 1: Workspaces Deck -->
-    <div class="deck-view" id="deck-view-workspaces">
-      <div class="workspaces-grid" id="workspaces-grid"></div>
-      <form class="pin-form" id="ws-form" hidden>
-        <label class="pin-field"><span>Name</span><input id="ws-name" type="text" maxlength="40" autocomplete="off"></label>
-        <label class="pin-field"><span>Subtitle</span><input id="ws-desc" type="text" maxlength="60" autocomplete="off"></label>
-        <label class="pin-field wide"><span>Address</span><input id="ws-url" type="text" placeholder="github.com" autocomplete="off" spellcheck="false"></label>
-        <div class="pin-form-actions">
-          <span class="pin-form-error" id="ws-form-error" role="alert"></span>
-          <button type="button" class="pin-btn" id="ws-remove">Remove</button>
-          <button type="button" class="pin-btn" id="ws-reset">Reset</button>
-          <button type="button" class="pin-btn" id="ws-cancel">Cancel</button>
-          <button type="submit" class="pin-btn primary">Save</button>
-        </div>
-      </form>
-    </div>
-
-    <!-- View 2: Live News Deck -->
-    <div class="deck-view hidden" id="deck-view-news">
-      <div class="news-grid" id="news-grid-container">
-        <!-- Dynamically rendered via renderNews() -->
-      </div>
-    </div>
-  </div>
-
   <!-- Apple-Style Pinned Grid (No Duplicates) -->
-  <div class="favorites-area fade-in delay-3">
+  <div class="favorites-area">
     <div class="section-label pins-header">
       <span>Pinned</span>
       <button type="button" class="pins-edit-btn" id="pins-edit-btn" aria-pressed="false">Edit</button>
@@ -1962,14 +2189,58 @@
       </div>
     </form>
 
-    <!-- Whisper-Quiet Shortcut Cue -->
-    <div class="hint-line">
-      <span>Type <kbd>!r</kbd> for AI research</span>
-      <span style="opacity: 0.3;">&bull;</span>
-      <span>Press <kbd>/</kbd> to search</span>
-    </div>
   </div>
-</div>
+  </div>
+
+  <div class="city-card" id="city-card" hidden role="dialog" aria-labelledby="city-card-name">
+    <div class="city-card-head">
+      <div>
+        <div class="city-card-name" id="city-card-name"></div>
+        <div class="city-card-zone" id="city-card-zone"></div>
+      </div>
+      <button type="button" class="city-card-close" id="city-card-close" aria-label="Close">×</button>
+    </div>
+    <dl class="city-card-facts" id="city-card-facts"></dl>
+    <div class="city-card-news" id="city-card-news" aria-label="Local headlines"></div>
+    <button type="button" class="pin-btn" id="city-card-home">Make home city</button>
+  </div>
+
+  <nav class="world-strip" id="world-strip" aria-label="World clock"></nav>
+</section>
+
+<section class="below" aria-label="Workspaces and news">
+  <!-- Apple-Crafted Deck Container (Workspaces & Live News) -->
+  <div class="ws-panel" id="ws-panel">
+    <div class="ws-panel-head"><button type="button" class="pins-edit-btn" id="ws-add-btn">Add card</button></div>
+      <div class="wform-wrap" id="ws-form-wrap">
+        <div class="wform-clip">
+          <form class="pin-form wform" id="ws-form" novalidate aria-labelledby="ws-form-title">
+            <div class="wform-title" id="ws-form-title">New card</div>
+            <label class="pin-field"><span>Name</span><input id="ws-name" type="text" maxlength="40" autocomplete="off"></label>
+            <label class="pin-field"><span>Subtitle</span><input id="ws-desc" type="text" maxlength="60" autocomplete="off"></label>
+            <label class="pin-field wide"><span>Address</span><input id="ws-url" type="text" placeholder="github.com" autocomplete="off" spellcheck="false"></label>
+            <div class="pin-field wide"><span id="ws-icon-label">Icon</span>
+              <div class="wicon-row"><input id="ws-icon" type="text" aria-labelledby="ws-icon-label" placeholder="Auto" autocomplete="off" spellcheck="false"><span id="ws-icon-ideas" class="wicon-row"></span></div>
+            </div>
+            <fieldset class="wacc-set"><legend>Accent</legend><div class="wacc" id="ws-accents"></div></fieldset>
+            <label class="pin-field"><span>Category</span><input id="ws-category" type="text" maxlength="24" placeholder="Course, Research" autocomplete="off"></label>
+            <label class="pin-field"><span>Group</span><input id="ws-group" type="text" maxlength="24" list="ws-groups" autocomplete="off"><datalist id="ws-groups"></datalist></label>
+            <label class="wform-check"><input type="checkbox" id="ws-newtab"><span>Open in a new tab</span></label>
+            <div class="pin-form-actions">
+              <span class="pin-form-error" id="ws-form-error" role="alert"></span>
+              <button type="button" class="pin-btn" id="ws-reset">Reset</button>
+              <button type="button" class="pin-btn" id="ws-cancel">Cancel</button>
+              <button type="submit" class="pin-btn primary">Save</button>
+            </div>
+          </form>
+        </div>
+      </div>
+      <div class="workspaces-grid" id="workspaces-grid" role="group" aria-label="Workspace cards"></div>
+      <div class="wcard-live" id="ws-live" role="status" aria-live="polite"></div>
+  </div>
+  <div class="hub" id="hub"></div>
+</section>
+</main>
 
 <!-- Mobile Bottom Workflow Bar -->
 <nav class="mobile-workflow-bar" id="mobile-workflow-bar" aria-label="Mobile Navigation">
@@ -2178,31 +2449,6 @@
   }
 
   const searchInput = document.getElementById('search-input');
-  const greetingBanner = document.getElementById('greeting-banner');
-
-  // Dynamic Time-aware Greeting
-  function updateGreeting() {
-    const hour = new Date().getHours();
-    let greeting = "Good evening";
-    if (hour >= 5 && hour < 12) {
-      greeting = "Good morning";
-    } else if (hour >= 12 && hour < 17) {
-      greeting = "Good afternoon";
-    } else {
-      greeting = "Good evening";
-    }
-    greetingBanner.textContent = greeting;
-  }
-
-  updateGreeting();
-
-  // Greeting lasts exactly 12 seconds, then dissolves smoothly
-  setTimeout(() => {
-    if (greetingBanner) {
-      greetingBanner.classList.add('dissolve');
-    }
-  }, 12000);
-
   // Cycling subtle search prompts
   const searchPrompts = [
     "Search or enter address",
@@ -2332,7 +2578,6 @@
     searchInput.placeholder = conf.placeholder;
     // CRITICAL: Do NOT insert characters into searchInput.value!
     searchInput.focus();
-    triggerReaction('listening', 1600);
   }
 
   let defaultSearchEngine = localStorage.getItem('onyx_search_engine') || 'duckduckgo';
@@ -2449,657 +2694,7 @@
     }
   }
 
-  // --- Jakub Antalik Thinking-Orbs Engine (Adapted for Onyx) ---
-  const orbCanvas = document.getElementById('thinking-orb-canvas');
-  const orbContainer = document.getElementById('orb-container');
-  const orbPill = document.getElementById('orb-pill');
-  const orbCtx = orbCanvas ? orbCanvas.getContext('2d') : null;
-  const ORB_SIZE = 64;
-  const DPR = Math.min(2, window.devicePixelRatio || 1);
-  if (orbCanvas) {
-    orbCanvas.width = ORB_SIZE * DPR;
-    orbCanvas.height = ORB_SIZE * DPR;
-  }
-
-  // Helper primitives
-  function hashD(a, b) {
-    const h = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453;
-    return h - Math.floor(h);
-  }
-
-  function vnoise(x, y) {
-    const xi = Math.floor(x), yi = Math.floor(y);
-    let fx = x - xi, fy = y - yi;
-    fx = fx * fx * (3 - 2 * fx);
-    fy = fy * fy * (3 - 2 * fy);
-    const a = hashD(xi, yi), b = hashD(xi + 1, yi), c = hashD(xi, yi + 1), d = hashD(xi + 1, yi + 1);
-    return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
-  }
-
-  function fibDir(i, n) {
-    const golden = Math.PI * (3 - Math.sqrt(5));
-    const y = 1 - (2 * (i + 0.5)) / n;
-    const rad = Math.sqrt(Math.max(0, 1 - y * y));
-    const a = i * golden;
-    return [rad * Math.cos(a), y, rad * Math.sin(a)];
-  }
-
-  function angleDelta(a, b) {
-    return Math.atan2(Math.sin(a - b), Math.cos(a - b));
-  }
-
-  let orbTouchYaw = 0;
-  let orbTouchPitch = 0;
-  let velYaw = 0;
-  let velPitch = 0;
-  let isDraggingOrb = false;
-
-  function makeProj(yaw, tilt, cx, cy, scale) {
-    const finalTilt = tilt + orbTouchPitch;
-    const finalYaw = yaw + orbTouchYaw;
-    const st = Math.sin(finalTilt), ct = Math.cos(finalTilt);
-    const sy = Math.sin(finalYaw), cyw = Math.cos(finalYaw);
-    return (x, y, z) => {
-      const x1 = x * cyw + z * sy;
-      const z1 = -x * sy + z * cyw;
-      const y1 = y * ct - z1 * st;
-      const z2 = y * st + z1 * ct;
-      return [cx + x1 * scale, cy - y1 * scale, z2];
-    };
-  }
-
-  function radiusScale(size, pow = 0.6) {
-    return Math.pow(size / 300, pow);
-  }
-
-  function finalizeFrame(dots, lines = [], rMin = 0.3) {
-    const visible = [];
-    for (let i = 0; i < dots.length; i++) {
-      const d = dots[i];
-      if ((d.a ?? 1) < 0.02) continue;
-      d.r = Math.max(rMin, d.r);
-      visible.push(d);
-    }
-    visible.sort((a, b) => a.z - b.z);
-    return { dots: visible, lines: lines.filter(l => (l.a ?? 1) >= 0.02) };
-  }
-
-  // 1. Orbits (working)
-  function frameOrbits(size, t) {
-    const cx = size / 2, cy = size / 2;
-    const R = (size / 2) * 0.82;
-    const pt = makeProj(t * 0.12, 0.3, cx, cy, 1);
-    const rs = radiusScale(size, 0.6);
-    const dots = [];
-    const orbitN = 10, ghostN = 36, particles = 3;
-    for (let orb = 0; orb < orbitN; orb++) {
-      const h1 = hashD(orb, 1.7), h2 = hashD(orb, 5.2), h3 = hashD(orb, 8.9);
-      const ro = R * (0.45 + 0.52 * h1);
-      const th = h1 * 2 * Math.PI;
-      const phi = Math.acos(2 * h2 - 1);
-      const nx = Math.sin(phi) * Math.cos(th), ny = Math.cos(phi), nz = Math.sin(phi) * Math.sin(th);
-      let ux = -ny, uy = nx, uz = 0;
-      const ul = Math.max(1e-6, Math.sqrt(ux * ux + uy * uy));
-      ux /= ul; uy /= ul;
-      const vx = ny * uz - nz * uy, vy = nz * ux - nx * uz, vz = nx * uy - ny * ux;
-      const speed = (0.25 + 0.55 * h3) * (h3 > 0.5 ? 1 : -1);
-      for (let k = 0; k < ghostN; k++) {
-        const a = (k / ghostN) * 2 * Math.PI;
-        const [px, py, z] = pt((ux * Math.cos(a) + vx * Math.sin(a)) * ro, (uy * Math.cos(a) + vy * Math.sin(a)) * ro, (uz * Math.cos(a) + vz * Math.sin(a)) * ro);
-        const depth = (z / ro + 1) / 2;
-        dots.push({ x: px, y: py, z, r: 0.9 * rs, white: 0.72, a: 0.5 * (0.4 + 0.6 * depth) });
-      }
-      for (let m = 0; m < particles; m++) {
-        const a = t * speed + (m / particles) * 2 * Math.PI + h2 * 6;
-        const [px, py, z] = pt((ux * Math.cos(a) + vx * Math.sin(a)) * ro, (uy * Math.cos(a) + vy * Math.sin(a)) * ro, (uz * Math.cos(a) + vz * Math.sin(a)) * ro);
-        const depth = (z / ro + 1) / 2;
-        dots.push({ x: px, y: py, z, r: (1.2 + 1.6 * depth) * rs, white: 0.3 - 0.22 * depth });
-      }
-    }
-    return finalizeFrame(dots, []);
-  }
-
-  // 2. Globe (searching)
-  function frameGlobe(size, t) {
-    const spin = 0.5, cx = size / 2, cy = size / 2;
-    const radius = (size / 2) * 0.82;
-    const tilt = 0.4 + 0.06 * Math.sin(t * 0.35);
-    const pt = makeProj(t * spin, tilt, cx, cy, radius);
-    const scan = t * (spin + (1.7 - spin) * 4.08);
-    const rs = radiusScale(size, 0.6);
-    const dots = [];
-    const latRings = 15, lonDensity = 38;
-    for (let li = 0; li <= latRings; li++) {
-      const lat = -Math.PI / 2 + (li / latRings) * Math.PI;
-      const cosLat = Math.cos(lat), sinLat = Math.sin(lat);
-      const lonCount = Math.max(1, Math.round(Math.abs(cosLat) * lonDensity));
-      for (let lj = 0; lj < lonCount; lj++) {
-        const lon = (lj / lonCount) * 2 * Math.PI;
-        const [px, py, z] = pt(cosLat * Math.cos(lon), sinLat, cosLat * Math.sin(lon));
-        const depth = (z + 1) / 2;
-        const d = angleDelta(lon + t * spin, scan);
-        const boost = Math.exp(-(d * d) / 0.18) * Math.max(0, z);
-        dots.push({
-          x: px, y: py, z,
-          r: (0.6 + 1.7 * depth + 1.0 * boost) * rs,
-          white: 0.62 - 0.54 * depth,
-          a: 0.45 + 0.55 * Math.min(1, boost)
-        });
-      }
-    }
-    return finalizeFrame(dots, []);
-  }
-
-  // 3. Rubik (solving)
-  function solveCycle(time, count, slotDur, rest) {
-    const cyc = 2 * count * slotDur + rest;
-    const tc = time % cyc;
-    const amount = new Array(count).fill(0);
-    let active = -1;
-    if (tc < 2 * count * slotDur) {
-      const slot = Math.floor(tc / slotDur);
-      const p = (tc - slot * slotDur) / slotDur;
-      const cl = Math.min(1, p / 0.7);
-      const ep = 1 - Math.pow(1 - cl, 3);
-      if (slot < count) {
-        for (let i = 0; i < slot; i++) amount[i] = 1;
-        amount[slot] = ep;
-        active = slot;
-      } else {
-        const u = 2 * count - 1 - slot;
-        for (let i = 0; i < u; i++) amount[i] = 1;
-        amount[u] = 1 - ep;
-        active = u;
-      }
-    }
-    return { amount, active };
-  }
-
-  function makeMoves(count) {
-    const moves = [];
-    for (let i = 0; i < count; i++) {
-      const axis = Math.min(2, Math.floor(hashD(i, 2.3) * 3));
-      const lo = -1.0 + 0.5 * Math.min(3, Math.floor(hashD(i, 5.9) * 4));
-      const dir = hashD(i, 7.7) < 0.5 ? 1 : -1;
-      moves.push({ axis, lo, hi: lo + 0.5, ang: (dir * Math.PI) / 2 });
-    }
-    return moves;
-  }
-
-  function applyMoves(pt3, moves, sc) {
-    let [x, y, z] = pt3;
-    let inActive = false;
-    for (let i = 0; i < moves.length; i++) {
-      if (sc.amount[i] <= 0) continue;
-      const mv = moves[i];
-      const coord = mv.axis === 0 ? x : mv.axis === 1 ? y : z;
-      if (coord < mv.lo || coord >= mv.hi) continue;
-      if (i === sc.active) inActive = true;
-      const a = mv.ang * sc.amount[i];
-      const ca = Math.cos(a), sa = Math.sin(a);
-      if (mv.axis === 0) {
-        const y2 = y * ca - z * sa;
-        z = y * sa + z * ca;
-        y = y2;
-      } else if (mv.axis === 1) {
-        const x2 = x * ca + z * sa;
-        z = -x * sa + z * ca;
-        x = x2;
-      } else {
-        const x2 = x * ca - y * sa;
-        y = x * sa + y * ca;
-        x = x2;
-      }
-    }
-    return [x, y, z, inActive];
-  }
-
-  const rubikMoves = makeMoves(14);
-  function frameRubik(size, t) {
-    const cx = size / 2, cy = size / 2;
-    const R = (size / 2) * 0.82;
-    const pt = makeProj(t * 0.55, 0.35 + 0.1 * Math.sin(t * 0.9), cx, cy, R);
-    const rs = radiusScale(size, 0.6);
-    const sc = solveCycle(t, 14, 0.42, 1.2);
-    const dots = [];
-    const latRings = 13, lonDensity = 34;
-    for (let li = 0; li <= latRings; li++) {
-      const lat = -Math.PI / 2 + (li / latRings) * Math.PI;
-      const cosLat = Math.cos(lat), sinLat = Math.sin(lat);
-      const lonCount = Math.max(1, Math.round(Math.abs(cosLat) * lonDensity));
-      for (let lj = 0; lj < lonCount; lj++) {
-        const lon = (lj / lonCount) * 2 * Math.PI;
-        const [x, y, z, inActive] = applyMoves([cosLat * Math.cos(lon), sinLat, cosLat * Math.sin(lon)], rubikMoves, sc);
-        const [px, py, zr] = pt(x, y, z);
-        const depth = (zr + 1) / 2;
-        dots.push({
-          x: px, y: py, z: zr,
-          r: (0.6 + 1.7 * depth + (inActive ? 0.3 : 0)) * rs,
-          white: 0.62 - 0.54 * depth - (inActive ? 0.14 : 0)
-        });
-      }
-    }
-    return finalizeFrame(dots, []);
-  }
-
-  // 4. Wave (listening)
-  function frameWave(size, t) {
-    const cx = size / 2, cy = size / 2;
-    const R = (size / 2) * 0.874;
-    const pt = makeProj(t * 0.18, 0.38, cx, cy, 1);
-    const rs = radiusScale(size, 0.6);
-    const dots = [];
-    const rings = 14, lonDensity = 36;
-    for (let ri = 0; ri <= rings; ri++) {
-      const lat = -Math.PI / 2 + (ri / rings) * Math.PI;
-      const cosLat = Math.cos(lat), sinLat = Math.sin(lat);
-      const w = 0.62 * Math.sin(t * 2.1 - ri * 0.52) + 0.38 * Math.sin(t * 1.27 + ri * 0.83);
-      const rr = R * (0.88 + 0.105 * w);
-      const lonCount = Math.max(1, Math.round(Math.abs(cosLat) * lonDensity));
-      for (let lj = 0; lj < lonCount; lj++) {
-        const lon = (lj / lonCount) * 2 * Math.PI;
-        const [px, py, z] = pt(cosLat * Math.cos(lon) * rr, sinLat * rr, cosLat * Math.sin(lon) * rr);
-        const depth = (z / R + 1) / 2;
-        const crest = Math.max(0, w);
-        dots.push({
-          x: px, y: py, z,
-          r: (0.6 + 1.7 * depth) * (1 + 0.4 * crest) * rs,
-          white: 0.66 - 0.56 * depth - 0.1 * crest
-        });
-      }
-    }
-    return finalizeFrame(dots, []);
-  }
-
-  // 5. Ring / Breathing (breathing)
-  function frameRing(size, t) {
-    const cx = size / 2, cy = size / 2;
-    const R = (size / 2) * 0.78;
-    const camTilt = 0.3;
-    const pt = makeProj(0, camTilt, cx, cy, 1);
-    const rs = radiusScale(size, 0.6);
-    const dots = [];
-    const wobAmp = 0.23 * 0.368;
-    const baseR = R / (1 + 0.85 * wobAmp);
-    const lanes = 4, segs = 70;
-    for (let w = 0; w < lanes; w++) {
-      const laneOff = (w - (lanes - 1) / 2) * 0.075;
-      const edge = Math.abs(w - (lanes - 1) / 2) / Math.max(1, (lanes - 1) / 2);
-      for (let k = 0; k < segs; k++) {
-        const a = (k / segs) * 2 * Math.PI;
-        const wob = (0.16 * Math.sin(a * 3 - t * 1.7 + w * 0.22) + 0.07 * Math.sin(a * 5 + t * 1.1)) * 0.368;
-        const radial = 1 + wob;
-        const x = Math.cos(a) * (baseR * radial);
-        const y = Math.sin(a) * (baseR * radial) + laneOff * baseR;
-        const [px, py, zr] = pt(x, y, 0);
-        const depth = 0.5;
-        dots.push({
-          x: px, y: py, z: zr,
-          r: (1.1 + 1.7 * depth) * (1 - 0.25 * edge) * rs,
-          white: 0.52 - 0.44 * depth + 0.18 * edge,
-          a: 0.6 + 0.4 * Math.sin(t * 1.2 + a)
-        });
-      }
-    }
-    return finalizeFrame(dots, []);
-  }
-
-  // 6. Web (connecting)
-  function frameWeb(size, t) {
-    const cx = size / 2, cy = size / 2;
-    const R = (size / 2) * 0.8;
-    const pt = makeProj(t * 0.12, 0.32, cx, cy, R);
-    const rs = radiusScale(size, 0.6);
-    const nodeN = 22, thr = 0.72;
-    const nodes = [];
-    for (let i = 0; i < nodeN; i++) {
-      const d = fibDir(i, nodeN);
-      const x = d[0] + 0.3 * (vnoise(i * 0.31 + 9, t * 0.24) - 0.5) * 2;
-      const y = d[1] + 0.3 * (vnoise(i * 0.53 + 27, t * 0.21) - 0.5) * 2;
-      const z = d[2] + 0.3 * (vnoise(i * 0.77 + 55, t * 0.27) - 0.5) * 2;
-      const l = Math.sqrt(x * x + y * y + z * z);
-      nodes.push([x / l, y / l, z / l]);
-    }
-    const lines = [], dots = [];
-    for (let i = 0; i < nodeN; i++) {
-      for (let j = i + 1; j < nodeN; j++) {
-        const dx = nodes[i][0] - nodes[j][0], dy = nodes[i][1] - nodes[j][1], dz = nodes[i][2] - nodes[j][2];
-        const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
-        if (dist >= thr) continue;
-        const [x1, y1, z1] = pt(nodes[i][0], nodes[i][1], nodes[i][2]);
-        const [x2, y2, z2] = pt(nodes[j][0], nodes[j][1], nodes[j][2]);
-        const depth = ((z1 + z2) / 2 + 1) / 2;
-        lines.push({ x1, y1, x2, y2, white: 0.42, a: (1 - dist / thr) * (0.3 + 0.55 * depth), w: Math.max(0.6, 0.8 * rs) });
-      }
-    }
-    for (let i = 0; i < nodeN; i++) {
-      const [px, py, z] = pt(nodes[i][0], nodes[i][1], nodes[i][2]);
-      const depth = (z + 1) / 2;
-      const pulse = 1 + 0.25 * Math.sin(t * 1.4 + i * 2.7);
-      dots.push({ x: px, y: py, z, r: (1.4 + 1.8 * depth) * pulse * rs, white: 0.55 - 0.45 * depth });
-    }
-    return finalizeFrame(dots, lines);
-  }
-
-  // 7. Braid (weaving)
-  function frameBraid(size, t) {
-    const cx = size / 2, cy = size / 2;
-    const R = (size / 2) * 0.76;
-    const pt = makeProj(t * 0.4, 0.3, cx, cy, 1);
-    const rs = radiusScale(size, 0.6);
-    const dots = [];
-    const strandN = 40, turns = 3.0;
-    for (let s = 0; s < 3; s++) {
-      const phase = (s / 3) * 2 * Math.PI;
-      for (let i = 0; i < strandN; i++) {
-        const u = (((i / strandN + t * 0.045) % 1) * 2 - 1) * 0.96;
-        const surf = Math.sqrt(Math.max(0, 1 - u * u));
-        const endFade = Math.min(1, (1 - Math.abs(u)) / 0.1);
-        const a = u * Math.PI * turns + phase;
-        const weave = 1 + 0.075 * Math.sin(u * Math.PI * turns * 2 + phase * 2 + t * 0.8);
-        const rr = surf * R * weave;
-        const [px, py, zr] = pt(Math.cos(a) * rr, u * R * weave, Math.sin(a) * rr);
-        const depth = (zr / R + 1) / 2;
-        dots.push({ x: px, y: py, z: zr, r: (1.2 + 1.8 * depth) * rs, white: 0.55 - 0.45 * depth, a: endFade * (0.45 + 0.55 * depth) });
-      }
-    }
-    return finalizeFrame(dots, []);
-  }
-
-  // 8. Ribbon (composing)
-  function frameRibbon(size, t) {
-    const cx = size / 2, cy = size / 2;
-    const R = (size / 2) * 0.78;
-    const camTilt = 0.3;
-    const pt = makeProj(t * 0.1, camTilt, cx, cy, 1);
-    const rs = radiusScale(size, 0.6);
-    const dots = [];
-    const lanes = 4, segs = 64;
-    for (let w = 0; w < lanes; w++) {
-      const laneOff = (w - (lanes - 1) / 2) * 0.075;
-      const edge = Math.abs(w - (lanes - 1) / 2) / Math.max(1, (lanes - 1) / 2);
-      for (let k = 0; k < segs; k++) {
-        const a = (k / segs) * 2 * Math.PI;
-        const wob = 0.16 * Math.sin(a * 3 - t * 1.7 + w * 0.22) + 0.07 * Math.sin(a * 5 + t * 1.1);
-        const x = Math.cos(a) * R;
-        const y = Math.sin(a) * R;
-        const z = (laneOff + wob) * R;
-        const l = Math.sqrt(x * x + y * y + z * z);
-        const [px, py, zr] = pt((x / l) * R, (y / l) * R, (z / l) * R);
-        const depth = (zr / R + 1) / 2;
-        dots.push({ x: px, y: py, z: zr, r: (1.1 + 1.7 * depth) * (1 - 0.25 * edge) * rs, white: 0.52 - 0.44 * depth + 0.18 * edge, a: 0.4 + 0.6 * depth });
-      }
-    }
-    return finalizeFrame(dots, []);
-  }
-
-  // 9. Morph (shaping)
-  function smoothE(x) { return x * x * (3 - 2 * x); }
-  function polyPath(verts) {
-    const V = verts.length;
-    const L = [];
-    let total = 0;
-    for (let i = 0; i < V; i++) {
-      const a = verts[i], b = verts[(i + 1) % V];
-      const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      L.push(l);
-      total += l;
-    }
-    return (f) => {
-      let target = f * total, i = 0;
-      while (target > L[i] && i < V - 1) { target -= L[i]; i++; }
-      const a = verts[i], b = verts[(i + 1) % V];
-      const ff = L[i] ? Math.min(1, target / L[i]) : 0;
-      return [a[0] + (b[0] - a[0]) * ff, a[1] + (b[1] - a[1]) * ff];
-    };
-  }
-  const M_CIRCLE = (f) => { const a = -Math.PI / 2 + f * 2 * Math.PI; return [Math.cos(a) * 0.24, Math.sin(a) * 0.24]; };
-  const M_TRIANGLE = polyPath([[0.0, -0.26], [0.24, 0.16], [-0.24, 0.16]]);
-  const M_SQUARE = polyPath([[0, -0.2], [0.2, -0.2], [0.2, 0.2], [-0.2, 0.2], [-0.2, -0.2]]);
-  const M_CYCLE = [M_CIRCLE, M_TRIANGLE, M_SQUARE];
-
-  function frameMorph(size, t) {
-    const K = M_CYCLE.length;
-    const HOLD = 1.4, MORPH = 0.9, SEG = HOLD + MORPH;
-    const tc = t % (SEG * K);
-    const k = Math.floor(tc / SEG);
-    const local = tc - k * SEG;
-    const m = local > HOLD ? smoothE((local - HOLD) / MORPH) : 0;
-    const pA = M_CYCLE[k], pB = M_CYCLE[(k + 1) % K];
-    const M = 100, pts = [];
-    for (let i = 0; i < M; i++) {
-      const f = i / M, a = pA(f), b = pB(f);
-      pts.push([a[0] + (b[0] - a[0]) * m, a[1] + (b[1] - a[1]) * m]);
-    }
-    const L = [];
-    let total = 0;
-    for (let i = 0; i < M; i++) {
-      const a = pts[i], b = pts[(i + 1) % M];
-      const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      L.push(l);
-      total += l;
-    }
-    const n = 28, re = 0.028, pulse = 1 + 0.02 * Math.sin(local * 3.1);
-    const dots = [], c2 = size / 2;
-    let seg = 0, acc = 0;
-    for (let k2 = 0; k2 < n; k2++) {
-      const target = (k2 / n) * total;
-      while (acc + L[seg] < target && seg < M - 1) { acc += L[seg]; seg++; }
-      const a = pts[seg], b = pts[(seg + 1) % M];
-      const f = L[seg] ? Math.min(1, (target - acc) / L[seg]) : 0;
-      const x = (a[0] + (b[0] - a[0]) * f) * pulse;
-      const y = (a[1] + (b[1] - a[1]) * f) * pulse;
-      dots.push({ x: c2 + x * size, y: c2 + y * size, z: 0, r: Math.max(0.6, re * size), white: 0.1 });
-    }
-    return finalizeFrame(dots, []);
-  }
-
-  // Painter pass
-  function paintFrame(ctx, frame, dark = true) {
-    if (frame.lines && frame.lines.length) {
-      for (let i = 0; i < frame.lines.length; i++) {
-        const l = frame.lines[i];
-        const alpha = l.a ?? 1;
-        const w = Math.min(1, Math.max(0, l.white));
-        const g = Math.round((dark ? 1 - w : w) * 255);
-        ctx.strokeStyle = `rgba(${g},${g},${g},${alpha})`;
-        ctx.lineWidth = l.w;
-        ctx.beginPath();
-        ctx.moveTo(l.x1, l.y1);
-        ctx.lineTo(l.x2, l.y2);
-        ctx.stroke();
-      }
-    }
-    for (let i = 0; i < frame.dots.length; i++) {
-      const d = frame.dots[i];
-      const alpha = d.a ?? 1;
-      const w = Math.min(1, Math.max(0, d.white));
-      const g = Math.round((dark ? 1 - w : w) * 255);
-      ctx.fillStyle = `rgba(${g},${g},${g},${alpha})`;
-      ctx.beginPath();
-      ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-
-  const ORB_MODES = [
-    { key: 'breathing', label: 'idle', speed: 3.24 },
-    { key: 'listening', label: 'listening', speed: 3.99 },
-    { key: 'searching', label: 'searching', speed: 2.2 },
-    { key: 'working', label: 'working', speed: 1.88 },
-    { key: 'solving', label: 'solving', speed: 1.82 },
-    { key: 'connecting', label: 'connecting', speed: 3.3 },
-    { key: 'weaving', label: 'weaving', speed: 1.62 },
-    { key: 'composing', label: 'composing', speed: 2.34 },
-    { key: 'shaping', label: 'shaping', speed: 2.4 }
-  ];
-
-  let currentModeIdx = 0;
-  let activeMode = ORB_MODES[0]; // All-time idle by default
-  let idleResetTimer = null;
-  const reactivePool = ['listening', 'working', 'searching', 'shaping', 'solving', 'connecting', 'weaving'];
-  let reactionIdx = 0;
-
-  function setOrbMode(key, flashBadge = false) {
-    const foundIdx = ORB_MODES.findIndex(m => m.key === key);
-    if (foundIdx !== -1) {
-      currentModeIdx = foundIdx;
-      activeMode = ORB_MODES[foundIdx];
-      if (orbPill) {
-        orbPill.textContent = activeMode.label;
-        if (flashBadge && activeMode.key !== 'breathing') {
-          orbPill.classList.add('visible');
-          clearTimeout(orbPill._timer);
-          orbPill._timer = setTimeout(() => {
-            orbPill.classList.remove('visible');
-          }, 1600);
-        } else if (activeMode.key === 'breathing') {
-          orbPill.classList.remove('visible');
-        }
-      }
-    }
-  }
-
-  // Trigger temporary reaction, then always go back to idle
-  function triggerReaction(targetKey = null, duration = 2000) {
-    clearTimeout(idleResetTimer);
-    
-    if (!targetKey) {
-      targetKey = reactivePool[reactionIdx % reactivePool.length];
-      reactionIdx++;
-    }
-    
-    setOrbMode(targetKey, true);
-    
-    // Automatically transition back to idle
-    idleResetTimer = setTimeout(() => {
-      setOrbMode('breathing', false);
-    }, duration);
-  }
-
-  // Interactive Touch Drag & Inertial Rotation for Thinking Orb
-  let startX = 0, startY = 0;
-  let lastX = 0, lastY = 0;
-  let hasMovedSignificantly = false;
-
-  if (orbContainer) {
-    orbContainer.addEventListener('pointerdown', (e) => {
-      isDraggingOrb = true;
-      startX = lastX = e.clientX;
-      startY = lastY = e.clientY;
-      velYaw = 0;
-      velPitch = 0;
-      hasMovedSignificantly = false;
-      try { orbContainer.setPointerCapture(e.pointerId); } catch (err) {}
-    });
-
-    window.addEventListener('pointermove', (e) => {
-      if (!isDraggingOrb) return;
-      const dx = e.clientX - lastX;
-      const dy = e.clientY - lastY;
-      lastX = e.clientX;
-      lastY = e.clientY;
-
-      if (Math.hypot(e.clientX - startX, e.clientY - startY) > 6) {
-        hasMovedSignificantly = true;
-      }
-
-      velYaw = dx * 0.015;
-      velPitch = dy * 0.015;
-      orbTouchYaw += velYaw;
-      orbTouchPitch -= velPitch;
-      orbTouchPitch = Math.max(-1.15, Math.min(1.15, orbTouchPitch));
-    });
-
-    window.addEventListener('pointerup', (e) => {
-      if (!isDraggingOrb) return;
-      isDraggingOrb = false;
-      try { orbContainer.releasePointerCapture(e.pointerId); } catch (err) {}
-      if (!hasMovedSignificantly) {
-        // Tap action: pulse ripple, trigger reaction and haptic response!
-        orbContainer.style.transform = 'scale(1.14)';
-        setTimeout(() => { orbContainer.style.transform = ''; }, 180);
-        triggerReaction(null, 2200);
-        OnyxBridge.vibrate(12);
-      }
-    });
-
-    window.addEventListener('pointercancel', () => {
-      isDraggingOrb = false;
-    });
-  }
-
-  let animRunning = true;
-  function renderOrb() {
-    if (!animRunning || !orbCtx) return;
-    const tSec = (performance.now() / 1000) * activeMode.speed;
-    orbCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    orbCtx.clearRect(0, 0, ORB_SIZE, ORB_SIZE);
-
-    // Inertial deceleration when not actively dragging
-    if (!isDraggingOrb) {
-      orbTouchYaw += velYaw;
-      orbTouchPitch += velPitch;
-      velYaw *= 0.93;
-      velPitch *= 0.93;
-      if (Math.abs(velYaw) < 0.0001) velYaw = 0;
-      if (Math.abs(velPitch) < 0.0001) velPitch = 0;
-    }
-
-    let frame;
-    switch (activeMode.key) {
-      case 'working':
-        frame = frameOrbits(ORB_SIZE, tSec);
-        break;
-      case 'searching':
-        frame = frameOrbits(ORB_SIZE, tSec);
-        break;
-      case 'solving':
-        frame = frameRubik(ORB_SIZE, tSec);
-        break;
-      case 'listening':
-        frame = frameWave(ORB_SIZE, tSec);
-        break;
-      case 'connecting':
-        frame = frameWeb(ORB_SIZE, tSec);
-        break;
-      case 'weaving':
-        frame = frameBraid(ORB_SIZE, tSec);
-        break;
-      case 'composing':
-        frame = frameRibbon(ORB_SIZE, tSec);
-        break;
-      case 'breathing':
-        frame = frameRing(ORB_SIZE, tSec);
-        break;
-      case 'shaping':
-        frame = frameMorph(ORB_SIZE, tSec);
-        break;
-      default:
-        frame = frameRing(ORB_SIZE, tSec);
-    }
-    paintFrame(orbCtx, frame, true);
-    requestAnimationFrame(renderOrb);
-  }
-
-  if (orbCanvas) {
-    requestAnimationFrame(renderOrb);
-  }
-
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-      animRunning = false;
-    } else {
-      if (!animRunning) {
-        animRunning = true;
-        requestAnimationFrame(renderOrb);
-      }
-    }
-  });
-
-  // Interactive hooks for Thinking-Orbs on search interactions
   searchInput.addEventListener('focus', () => {
-    triggerReaction('listening', 2500);
     if (searchInput.value.trim()) {
       handleSuggestionsInput(searchInput.value);
     }
@@ -3109,24 +2704,10 @@
     setTimeout(() => {
       hideSuggestions();
     }, 200);
-    if (!searchInput.value.trim()) {
-      clearTimeout(idleResetTimer);
-      setOrbMode('breathing', false);
-    }
   });
 
   searchInput.addEventListener('input', () => {
-    const val = searchInput.value.trim().toLowerCase();
     handleSuggestionsInput(searchInput.value);
-    if (val.startsWith('!r') || val.startsWith('!ai') || val.startsWith('!d') || val.endsWith('?') ||
-        val.startsWith('how ') || val.startsWith('what ') || val.startsWith('why ') || val.startsWith('explain ')) {
-      triggerReaction('working', 3000);
-    } else if (val.length > 0) {
-      triggerReaction('listening', 2000);
-    } else {
-      clearTimeout(idleResetTimer);
-      setOrbMode('breathing', false);
-    }
   });
 
   // --- Browsing Suggestions Engine ---
@@ -3245,13 +2826,11 @@
     if (!item) return;
     hideSuggestions();
     if (item.url) {
-      triggerReaction('working', 3000);
       setTimeout(() => { OnyxBridge.openUrl(item.url); }, 100);
     } else {
       const q = item.queryValue || item.title;
       const url = navigationTarget(q);
       if (url) {
-        triggerReaction('working', 3000);
         setTimeout(() => { OnyxBridge.openUrl(url); }, 100);
       }
     }
@@ -3372,7 +2951,6 @@
     hideSuggestions();
     const url = navigationTarget(searchInput.value);
     if (url) {
-      triggerReaction('working', 3500);
       setTimeout(() => {
         OnyxBridge.openUrl(url);
       }, 140);
@@ -3575,7 +3153,6 @@
       item.addEventListener('click', (e) => {
         e.preventDefault();
         if (pinsEditing) return;
-        triggerReaction('working', 3000);
         setTimeout(() => { OnyxBridge.openUrl(pin.url); }, 140);
       });
 
@@ -3689,12 +3266,46 @@
     { id: 'campus', title: 'UNAPEC Virtual', desc: 'Academic Portal', url: 'https://canvas.unapec.edu.do/' }
   ];
   const DECK_TABS = ['workspaces', 'news'];
-  const PENCIL_SVG = '<svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>';
+  const ACCENTS = ['graphite', 'slate', 'sage', 'sand', 'clay', 'dusk'];
+  const MAX_CARDS = 24;
+  const ICON_IDEAS = ['📚', '🎓', '🔬', '🧠', '📈', '🛠', '🎧', '🧭'];
+  const VARIANT_ICONS = {
+    course: WS_ICONS.campus,
+    research: WS_ICONS.research,
+    workspace: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'
+  };
   let workspaces = DEFAULT_WORKSPACES.map(w => ({ ...w }));
   let deckOrder = DECK_TABS.slice();
   let editingWorkspace = null;
 
-  const MAX_CARDS = 12;
+  // Same rules as StartLayout.swift: counts are in characters (grapheme clusters), not UTF-16 units.
+  const segmenter = window.Intl && Intl.Segmenter ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null;
+  const graphemes = (s) => segmenter ? Array.from(segmenter.segment(s), x => x.segment) : Array.from(s);
+  const capText = (v, n) => typeof v === 'string' ? graphemes(v.trim()).slice(0, n).join('') : '';
+  function cleanIcon(v) {
+    const t = typeof v === 'string' ? v.trim() : '';
+    return t && !/[\r\n]/.test(t) && graphemes(t).length <= 4 ? t : '';
+  }
+  // The optional look fields. Invalid values are left out, never the card.
+  function styleFields(s) {
+    const out = {};
+    const icon = cleanIcon(s.icon);
+    if (icon) out.icon = icon;
+    if (ACCENTS.includes(s.accent)) out.accent = s.accent;
+    const category = capText(s.category, 24);
+    if (category) out.category = category;
+    const group = capText(s.group, 24);
+    if (group) out.group = group;
+    if (s.newTab === true) out.newTab = true;
+    return out;
+  }
+  function variantOf(category) {
+    const c = (category || '').toLowerCase();
+    if (c.includes('course') || c.includes('learn')) return 'course';
+    if (c.includes('research')) return 'research';
+    if (c.includes('workspace')) return 'workspace';
+    return '';
+  }
 
   // Saved cards are kept in their order, including none at all; unknown tabs and broken cards are
   // dropped, and a missing layout means the defaults.
@@ -3710,7 +3321,7 @@
         const id = s && typeof s.id === 'string' ? s.id.slice(0, 24) : '';
         if (!url || !title || !id || seen.has(id)) continue;
         seen.add(id);
-        cards.push({ id, title, desc: typeof s.desc === 'string' ? s.desc.trim().slice(0, 60) : '', url });
+        cards.push({ id, title, desc: typeof s.desc === 'string' ? s.desc.trim().slice(0, 60) : '', url, ...styleFields(s) });
         if (cards.length >= MAX_CARDS) break;
       }
     }
@@ -3749,155 +3360,411 @@
     }
   };
 
-  const wsGrid = document.getElementById('workspaces-grid');
-  const wsForm = document.getElementById('ws-form');
-  const wsName = document.getElementById('ws-name');
-  const wsDesc = document.getElementById('ws-desc');
-  const wsUrl = document.getElementById('ws-url');
-  const wsError = document.getElementById('ws-form-error');
+  const $ws = (id) => document.getElementById(id);
+  const wsGrid = $ws('workspaces-grid');
+  const wsForm = $ws('ws-form');
+  const wsWrap = $ws('ws-form-wrap');
+  const wsFormTitle = $ws('ws-form-title');
+  const wsName = $ws('ws-name');
+  const wsDesc = $ws('ws-desc');
+  const wsUrl = $ws('ws-url');
+  const wsIcon = $ws('ws-icon');
+  const wsCategory = $ws('ws-category');
+  const wsGroup = $ws('ws-group');
+  const wsNewTab = $ws('ws-newtab');
+  const wsError = $ws('ws-form-error');
+  const wsLive = $ws('ws-live');
+  const addCardBtn = $ws('ws-add-btn');
+  const wsReset = $ws('ws-reset');
 
-  const addCardBtn = document.getElementById('ws-add-btn');
-  const wsReset = document.getElementById('ws-reset');
-  const wsRemove = document.getElementById('ws-remove');
+  function mk(tag, cls, text) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+  const svgIcon = (path) => { const t = mk('template'); t.innerHTML = '<svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>'; return t.content.firstChild; };
+  const cardLink = (id) => Array.from(wsGrid.querySelectorAll('.wcard')).find(c => c.dataset.key === id)?.querySelector('.wcard-link');
+  const groupOf = (w) => w.group || '';
+
+  // The icon tile: the card's own icon, else a built-in one, else the site's icon (a letter, or the
+  // category glyph, shows first and is swapped when the image has really loaded).
+  function fillTile(tile, ws, host) {
+    if (ws.icon) {
+      const g = mk('span', 'wcard-glyph' + (/^[\p{L}\p{N}]+$/u.test(ws.icon) ? ' is-text' : ''), ws.icon);
+      tile.appendChild(g);
+      return;
+    }
+    const def = DEFAULT_WORKSPACES.find(d => d.id === ws.id);
+    const path = def && host === pinHost(def.url) ? WS_ICONS[ws.id] : builtInIcon(host);
+    if (path) { tile.appendChild(svgIcon(path)); return; }
+    const variant = variantOf(ws.category);
+    const fallback = variant ? svgIcon(VARIANT_ICONS[variant]) : mk('span', 'wcard-glyph is-text', (graphemes(ws.title)[0] || '?').toUpperCase());
+    tile.appendChild(fallback);
+    const img = new Image();
+    img.alt = '';
+    img.onload = () => { if (img.naturalWidth > 1) fallback.replaceWith(img); };
+    img.src = new URL('/favicon.ico', ws.url).href;
+  }
+
+  // Click opens in this tab, or a new one when the card says so; Cmd-click and middle click always do.
+  function openCard(ws, newTab) {
+    if (newTab && OnyxBridge.isMac && window.webkit.messageHandlers.onyxNavigate) {
+      window.webkit.messageHandlers.onyxNavigate.postMessage({ url: ws.url, newTab: true });
+    } else if (newTab && !OnyxBridge.isMac && !OnyxBridge.isAndroid) {
+      window.open(ws.url, '_blank', 'noopener');
+    } else {
+      OnyxBridge.openUrl(ws.url);
+    }
+  }
+
+  let dragId = null;
+  function buildCard(ws) {
+    const host = pinHost(ws.url);
+    const wrap = mk('div', 'wcard');
+    wrap.dataset.key = ws.id;
+    wrap.dataset.accent = ws.accent || 'graphite';
+    wrap.draggable = true;
+    const variant = variantOf(ws.category);
+    if (variant) wrap.dataset.variant = variant;
+
+    const link = mk('a', 'wcard-link');
+    link.href = ws.url;
+    link.draggable = false;
+    link.title = ws.title + ' · ' + host;
+    link.setAttribute('aria-label', [ws.title, ws.desc, host, ws.category, ws.newTab ? 'opens in a new tab' : ''].filter(Boolean).join(', '));
+    link.setAttribute('aria-keyshortcuts', 'Alt+ArrowLeft Alt+ArrowRight Shift+F10');
+    const tile = mk('span', 'wcard-tile');
+    tile.setAttribute('aria-hidden', 'true');
+    fillTile(tile, ws, host);
+    const text = mk('span', 'wcard-text');
+    const row = mk('span', 'wcard-row');
+    row.appendChild(mk('span', 'wcard-title', ws.title));
+    if (ws.category) row.appendChild(mk('span', 'wcard-cat', ws.category));
+    text.appendChild(row);
+    if (ws.desc) text.appendChild(mk('span', 'wcard-desc', ws.desc));
+    text.appendChild(mk('span', 'wcard-host', host));
+    const go = mk('span', 'wcard-go', ws.newTab ? '↗' : '→');
+    go.setAttribute('aria-hidden', 'true');
+    link.append(tile, text, go);
+
+    const more = mk('button', 'wcard-more', '…');
+    more.type = 'button';
+    more.setAttribute('aria-label', 'Actions for ' + ws.title);
+    more.setAttribute('aria-haspopup', 'menu');
+    more.setAttribute('aria-expanded', 'false');
+    wrap.append(link, more);
+
+    link.addEventListener('click', (e) => { e.preventDefault(); openCard(ws, ws.newTab || e.metaKey || e.ctrlKey); });
+    link.addEventListener('mousedown', (e) => { if (e.button === 1) e.preventDefault(); });
+    link.addEventListener('auxclick', (e) => { if (e.button === 1) { e.preventDefault(); openCard(ws, true); } });
+    more.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const r = more.getBoundingClientRect();
+      openMenu(ws, wrap, { x: r.right, y: r.bottom + 4, alignRight: true });
+    });
+    wrap.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      openMenu(ws, wrap, { x: e.clientX, y: e.clientY });
+    });
+
+    wrap.addEventListener('dragstart', (e) => {
+      dragId = ws.id;
+      wrap.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/x-onyx-card', ws.id);
+    });
+    wrap.addEventListener('dragend', () => { dragId = null; wrap.classList.remove('dragging'); clearDropMarks(); });
+    wrap.addEventListener('dragover', (e) => {
+      if (dragId === null || !e.dataTransfer.types.includes('text/x-onyx-card') || dragId === ws.id) return;
+      e.preventDefault();
+      clearDropMarks();
+      const from = workspaces.findIndex(w => w.id === dragId);
+      const to = workspaces.findIndex(w => w.id === ws.id);
+      wrap.classList.add(from > to ? 'drop-before' : 'drop-after');
+    });
+    wrap.addEventListener('dragleave', (e) => { if (!wrap.contains(e.relatedTarget)) wrap.classList.remove('drop-before', 'drop-after'); });
+    wrap.addEventListener('drop', (e) => {
+      e.preventDefault();
+      clearDropMarks();
+      const from = workspaces.findIndex(w => w.id === dragId);
+      const to = workspaces.findIndex(w => w.id === ws.id);
+      dragId = null;
+      if (from < 0 || to < 0 || from === to) return;
+      const [moved] = workspaces.splice(from, 1);
+      workspaces.splice(to, 0, moved);
+      // Dropping among another group's cards joins that group, so the card does not snap back.
+      if (groupOf(moved) !== groupOf(ws)) { if (ws.group) moved.group = ws.group; else delete moved.group; }
+      saveLayout();
+      renderWorkspaces();
+    });
+    return wrap;
+  }
+  function clearDropMarks() {
+    wsGrid.querySelectorAll('.drop-before, .drop-after').forEach(n => n.classList.remove('drop-before', 'drop-after'));
+  }
 
   function renderWorkspaces() {
+    closeMenu(false);
     flip(wsGrid, drawWorkspaces);
     addCardBtn.hidden = workspaces.length >= MAX_CARDS;
   }
+  // Ungrouped cards first, then each group in the order its first card appears.
   function drawWorkspaces() {
     wsGrid.textContent = '';
-    workspaces.forEach((ws, index) => {
-      const def = DEFAULT_WORKSPACES.find(d => d.id === ws.id);
-      const host = pinHost(ws.url);
-      // The hand-drawn icon belongs to the default site; another site gets its pin icon or a letter.
-      const path = def && host === pinHost(def.url) ? WS_ICONS[ws.id] : builtInIcon(host);
-
-      const card = document.createElement('a');
-      card.className = 'workspace-card';
-      card.dataset.key = ws.id;
-      card.draggable = true;
-      card.href = ws.url;
-      card.title = ws.title + ' · ' + host;
-
-      const top = document.createElement('div');
-      top.className = 'workspace-card-top';
-      const icon = document.createElement('div');
-      icon.className = 'workspace-icon';
-      if (path) {
-        icon.innerHTML = '<svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + path + '</svg>';
-      } else {
-        const letter = document.createElement('span');
-        letter.className = 'workspace-letter';
-        letter.textContent = (ws.title[0] || '?').toUpperCase();
-        icon.appendChild(letter);
+    const keys = [''];
+    workspaces.forEach(w => { if (!keys.includes(groupOf(w))) keys.push(groupOf(w)); });
+    keys.forEach(key => {
+      const cards = workspaces.filter(w => groupOf(w) === key);
+      if (!cards.length) return;
+      if (key) {
+        const head = mk('div', 'wgroup-head', key);
+        head.setAttribute('role', 'heading');
+        head.setAttribute('aria-level', '3');
+        wsGrid.appendChild(head);
       }
-      const edit = document.createElement('button');
-      edit.type = 'button';
-      edit.className = 'workspace-edit';
-      edit.title = 'Edit';
-      edit.setAttribute('aria-label', 'Edit ' + ws.title);
-      edit.innerHTML = PENCIL_SVG;
-      edit.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        openWorkspaceForm(ws.id);
-      });
-      top.append(icon, edit);
-
-      const meta = document.createElement('div');
-      meta.className = 'workspace-meta';
-      const title = document.createElement('span');
-      title.className = 'workspace-title';
-      title.textContent = ws.title;
-      const desc = document.createElement('span');
-      desc.className = 'workspace-desc';
-      desc.textContent = ws.desc;
-      meta.append(title, desc);
-
-      card.append(top, meta);
-      card.addEventListener('click', (e) => {
-        e.preventDefault();
-        triggerReaction('working', 3000);
-        setTimeout(() => { OnyxBridge.openUrl(ws.url); }, 140);
-      });
-      card.addEventListener('dragstart', (e) => {
-        card.classList.add('dragging');
-        e.dataTransfer.effectAllowed = 'move';
-        e.dataTransfer.setData('text/x-onyx-card', String(index));
-      });
-      card.addEventListener('dragend', () => card.classList.remove('dragging'));
-      card.addEventListener('dragover', (e) => {
-        if (!e.dataTransfer.types.includes('text/x-onyx-card')) return;
-        e.preventDefault();
-        card.classList.add('drop-target');
-      });
-      card.addEventListener('dragleave', () => card.classList.remove('drop-target'));
-      card.addEventListener('drop', (e) => {
-        e.preventDefault();
-        card.classList.remove('drop-target');
-        const from = parseInt(e.dataTransfer.getData('text/x-onyx-card'), 10);
-        if (isNaN(from) || from === index) return;
-        const [moved] = workspaces.splice(from, 1);
-        workspaces.splice(index, 0, moved);
-        saveLayout();
-        renderWorkspaces();
-      });
-      wsGrid.appendChild(card);
+      cards.forEach(ws => wsGrid.appendChild(buildCard(ws)));
     });
   }
 
-  // `id` null opens an empty form for a new card.
-  function openWorkspaceForm(id) {
+  // Alt+Left / Alt+Right moves a card past its neighbour in the same group.
+  function moveCard(id, dir) {
+    const i = workspaces.findIndex(w => w.id === id);
+    if (i < 0) return;
+    let j = i + dir;
+    while (j >= 0 && j < workspaces.length && groupOf(workspaces[j]) !== groupOf(workspaces[i])) j += dir;
+    if (j < 0 || j >= workspaces.length) return;
+    [workspaces[i], workspaces[j]] = [workspaces[j], workspaces[i]];
+    saveLayout();
+    renderWorkspaces();
+    cardLink(id)?.focus();
+    wsLive.textContent = workspaces[j].title + ' moved ' + (dir < 0 ? 'earlier' : 'later');
+  }
+  wsGrid.addEventListener('keydown', (e) => {
+    const link = e.target.closest && e.target.closest('.wcard-link');
+    if (!link) return;
+    const card = link.closest('.wcard');
+    const ws = workspaces.find(w => w.id === card.dataset.key);
+    if (!ws) return;
+    if (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      e.preventDefault();
+      moveCard(ws.id, e.key === 'ArrowLeft' ? -1 : 1);
+    } else if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) {
+      e.preventDefault();
+      const r = link.getBoundingClientRect();
+      openMenu(ws, card, { x: r.left + 24, y: r.top + 40 });
+    }
+  });
+
+  // --- Card menu: Open, Open in new tab, Edit, Duplicate, Move to group, Delete ---
+  let menuEl = null;
+  let menuCard = null;
+  function closeMenu(restoreFocus) {
+    if (!menuEl) return;
+    menuEl.remove();
+    menuEl = null;
+    document.removeEventListener('pointerdown', onMenuOutside, true);
+    window.removeEventListener('resize', onMenuAway);
+    window.removeEventListener('scroll', onMenuAway, true);
+    const more = menuCard && menuCard.querySelector('.wcard-more');
+    if (more) more.setAttribute('aria-expanded', 'false');
+    if (restoreFocus && menuCard && menuCard.isConnected) menuCard.querySelector('.wcard-link').focus();
+    menuCard = null;
+  }
+  const onMenuOutside = (e) => { if (menuEl && !menuEl.contains(e.target)) closeMenu(false); };
+  const onMenuAway = (e) => { if (menuEl && !menuEl.contains(e.target)) closeMenu(false); };
+
+  function openMenu(ws, card, pos) {
+    closeMenu(false);
+    menuCard = card;
+    menuEl = mk('div', 'wmenu');
+    menuEl.setAttribute('role', 'menu');
+    menuEl.setAttribute('aria-label', 'Actions for ' + ws.title);
+    document.body.appendChild(menuEl);
+    const more = card.querySelector('.wcard-more');
+    if (more) more.setAttribute('aria-expanded', 'true');
+    menuEl.addEventListener('keydown', onMenuKey);
+    document.addEventListener('pointerdown', onMenuOutside, true);
+    window.addEventListener('resize', onMenuAway);
+    window.addEventListener('scroll', onMenuAway, true);
+    menuView('main', ws, pos);
+  }
+  function placeMenu(pos) {
+    const w = menuEl.offsetWidth, h = menuEl.offsetHeight;
+    let x = pos.alignRight ? pos.x - w : pos.x;
+    let y = pos.y;
+    x = Math.max(8, Math.min(x, window.innerWidth - w - 8));
+    if (y + h > window.innerHeight - 8) y = Math.max(8, (pos.alignRight ? pos.y - 32 : pos.y) - h);
+    menuEl.style.left = x + 'px';
+    menuEl.style.top = y + 'px';
+  }
+  function menuItem(label, run, opts) {
+    const b = mk('button', 'wmi' + (opts && opts.danger ? ' danger' : ''));
+    b.type = 'button';
+    b.setAttribute('role', 'menuitem');
+    b.tabIndex = -1;
+    b.appendChild(mk('span', '', label));
+    if (opts && opts.note) b.appendChild(mk('span', 'wmi-note', opts.note));
+    if (opts && opts.disabled) b.disabled = true;
+    b.addEventListener('click', run);
+    menuEl.appendChild(b);
+    return b;
+  }
+  function menuView(view, ws, pos) {
+    menuEl.textContent = '';
+    if (view === 'main') {
+      menuItem('Open', () => { closeMenu(false); openCard(ws, false); });
+      menuItem('Open in new tab', () => { closeMenu(false); openCard(ws, true); });
+      menuItem('Edit', () => { closeMenu(false); openWorkspaceForm(ws.id); });
+      menuItem('Duplicate', () => duplicateCard(ws), { disabled: workspaces.length >= MAX_CARDS });
+      menuItem('Move to group', () => menuView('groups', ws, pos), { note: ws.group || '' });
+      menuItem('Delete', () => menuView('delete', ws, pos), { danger: true });
+    } else if (view === 'groups') {
+      menuEl.appendChild(mk('div', 'wmenu-label', 'Move to group'));
+      const groups = [];
+      workspaces.forEach(w => { if (w.group && !groups.includes(w.group)) groups.push(w.group); });
+      if (ws.group) menuItem('No group', () => setGroup(ws, ''));
+      groups.forEach(g => menuItem(g, () => setGroup(ws, g), { note: g === ws.group ? 'Current' : '' }));
+      menuItem('New group', () => { closeMenu(false); openWorkspaceForm(ws.id, wsGroup); });
+      menuItem('Back', () => menuView('main', ws, pos));
+    } else {
+      menuEl.appendChild(mk('div', 'wmenu-label', "Delete '" + ws.title + "'?"));
+      menuItem('Delete', () => deleteCard(ws), { danger: true });
+      menuItem('Cancel', () => menuView('main', ws, pos));
+    }
+    placeMenu(pos);
+    const items = menuEl.querySelectorAll('.wmi:not(:disabled)');
+    // Deleting starts on Cancel, so a stray Enter cannot remove a card.
+    (view === 'delete' ? items[1] : items[0])?.focus();
+  }
+  function onMenuKey(e) {
+    const items = Array.from(menuEl.querySelectorAll('.wmi:not(:disabled)'));
+    const at = items.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); items[(at + 1) % items.length].focus(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); items[(at - 1 + items.length) % items.length].focus(); }
+    else if (e.key === 'Home') { e.preventDefault(); items[0].focus(); }
+    else if (e.key === 'End') { e.preventDefault(); items[items.length - 1].focus(); }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeMenu(true); }
+    else if (e.key === 'Tab') { closeMenu(false); }
+  }
+  function duplicateCard(ws) {
+    if (workspaces.length >= MAX_CARDS) return;
+    const copy = { ...ws, id: 'card-' + Date.now().toString(36), title: capText(ws.title, 33) + ' copy' };
+    workspaces.splice(workspaces.findIndex(w => w.id === ws.id) + 1, 0, copy);
+    closeMenu(false);
+    saveLayout();
+    renderWorkspaces();
+    cardLink(copy.id)?.focus();
+  }
+  function setGroup(ws, group) {
+    if (group) ws.group = group; else delete ws.group;
+    closeMenu(false);
+    saveLayout();
+    renderWorkspaces();
+    cardLink(ws.id)?.focus();
+  }
+  function deleteCard(ws) {
+    const i = workspaces.findIndex(w => w.id === ws.id);
+    closeMenu(false);
+    workspaces = workspaces.filter(w => w.id !== ws.id);
+    saveLayout();
+    renderWorkspaces();
+    const next = workspaces[Math.min(i, workspaces.length - 1)];
+    (next && cardLink(next.id) || addCardBtn).focus();
+    wsLive.textContent = ws.title + ' deleted';
+  }
+
+  // --- Edit form ---
+  const wsAccents = $ws('ws-accents');
+  ACCENTS.forEach(a => {
+    const label = mk('label', 'wsw');
+    label.dataset.accent = a;
+    label.title = a[0].toUpperCase() + a.slice(1);
+    const input = mk('input');
+    input.type = 'radio';
+    input.name = 'ws-accent';
+    input.value = a;
+    input.setAttribute('aria-label', label.title);
+    label.append(input, mk('span'));
+    wsAccents.appendChild(label);
+  });
+  const accentInputs = Array.from(wsAccents.querySelectorAll('input'));
+  ICON_IDEAS.forEach(icon => {
+    const chip = mk('button', 'wchip', icon);
+    chip.type = 'button';
+    chip.setAttribute('aria-label', 'Use icon ' + icon);
+    chip.addEventListener('click', () => { wsIcon.value = icon; wsIcon.focus(); });
+    $ws('ws-icon-ideas').appendChild(chip);
+  });
+
+  // `id` null opens an empty form for a new card; `focusField` picks what to focus.
+  function openWorkspaceForm(id, focusField) {
     const ws = id === null ? { title: '', desc: '', url: '' } : workspaces.find(w => w.id === id);
     if (!ws) return;
     editingWorkspace = id;
+    wsFormTitle.textContent = id === null ? 'New card' : 'Edit card';
     wsName.value = ws.title;
     wsDesc.value = ws.desc;
     wsUrl.value = ws.url;
+    wsIcon.value = ws.icon || '';
+    wsCategory.value = ws.category || '';
+    wsGroup.value = ws.group || '';
+    wsNewTab.checked = ws.newTab === true;
+    accentInputs.forEach(r => { r.checked = r.value === ws.accent; });
+    const list = $ws('ws-groups');
+    list.textContent = '';
+    Array.from(new Set(workspaces.map(w => w.group).filter(Boolean))).forEach(g => { const o = mk('option'); o.value = g; list.appendChild(o); });
     wsError.textContent = '';
     wsReset.hidden = !DEFAULT_WORKSPACES.some(d => d.id === id);
-    wsRemove.hidden = id === null;
-    wsForm.hidden = false;
-    if (!calm.matches) wsForm.animate([{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' });
-    wsForm.scrollIntoView({ block: 'nearest' });
-    wsName.focus();
-    wsName.select();
+    wsWrap.classList.add('open');
+    wsWrap.scrollIntoView({ block: 'nearest' });
+    const field = focusField || wsName;
+    field.focus();
+    field.select();
   }
-  function closeWorkspaceForm() {
-    wsForm.hidden = true;
+  function closeWorkspaceForm(restoreFocus) {
+    wsWrap.classList.remove('open');
     wsError.textContent = '';
+    const id = editingWorkspace;
     editingWorkspace = null;
+    if (restoreFocus) (id && cardLink(id) || addCardBtn).focus();
   }
-  function commitWorkspaces() {
+  function commitWorkspaces(id) {
     saveLayout();
-    closeWorkspaceForm();
+    closeWorkspaceForm(false);
     renderWorkspaces();
+    cardLink(id)?.focus();
   }
   function replaceWorkspace(next) {
     const index = workspaces.findIndex(w => w.id === next.id);
     if (index < 0) workspaces.push(next); else workspaces[index] = next;
-    commitWorkspaces();
+    commitWorkspaces(next.id);
   }
+  // A group typed in another case joins the existing one.
+  const canonicalGroup = (v) => { const g = capText(v, 24); return (workspaces.map(w => w.group).find(x => x && x.toLowerCase() === g.toLowerCase())) || g; };
   wsForm.addEventListener('submit', (e) => {
     e.preventDefault();
     const url = normalizePinURL(wsUrl.value);
     const title = wsName.value.trim().slice(0, 40);
     if (!title) { wsError.textContent = 'Enter a name'; wsName.focus(); return; }
     if (!url) { wsError.textContent = 'Enter a web address, like github.com'; wsUrl.focus(); return; }
+    if (wsIcon.value.trim() && !cleanIcon(wsIcon.value)) { wsError.textContent = 'Icon: one emoji or up to 4 letters'; wsIcon.focus(); return; }
+    if (editingWorkspace === null && workspaces.length >= MAX_CARDS) { wsError.textContent = 'Up to ' + MAX_CARDS + ' cards'; return; }
     const id = editingWorkspace === null ? 'card-' + Date.now().toString(36) : editingWorkspace;
-    replaceWorkspace({ id, title, desc: wsDesc.value.trim().slice(0, 60), url });
+    const accent = (accentInputs.find(r => r.checked) || {}).value;
+    replaceWorkspace({ id, title, desc: wsDesc.value.trim().slice(0, 60), url, ...styleFields({ icon: wsIcon.value, accent, category: wsCategory.value, group: canonicalGroup(wsGroup.value), newTab: wsNewTab.checked }) });
   });
+  // Reset restores the original name, subtitle and address; the look the user chose stays.
   wsReset.addEventListener('click', () => {
-    replaceWorkspace({ ...DEFAULT_WORKSPACES.find(d => d.id === editingWorkspace) });
-  });
-  wsRemove.addEventListener('click', () => {
-    workspaces = workspaces.filter(w => w.id !== editingWorkspace);
-    commitWorkspaces();
+    const def = DEFAULT_WORKSPACES.find(d => d.id === editingWorkspace);
+    const cur = workspaces.find(w => w.id === editingWorkspace);
+    if (def && cur) replaceWorkspace({ ...cur, title: def.title, desc: def.desc, url: def.url });
   });
   addCardBtn.addEventListener('click', () => openWorkspaceForm(null));
-  document.getElementById('ws-cancel').addEventListener('click', closeWorkspaceForm);
+  $ws('ws-cancel').addEventListener('click', () => closeWorkspaceForm(true));
   wsForm.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { e.stopPropagation(); closeWorkspaceForm(); }
+    if (e.key === 'Escape') { e.stopPropagation(); closeWorkspaceForm(true); }
   });
 
   // First-run card. Onyx (macOS) pushes whether it was already dismissed; with no native push it stays hidden.
@@ -3917,47 +3784,17 @@
     postSettings({ action: 'onboardingDone' });
   });
 
-  // Drag the Workspaces / News tabs to reorder them.
-  const deckPill = document.querySelector('.deck-segmented-pill');
-  function applyDeckOrder() {
-    deckOrder.forEach(k => deckPill.appendChild(deckPill.querySelector('[data-deck="' + k + '"]')));
-  }
-  deckPill.querySelectorAll('.deck-tab-btn').forEach((btn) => {
-    btn.draggable = true;
-    btn.addEventListener('dragstart', (e) => {
-      btn.classList.add('dragging');
-      e.dataTransfer.effectAllowed = 'move';
-      e.dataTransfer.setData('text/x-onyx-deck', btn.dataset.deck);
-    });
-    btn.addEventListener('dragend', () => {
-      btn.classList.remove('dragging');
-      const next = Array.from(deckPill.querySelectorAll('.deck-tab-btn'), b => b.dataset.deck);
-      if (next.join() === deckOrder.join()) return;
-      deckOrder = next;
-      saveLayout();
-    });
-  });
-  deckPill.addEventListener('dragover', (e) => {
-    e.preventDefault();
-    const dragging = deckPill.querySelector('.dragging');
-    const over = e.target.closest('.deck-tab-btn');
-    if (!dragging || !over || over === dragging) return;
-    const r = over.getBoundingClientRect();
-    deckPill.insertBefore(dragging, e.clientX < r.left + r.width / 2 ? over : over.nextSibling);
-  });
-  deckPill.addEventListener('drop', (e) => e.preventDefault());
+  function applyDeckOrder() {}
 
   const initialLayout = localLayout();
   if (initialLayout) { workspaces = initialLayout.workspaces; deckOrder = initialLayout.order; }
   renderWorkspaces();
-  applyDeckOrder();
 
   // Suggested-card clicks
   document.querySelectorAll('.suggested-card').forEach((el) => {
     el.addEventListener('click', () => {
       const url = el.getAttribute('data-url');
       if (url) {
-        triggerReaction('working', 3000);
         setTimeout(() => {
           OnyxBridge.openUrl(url);
         }, 140);
@@ -3975,9 +3812,9 @@
         e.preventDefault();
         searchInput.focus();
       } else if (e.key === 'w' || e.key === 'W') {
-        setDeckMode('workspaces');
+        window.OnyxHomeHub?.show('workspaces');
       } else if (e.key === 'n' || e.key === 'N') {
-        setDeckMode('news');
+        window.OnyxHomeHub?.show('discover');
       }
     }
   });
@@ -3992,248 +3829,6 @@
       nameEl.textContent = name || 'Personal';
     }
   };
-
-  // --- Workspaces & News Dual Deck Controller with Live Everyday News Engine ---
-  const STORAGE_KEY = 'onyx_live_news_v2';
-
-  function getTodayDateKey() {
-    const d = new Date();
-    const year = d.getFullYear();
-    const month = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
-  }
-
-  function formatRelativeTime(epochMs) {
-    if (!epochMs) return 'Today';
-    const diffSec = Math.floor((Date.now() - epochMs) / 1000);
-    if (diffSec < 60) return 'just now';
-    if (diffSec < 3600) return `${Math.max(1, Math.floor(diffSec / 60))}m ago`;
-    if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
-    const diffDays = Math.floor(diffSec / 86400);
-    if (diffDays === 1) return 'Yesterday';
-    if (diffDays < 7) return `${diffDays}d ago`;
-    return 'Today';
-  }
-
-  function cleanDomain(url) {
-    if (!url) return 'news.ycombinator.com';
-    try {
-      const u = new URL(url);
-      return u.hostname.replace(/^www\./, '');
-    } catch (e) {
-      return 'news.ycombinator.com';
-    }
-  }
-
-  const AI_TERMS = /\b(ai|llm|gpt|claude|anthropic|openai|deepseek|gemini|transformer|neural|machine learning|reasoning|model|agent|diffusion|gpu|nvidia|cuda|inference|qwen|mistral|artificial intelligence)\b/i;
-  const MARKET_TERMS = /\b(market|markets|stock|stocks|shares|economy|economic|inflation|gdp|nasdaq|s&p|dow|earnings|revenue|ipo|valuation|venture|investor|investors|fintech|treasury|rates|wall street|crypto|bitcoin|fundraising|billion|trillion|pricing|trade|trading)\b/i;
-  const TECH_TERMS = /\b(linux|rust|apple|macos|ios|software|code|developer|programming|kernel|database|system|browser|security|vulnerability|open-source|open source|git|web|performance|server|cpu|hardware|intel|amd|chip|python|swift|typescript)\b/i;
-
-  function classifyStory(title, source) {
-    const t = (title || '') + ' ' + (source || '');
-    if (AI_TERMS.test(t)) return 'ai';
-    if (MARKET_TERMS.test(t)) return 'markets';
-    if (TECH_TERMS.test(t)) return 'tech';
-    return 'tech';
-  }
-
-  function getCategoryLabel(cat, title) {
-    const t = (title || '').toLowerCase();
-    if (cat === 'ai') {
-      if (t.includes('paper') || t.includes('research') || t.includes('study')) return 'Research';
-      if (t.includes('reason') || t.includes('benchmark')) return 'Reasoning';
-      if (t.includes('agent')) return 'Agents';
-      return 'AI Frontier';
-    }
-    if (cat === 'markets') {
-      if (t.includes('crypto') || t.includes('bitcoin')) return 'Digital Assets';
-      if (t.includes('fed') || t.includes('inflation') || t.includes('gdp')) return 'Macro';
-      if (t.includes('venture') || t.includes('ipo') || t.includes('fund')) return 'Venture';
-      return 'Markets';
-    }
-    if (t.includes('security') || t.includes('vulnerability') || t.includes('zero-day')) return 'Security';
-    if (t.includes('kernel') || t.includes('cpu') || t.includes('hardware') || t.includes('linux')) return 'Systems';
-    return 'Engineering';
-  }
-
-  function parseGoogleNewsRSS(xmlText) {
-    const items = [];
-    const itemRegex = /<item>([\s\S]*?)<\/item>/g;
-    let match;
-    while ((match = itemRegex.exec(xmlText)) !== null) {
-      const block = match[1];
-      const titleMatch = /<title>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?<\/title>/.exec(block);
-      const linkMatch = /<link>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?<\/link>/.exec(block);
-      const pubDateMatch = /<pubDate>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?<\/pubDate>/.exec(block);
-      const sourceMatch = /<source[^>]*url="([^"]*)"[^>]*>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?<\/source>/.exec(block);
-
-      if (titleMatch) {
-        let title = titleMatch[1]
-          .replace(/&amp;/g, '&')
-          .replace(/&lt;/g, '<')
-          .replace(/&gt;/g, '>')
-          .replace(/&quot;/g, '"')
-          .replace(/&#39;/g, "'");
-        
-        let sourceName = sourceMatch ? sourceMatch[2] : '';
-        let sourceUrl = sourceMatch ? sourceMatch[1] : '';
-        if (!sourceName && title.includes(' - ')) {
-          const parts = title.split(' - ');
-          sourceName = parts.pop();
-          title = parts.join(' - ');
-        }
-        const timestamp = pubDateMatch ? new Date(pubDateMatch[1]).getTime() : Date.now();
-        const cleanUrl = linkMatch ? linkMatch[1].trim() : '';
-        const cleanSrc = sourceName ? cleanDomain('https://' + sourceName) : (sourceUrl ? cleanDomain(sourceUrl) : 'news.google.com');
-
-        items.push({
-          id: 'rss_' + Math.abs(title.split('').reduce((a, b) => ((a << 5) - a) + b.charCodeAt(0), 0)),
-          headline: title.trim(),
-          url: cleanUrl,
-          timestamp: isNaN(timestamp) ? Date.now() : timestamp,
-          source: cleanSrc
-        });
-      }
-    }
-    return items;
-  }
-
-  const FALLBACK_NEWS = {
-    all: [
-      {
-        id: "fb1",
-        cat: "ai",
-        catLabel: "AI Frontier",
-        time: "1h ago",
-        timestamp: Date.now() - 3600000,
-        headline: "Claude Opus 5.5 Intelligence, Performance and Reasoning Analysis",
-        source: "anthropic.com",
-        url: "https://www.anthropic.com/news"
-      },
-      {
-        id: "fb2",
-        cat: "markets",
-        catLabel: "Markets",
-        time: "3h ago",
-        timestamp: Date.now() - 10800000,
-        headline: "Nasdaq Hits Record High on Hyperscale CapEx & Sector Rotations",
-        source: "reuters.com",
-        url: "https://www.reuters.com/markets"
-      },
-      {
-        id: "fb3",
-        cat: "tech",
-        catLabel: "Engineering",
-        time: "4h ago",
-        timestamp: Date.now() - 14400000,
-        headline: "High-Performance Native Mac WebKit Runtimes in Modern Swift & Rust",
-        source: "news.ycombinator.com",
-        url: "https://news.ycombinator.com/"
-      }
-    ],
-    ai: [
-      {
-        id: "fb1",
-        cat: "ai",
-        catLabel: "AI Frontier",
-        time: "1h ago",
-        timestamp: Date.now() - 3600000,
-        headline: "Claude Opus 5.5 Intelligence, Performance and Reasoning Analysis",
-        source: "anthropic.com",
-        url: "https://www.anthropic.com/news"
-      },
-      {
-        id: "fb4",
-        cat: "ai",
-        catLabel: "Reasoning",
-        time: "4h ago",
-        timestamp: Date.now() - 14400000,
-        headline: "OpenAI GPT–6 Astra Solves Historic Cryptographic Verification Milestones",
-        source: "cryptocellar.org",
-        url: "https://news.ycombinator.com/"
-      },
-      {
-        id: "fb5",
-        cat: "ai",
-        catLabel: "Research",
-        time: "5h ago",
-        timestamp: Date.now() - 18000000,
-        headline: "DeepMind AlphaGeometry 2 IMO Mathematical Proof Architecture",
-        source: "deepmind.google",
-        url: "https://deepmind.google/discover/blog/"
-      }
-    ],
-    markets: [
-      {
-        id: "fb2",
-        cat: "markets",
-        catLabel: "Markets",
-        time: "3h ago",
-        timestamp: Date.now() - 10800000,
-        headline: "Nasdaq Hits Record High on Hyperscale CapEx & Sector Rotations",
-        source: "reuters.com",
-        url: "https://www.reuters.com/markets"
-      },
-      {
-        id: "fb6",
-        cat: "markets",
-        catLabel: "Macro",
-        time: "4h ago",
-        timestamp: Date.now() - 14400000,
-        headline: "Global Treasury Yield Curve Normalization & Digital Asset Liquidity",
-        source: "bloomberg.com",
-        url: "https://www.bloomberg.com/markets"
-      },
-      {
-        id: "fb7",
-        cat: "markets",
-        catLabel: "Fintech",
-        time: "6h ago",
-        timestamp: Date.now() - 21600000,
-        headline: "Institutional Inflows in Real-Time Cross-Border Settlement Networks",
-        source: "wsj.com",
-        url: "https://www.wsj.com/"
-      }
-    ],
-    tech: [
-      {
-        id: "fb3",
-        cat: "tech",
-        catLabel: "Engineering",
-        time: "4h ago",
-        timestamp: Date.now() - 14400000,
-        headline: "High-Performance Native Mac WebKit Runtimes in Modern Swift & Rust",
-        source: "news.ycombinator.com",
-        url: "https://news.ycombinator.com/"
-      },
-      {
-        id: "fb8",
-        cat: "tech",
-        catLabel: "Systems",
-        time: "6h ago",
-        timestamp: Date.now() - 21600000,
-        headline: "Linux 6.13 Clustered CPU Scheduling Optimizations for Apple Silicon",
-        source: "kernel.org",
-        url: "https://news.ycombinator.com/"
-      },
-      {
-        id: "fb9",
-        cat: "tech",
-        catLabel: "Developer Tools",
-        time: "8h ago",
-        timestamp: Date.now() - 28800000,
-        headline: "Zero-Copy Async I/O Framework Specification Approved by Standards Body",
-        source: "blog.rust-lang.org",
-        url: "https://blog.rust-lang.org/"
-      }
-    ]
-  };
-
-  let newsStories = JSON.parse(JSON.stringify(FALLBACK_NEWS));
-  let currentDeckMode = localStorage.getItem('onyx_deck_mode') || 'workspaces';
-  let currentNewsCategory = 'all';
-  let isFetchingLiveNews = false;
 
   // News headlines come from third-party feeds: always escape before inserting as HTML.
   function escapeHTML(value) {
@@ -4280,388 +3875,13 @@
     else pending.resolve(text);
   };
 
-  // News deck can be switched off from Settings (native pushes this after load).
+  // The information hub (onyx-hub.js) replaces the old news deck; Settings can switch news off.
   let newsEnabled = true;
-  window.setNewsEnabled = function(enabled) {
-    const wasEnabled = newsEnabled;
+  window.setNewsEnabled = function (enabled) {
     newsEnabled = !!enabled;
-    const btnNews = document.getElementById('deck-btn-news');
-    if (btnNews) btnNews.style.display = newsEnabled ? '' : 'none';
-    if (!newsEnabled && currentDeckMode === 'news') setDeckMode('workspaces', false);
-    if (newsEnabled && !wasEnabled) fetchLiveNews(false);
+    document.dispatchEvent(new CustomEvent('onyx-news-enabled', { detail: newsEnabled }));
   };
 
-  function renderNews(category) {
-    currentNewsCategory = category || 'all';
-    const container = document.getElementById('news-grid-container');
-    if (!container) return;
-    const items = newsStories[currentNewsCategory] || newsStories.all || [];
-
-    // Recalculate relative times based on item timestamps
-    items.forEach(it => {
-      if (it.timestamp) {
-        it.time = formatRelativeTime(it.timestamp);
-      }
-    });
-    
-    container.innerHTML = items.slice(0, 3).map(item => `
-      <a class="news-card" data-url="${escapeHTML(safeHttpUrl(item.url))}" title="${escapeHTML(item.headline)}" tabindex="0" role="article">
-        <div class="news-card-header">
-          <div class="news-tag-badge">
-            <span class="news-tag-dot ${escapeHTML(item.cat)}"></span>
-            <span>${escapeHTML(item.catLabel)}</span>
-          </div>
-          <span class="news-time-badge">${escapeHTML(item.time)}</span>
-        </div>
-        <div class="news-body">
-          <span class="news-headline">${escapeHTML(item.headline)}</span>
-        </div>
-        <div class="news-footer">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"></circle>
-            <line x1="2" y1="12" x2="22" y2="12"></line>
-            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-          </svg>
-          <span>${escapeHTML(item.source)}</span>
-        </div>
-      </a>
-    `).join('');
-
-    // Attach click and keyboard listeners to news cards
-    container.querySelectorAll('.news-card').forEach(el => {
-      const openCard = () => {
-        const url = el.getAttribute('data-url');
-        if (url) {
-          triggerReaction('searching', 3000);
-          setTimeout(() => { OnyxBridge.openUrl(url); }, 120);
-        }
-      };
-      el.addEventListener('click', openCard);
-      el.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          openCard();
-        }
-      });
-    });
-  }
-
-  async function fetchLiveNews(isManualRefresh = false) {
-    if (!newsEnabled || isFetchingLiveNews) return;
-    isFetchingLiveNews = true;
-
-    const refreshBtn = document.getElementById('news-refresh-btn');
-    const statusPill = document.getElementById('news-status-pill');
-    const statusText = document.getElementById('news-status-text');
-
-    if (refreshBtn && isManualRefresh) {
-      refreshBtn.classList.add('spinning');
-    }
-    if (statusPill) {
-      statusPill.classList.add('updating');
-    }
-    if (statusText) {
-      statusText.textContent = isManualRefresh ? 'Updating...' : 'Syncing...';
-    }
-
-    try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 4500);
-
-      const fetchOpts = {
-        signal: controller.signal,
-        headers: { 'Accept': 'application/json, text/xml, */*' }
-      };
-
-      const [fpRes, aiRes, bzRes, mktRes, techRes] = await Promise.allSettled([
-        fetch('https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=30', fetchOpts).then(r => r.json()),
-        fetch('https://hn.algolia.com/api/v1/search_by_date?tags=story&query=AI&numericFilters=points>5&hitsPerPage=12', fetchOpts).then(r => r.json()),
-        nativeFetchText('https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=en-US&gl=US&ceid=US:en', controller.signal).catch(() => null),
-        fetch('https://hn.algolia.com/api/v1/search_by_date?tags=story&query=market&numericFilters=points>3&hitsPerPage=10', fetchOpts).then(r => r.json()),
-        fetch('https://hn.algolia.com/api/v1/search_by_date?tags=story&query=tech&numericFilters=points>8&hitsPerPage=12', fetchOpts).then(r => r.json())
-      ]);
-
-      clearTimeout(timeoutId);
-
-      const seenOids = new Set();
-      const seenTitles = new Set();
-
-      const formatHNItem = (h, forcedCat) => {
-        const title = (h.title || '').trim();
-        if (!title) return null;
-        const normTitle = title.toLowerCase().replace(/[^a-z0-9]/g, '');
-        if (seenTitles.has(normTitle)) return null;
-        seenTitles.add(normTitle);
-
-        const cat = forcedCat || classifyStory(title, h.url);
-        const createdAt = (h.created_at_i ? h.created_at_i * 1000 : Date.now());
-        const url = h.url || `https://news.ycombinator.com/item?id=${h.objectID}`;
-        const source = cleanDomain(url);
-        const catLabel = getCategoryLabel(cat, title);
-
-        return {
-          id: 'hn_' + h.objectID,
-          cat,
-          catLabel,
-          time: formatRelativeTime(createdAt),
-          timestamp: createdAt,
-          headline: title,
-          source,
-          url
-        };
-      };
-
-      const newStories = { all: [], ai: [], markets: [], tech: [] };
-
-      // 1. Process Google News RSS for high-quality real-time Markets stories
-      if (bzRes.status === 'fulfilled' && bzRes.value) {
-        try {
-          const rssItems = parseGoogleNewsRSS(bzRes.value);
-          for (const it of rssItems) {
-            const normTitle = it.headline.toLowerCase().replace(/[^a-z0-9]/g, '');
-            if (seenTitles.has(normTitle)) continue;
-            seenTitles.add(normTitle);
-            newStories.markets.push({
-              id: it.id,
-              cat: 'markets',
-              catLabel: getCategoryLabel('markets', it.headline),
-              time: formatRelativeTime(it.timestamp),
-              timestamp: it.timestamp,
-              headline: it.headline,
-              source: it.source,
-              url: it.url
-            });
-            if (newStories.markets.length >= 6) break;
-          }
-        } catch (e) {
-          console.warn('[Onyx News] RSS parse fallback', e);
-        }
-      }
-
-      // 2. Process Front Page stories for 'all' and primary categories
-      if (fpRes.status === 'fulfilled' && fpRes.value && Array.isArray(fpRes.value.hits)) {
-        for (const h of fpRes.value.hits) {
-          if (seenOids.has(h.objectID)) continue;
-          seenOids.add(h.objectID);
-          const item = formatHNItem(h);
-          if (!item) continue;
-          newStories.all.push(item);
-          if (item.cat === 'ai') newStories.ai.push(item);
-          else if (item.cat === 'markets') newStories.markets.push(item);
-          else newStories.tech.push(item);
-        }
-      }
-
-      // 3. Process AI query stories
-      if (aiRes.status === 'fulfilled' && aiRes.value && Array.isArray(aiRes.value.hits)) {
-        for (const h of aiRes.value.hits) {
-          if (seenOids.has(h.objectID)) continue;
-          seenOids.add(h.objectID);
-          const item = formatHNItem(h, 'ai');
-          if (item) newStories.ai.push(item);
-        }
-      }
-
-      // 4. Process Markets query stories
-      if (mktRes.status === 'fulfilled' && mktRes.value && Array.isArray(mktRes.value.hits)) {
-        for (const h of mktRes.value.hits) {
-          if (seenOids.has(h.objectID)) continue;
-          seenOids.add(h.objectID);
-          const item = formatHNItem(h, 'markets');
-          if (item) newStories.markets.push(item);
-        }
-      }
-
-      // 5. Process Tech query stories
-      if (techRes.status === 'fulfilled' && techRes.value && Array.isArray(techRes.value.hits)) {
-        for (const h of techRes.value.hits) {
-          if (seenOids.has(h.objectID)) continue;
-          seenOids.add(h.objectID);
-          const item = formatHNItem(h, 'tech');
-          if (item) newStories.tech.push(item);
-        }
-      }
-
-      // Fallback guarantees: ensure each category has at least 3 stories
-      ['all', 'ai', 'markets', 'tech'].forEach(k => {
-        if (!newStories[k] || newStories[k].length === 0) {
-          newStories[k] = FALLBACK_NEWS[k] || FALLBACK_NEWS.all;
-        } else if (newStories[k].length < 3 && FALLBACK_NEWS[k]) {
-          FALLBACK_NEWS[k].forEach(fb => {
-            if (newStories[k].length < 3 && !newStories[k].some(s => s.headline === fb.headline)) {
-              newStories[k].push(fb);
-            }
-          });
-        }
-      });
-
-      // Save to local storage cache with today's dateKey
-      const todayDateKey = getTodayDateKey();
-      newsStories = newStories;
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          dateKey: todayDateKey,
-          lastFetched: Date.now(),
-          stories: newStories
-        }));
-      } catch (e) {
-        console.warn('[Onyx News] LocalStorage write error', e);
-      }
-
-      // Smoothly update UI
-      renderNews(currentNewsCategory);
-
-      if (statusText) {
-        statusText.textContent = 'Today';
-      }
-    } catch (err) {
-      console.warn('[Onyx News] Live fetch error, preserving cached stories', err);
-      if (statusText) {
-        statusText.textContent = 'Today';
-      }
-    } finally {
-      isFetchingLiveNews = false;
-      if (refreshBtn) {
-        refreshBtn.classList.remove('spinning');
-      }
-      if (statusPill) {
-        statusPill.classList.remove('updating');
-      }
-    }
-  }
-
-  function initLiveNews() {
-    let hasLoadedCache = false;
-    const todayDateKey = getTodayDateKey();
-
-    try {
-      const cachedRaw = localStorage.getItem(STORAGE_KEY);
-      if (cachedRaw) {
-        const cached = JSON.parse(cachedRaw);
-        if (cached && cached.stories && cached.stories.all && cached.stories.all.length > 0) {
-          newsStories = cached.stories;
-          hasLoadedCache = true;
-          renderNews(currentNewsCategory);
-
-          // Check if cache is from a previous day or older than 3 hours
-          const isStale = (cached.dateKey !== todayDateKey) || (Date.now() - (cached.lastFetched || 0) > 3 * 3600 * 1000);
-          if (isStale) {
-            // Silently refresh for today in background
-            setTimeout(() => { fetchLiveNews(false); }, 600);
-          }
-        }
-      }
-    } catch (e) {
-      console.warn('[Onyx News] Cache parse error', e);
-    }
-
-    if (!hasLoadedCache) {
-      renderNews(currentNewsCategory);
-      setTimeout(() => { fetchLiveNews(false); }, 400);
-    }
-
-    // Daily & periodic update timer (checks every 10 minutes)
-    setInterval(() => {
-      const currentToday = getTodayDateKey();
-      try {
-        const cachedRaw = localStorage.getItem(STORAGE_KEY);
-        const cached = cachedRaw ? JSON.parse(cachedRaw) : null;
-        if (!cached || cached.dateKey !== currentToday || (Date.now() - (cached.lastFetched || 0) > 3 * 3600 * 1000)) {
-          fetchLiveNews(false);
-        } else {
-          // Re-render to update relative time badges (e.g. 5m ago -> 15m ago)
-          renderNews(currentNewsCategory);
-        }
-      } catch (e) {}
-    }, 10 * 60 * 1000);
-  }
-
-  function setDeckMode(mode, animate = true) {
-    if (mode === 'news' && !newsEnabled) mode = 'workspaces';
-    const isModeChange = currentDeckMode !== mode;
-    currentDeckMode = mode;
-    localStorage.setItem('onyx_deck_mode', mode);
-
-    const btnWorkspaces = document.getElementById('deck-btn-workspaces');
-    const btnNews = document.getElementById('deck-btn-news');
-    const viewWorkspaces = document.getElementById('deck-view-workspaces');
-    const viewNews = document.getElementById('deck-view-news');
-    const metaNews = document.getElementById('deck-news-meta');
-
-    if (mode === 'news') {
-      btnWorkspaces?.classList.remove('active');
-      btnWorkspaces?.setAttribute('aria-selected', 'false');
-      btnNews?.classList.add('active');
-      btnNews?.setAttribute('aria-selected', 'true');
-
-      viewWorkspaces?.classList.add('hidden');
-      viewNews?.classList.remove('hidden');
-      document.getElementById('ws-add-btn').style.display = 'none';
-
-      if (metaNews) metaNews.style.display = 'flex';
-
-      renderNews(currentNewsCategory);
-    } else {
-      btnNews?.classList.remove('active');
-      btnNews?.setAttribute('aria-selected', 'false');
-      btnWorkspaces?.classList.add('active');
-      btnWorkspaces?.setAttribute('aria-selected', 'true');
-
-      viewNews?.classList.add('hidden');
-      viewWorkspaces?.classList.remove('hidden');
-      document.getElementById('ws-add-btn').style.display = '';
-
-      if (metaNews) metaNews.style.display = 'none';
-    }
-
-    if (isModeChange) {
-      const cards = mode === 'news'
-        ? document.querySelectorAll('#deck-view-news .news-card')
-        : document.querySelectorAll('#deck-view-workspaces .workspace-card');
-      cards.forEach((card, i) => {
-        card.style.animation = 'none';
-        card.offsetHeight;
-        card.style.animation = `cardEntrance 360ms cubic-bezier(0.16, 1, 0.3, 1) ${i * 40}ms both`;
-      });
-    }
-  }
-
-  // Segmented Pill Buttons Click
-  document.getElementById('deck-btn-workspaces')?.addEventListener('click', () => setDeckMode('workspaces'));
-  document.getElementById('deck-btn-news')?.addEventListener('click', () => setDeckMode('news'));
-
-  // Category filter buttons
-  document.querySelectorAll('.news-filter-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.news-filter-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      renderNews(btn.getAttribute('data-cat'));
-    });
-  });
-
-  // News Refresh button
-  const refreshBtn = document.getElementById('news-refresh-btn');
-  if (refreshBtn) {
-    refreshBtn.addEventListener('click', () => {
-      triggerReaction('working', 1400);
-      fetchLiveNews(true);
-    });
-  }
-
-  // Restore saved deck mode & initialize live everyday news engine
-  setDeckMode(currentDeckMode);
-  initLiveNews();
-
-  // Replay startup entrance animation anytime the Onyx title is clicked
-  function replayStartupAnimation() {
-    triggerReaction('active', 1200);
-    const elements = document.querySelectorAll('.fade-in, .workspace-card, .favorite-item');
-    elements.forEach(el => {
-      el.style.animation = 'none';
-      el.offsetHeight;
-      el.style.animation = '';
-    });
-  }
   // Quick Bang Chips Handler (Engine Mode Selector with Signature Aura Glow)
   document.querySelectorAll('.bang-chip').forEach(chip => {
     chip.addEventListener('click', (e) => {
@@ -4708,43 +3928,13 @@
     OnyxBridge.vibrate(8);
     updateMobileNav('mob-nav-news');
     closeAllSheets();
-    setDeckMode('news');
-    const deckSec = document.querySelector('.deck-section');
-    if (deckSec) deckSec.scrollIntoView({ behavior: 'smooth' });
+    window.OnyxHomeHub?.show('discover');
+    document.getElementById('hub')?.scrollIntoView({ behavior: 'smooth' });
   });
 
   mobNavSettings?.addEventListener('click', () => {
     OnyxBridge.openSettings();
   });
-
-  // Touch Swipe Gesture on Deck Section (Workspaces <-> News)
-  let deckTouchStartX = 0;
-  let deckTouchStartY = 0;
-  const deckSection = document.querySelector('.deck-section');
-  if (deckSection) {
-    deckSection.addEventListener('touchstart', (e) => {
-      if (e.touches.length === 1) {
-        deckTouchStartX = e.touches[0].clientX;
-        deckTouchStartY = e.touches[0].clientY;
-      }
-    }, { passive: true });
-
-    deckSection.addEventListener('touchend', (e) => {
-      if (e.changedTouches.length === 1) {
-        const dx = e.changedTouches[0].clientX - deckTouchStartX;
-        const dy = e.changedTouches[0].clientY - deckTouchStartY;
-        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.3) {
-          if (dx < 0) {
-            setDeckMode('news');
-            OnyxBridge.vibrate(10);
-          } else {
-            setDeckMode('workspaces');
-            OnyxBridge.vibrate(10);
-          }
-        }
-      }
-    }, { passive: true });
-  }
 
   // Close sheets on Escape key
   window.addEventListener('keydown', (e) => {
@@ -4753,7 +3943,396 @@
     }
   });
 
-  document.getElementById('onyx-title')?.addEventListener('click', replayStartupAnimation);
+</script>
+<script>
+  // --- Home: living Earth, kinetic clock, world strip ---
+  // Times come from Intl with each city's IANA zone; daylight from OnyxTime's NOAA sun model.
+  (function () {
+    const T = window.OnyxTime, K = window.OnyxKinetic;
+    if (!T) return;
+    const $ = (id) => document.getElementById(id);
+    const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const LOCAL = { id: 'local', name: 'Local', tz: T.systemTimeZone(), lat: null, lon: null };
+    const city = (id) => T.cityById(id) || LOCAL;
+    const PHASE = { day: 'Daylight', golden: 'Golden hour', twilight: 'Twilight', night: 'Night' };
+
+    let homeId = 'local';
+    try { homeId = localStorage.getItem('onyx-home-city') || T.defaultCityFor(LOCAL.tz) || 'local'; } catch (e) {}
+    if (homeId !== 'local' && !T.cityById(homeId)) homeId = 'local';
+    let shownId = homeId;
+    let globe = null;
+
+    const fmtClock = (d, tz) => { const z = T.zoned(d, tz); return String(z.hour12).padStart(2, '0') + ':' + String(z.minute).padStart(2, '0'); };
+    const fmtShort = (d, tz) => { const z = T.zoned(d, tz); return z.hour12 + ':' + String(z.minute).padStart(2, '0') + ' ' + z.ampm; };
+    const utcLabel = (min) => {
+      if (!min) return 'UTC';
+      const a = Math.abs(min);
+      return 'UTC' + (min < 0 ? '−' : '+') + Math.floor(a / 60) + (a % 60 ? ':' + String(a % 60).padStart(2, '0') : '');
+    };
+    function exchangeLine(ex, d, tz) {
+      const st = T.exchangeStatus(ex, d), when = fmtShort(st.changeAt, tz);
+      const sameDay = T.zoned(st.changeAt, tz).day === T.zoned(d, tz).day;
+      const day = sameDay ? '' : T.zoned(st.changeAt, tz).weekday.slice(0, 3) + ' ';
+      if (st.state === 'open') return { state: st.state, text: 'Open · closes ' + when };
+      if (st.state === 'break') return { state: st.state, text: 'Lunch break · reopens ' + when };
+      return { state: st.state, text: 'Closed · opens ' + day + when };
+    }
+    const phaseOf = (c, d) => c.lat == null ? null : T.phase(c.lat, c.lon, d);
+    // Sun times for the city's own day: ask at its local noon.
+    function sunFor(c, d) {
+      if (c.lat == null) return null;
+      const z = T.zoned(d, c.tz);
+      const noonUTC = Date.UTC(z.year, new Date(z.month + ' 1, 2000').getMonth(), z.day, 12) - z.offsetMinutes * 60000;
+      return T.sunTimes(c.lat, c.lon, new Date(noonUTC));
+    }
+
+    // Clock
+    const cityEl = $('clock-city'), digitsEl = $('clock-digits'), ampmEl = $('clock-ampm'), dateEl = $('clock-date');
+    const clock = K ? K.clock(digitsEl) : null;
+    function renderClock(animate, direction) {
+      const now = new Date(), c = city(shownId), z = T.zoned(now, c.tz);
+      const name = c.id === 'local' ? (z.tzAbbr ? 'Local · ' + z.tzAbbr : 'Local') : c.name;
+      const date = z.weekday + ', ' + z.month + ' ' + z.day;
+      const opts = { animate, direction };
+      if (K) {
+        K.text(cityEl, name.toUpperCase(), opts);
+        K.text(ampmEl, z.ampm, opts);
+        K.text(dateEl, date.toUpperCase(), opts);
+        clock.set(fmtClock(now, c.tz), { direction });
+      } else {
+        cityEl.textContent = name.toUpperCase(); ampmEl.textContent = z.ampm;
+        dateEl.textContent = date.toUpperCase(); digitsEl.textContent = fmtClock(now, c.tz);
+      }
+      const home = city(homeId);
+      const greet = T.greeting(T.zoned(now, LOCAL.tz).hour24);
+      $('clock-eyebrow').textContent = shownId === homeId ? greet + ' · Home'
+        : greet + ' · ' + T.offsetLabel(home.tz, c.tz, now) + (T.offsetLabel(home.tz, c.tz, now) === 'Same time' ? ' as ' : ' from ') + home.name;
+      const meta = $('clock-meta');
+      meta.textContent = '';
+      const add = (text, cls) => { const s = document.createElement('span'); s.textContent = text; if (cls) s.className = cls; meta.append(s); };
+      add(z.tzAbbr && !z.tzAbbr.startsWith('GMT') ? z.tzAbbr + ' · ' + utcLabel(z.offsetMinutes) : utcLabel(z.offsetMinutes));
+      const ph = phaseOf(c, now);
+      if (ph) add(PHASE[ph], 'phase ' + ph);
+      const sun = sunFor(c, now);
+      if (sun && sun.polar) add(sun.polar === 'day' ? 'Sun up all day' : 'Sun down all day');
+      else if (sun && sun.sunrise) add('Sunrise ' + fmtShort(sun.sunrise, c.tz) + ' · Sunset ' + fmtShort(sun.sunset, c.tz));
+      $('clock-sr').textContent = name + ', ' + fmtShort(now, c.tz) + ', ' + date;
+    }
+
+    // World strip
+    const strip = $('world-strip');
+    function renderStrip() {
+      const now = new Date(), home = city(homeId);
+      strip.textContent = '';
+      T.CITIES.filter(c => c.id !== 'newark').forEach(c => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'wc' + (c.id === shownId ? ' is-shown' : '') + (c.id === homeId ? ' is-home' : '');
+        const z = T.zoned(now, c.tz), ph = phaseOf(c, now);
+        const off = c.id === homeId ? 'Home' : T.offsetLabel(home.tz, c.tz, now);
+        b.innerHTML = '<span class="wc-name"><i class="' + ph + '"></i></span><span class="wc-time"></span><span class="wc-off"></span>';
+        b.querySelector('.wc-name').append(c.name);
+        b.querySelector('.wc-time').textContent = z.hour12 + ':' + String(z.minute).padStart(2, '0');
+        const small = document.createElement('small'); small.textContent = z.ampm; b.querySelector('.wc-time').append(small);
+        b.querySelector('.wc-off').textContent = off;
+        const ex = T.exchangesIn(c.id)[0];
+        if (ex) {
+          const st = T.exchangeStatus(ex, now).state;
+          const mk = document.createElement('span');
+          mk.className = 'wc-mkt ' + st;
+          mk.textContent = st === 'open' ? 'Mkt open' : st === 'break' ? 'Mkt break' : 'Mkt closed';
+          b.querySelector('.wc-off').append(' · ', mk);
+        }
+        b.setAttribute('aria-label', b.textContent.replace(/\s+/g, ' ').trim());
+        b.setAttribute('aria-pressed', String(c.id === shownId));
+        b.addEventListener('click', () => (c.id === shownId ? showCard(c) : select(c.id)));
+        strip.append(b);
+      });
+    }
+
+    // City card
+    const card = $('city-card');
+    let cardCity = null;
+    function showCard(c) {
+      const prevCardCity = cardCity;
+      cardCity = c;
+      const now = new Date(), z = T.zoned(now, c.tz), ph = phaseOf(c, now), sun = sunFor(c, now), home = city(homeId);
+      $('city-card-name').textContent = c.name;
+      $('city-card-zone').textContent = c.tz.replace(/_/g, ' ') + ' · ' + utcLabel(z.offsetMinutes);
+      const facts = $('city-card-facts');
+      facts.textContent = '';
+      const row = (k, v) => { const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = v; facts.append(dt, dd); };
+      row('Local time', fmtShort(now, c.tz));
+      row('Date', z.weekday + ', ' + z.month + ' ' + z.day);
+      row('Now', PHASE[ph] + ' (sun ' + Math.round(T.solarElevation(c.lat, c.lon, now)) + '°)');
+      if (sun.polar) row('Sun', sun.polar === 'day' ? 'Up all day' : 'Down all day');
+      else { row('Sunrise', fmtShort(sun.sunrise, c.tz)); row('Sunset', fmtShort(sun.sunset, c.tz)); }
+      if (c.id !== homeId) row('Vs ' + home.name, T.offsetLabel(home.tz, c.tz, now));
+      T.exchangesIn(c.id).forEach((ex) => row(ex.name, exchangeLine(ex, now, c.tz).text));
+      const news = $('city-card-news');
+      if (cardCity !== prevCardCity) {
+        news.textContent = '';
+        if (window.OnyxHomeHub) window.OnyxHomeHub.cityHeadlines(c.name, news);
+      }
+      const btn = $('city-card-home');
+      btn.disabled = c.id === homeId;
+      btn.textContent = c.id === homeId ? 'Your home city' : 'Make home city';
+      card.hidden = false;
+      globe && globe.setAutoRotate(false);
+    }
+    function hideCard() { card.hidden = true; cardCity = null; globe && globe.setAutoRotate(!calm()); }
+    $('city-card-close').addEventListener('click', hideCard);
+    $('city-card-home').addEventListener('click', () => {
+      if (!cardCity) return;
+      homeId = cardCity.id;
+      try { localStorage.setItem('onyx-home-city', homeId); } catch (e) {}
+      globe && globe.setPrimary(homeId);
+      renderClock(false); renderStrip(); showCard(cardCity);
+    });
+
+    // Moving east (later clock) types upward; moving west types downward.
+    function select(id, fromGlobe) {
+      const prev = city(shownId), next = city(id), now = new Date();
+      if (id === shownId) return;
+      sys.to(0, 700);
+      const dir = T.zoned(now, next.tz).offsetMinutes >= T.zoned(now, prev.tz).offsetMinutes ? 'up' : 'down';
+      shownId = id;
+      if (globe) {
+        globe.setSelected(id === homeId ? null : id);
+        if (next.lat != null) globe.flyTo(next.lat, next.lon);
+      }
+      renderClock(true, dir);
+      renderStrip();
+      if (next.lat != null && id !== homeId) showCard(next); else hideCard();
+    }
+    function goHome() {
+      sys.to(0, 700);
+      hideCard();
+      if (shownId !== homeId) select(homeId);
+      globe && globe.reset();
+    }
+
+    // Globe
+    const tip = $('globe-tip');
+
+    // Solar system: zooming out past the globe's closest view. One scale value s: 0 globe, 1 inner planets, 2 whole system.
+    const sys = (function () {
+      const stage = $('globe-stage'), globeEl = $('globe'), live = $('solar-live');
+      const GAIN = 2.75;          // log-zoom past the minimum -> s (about 3 wheel notches or 2 presses for 0 to 1)
+      const EASE = [0.22, 1, 0.36, 1]; // the page's kinetic easing
+      const bez = (t) => { // cubic-bezier(x1,y1,x2,y2) solved by bisection on x
+        let lo = 0, hi = 1, u = t;
+        const X = (v) => 3 * (1 - v) * (1 - v) * v * EASE[0] + 3 * (1 - v) * v * v * EASE[2] + v * v * v;
+        for (let i = 0; i < 24; i++) { u = (lo + hi) / 2; X(u) < t ? (lo = u) : (hi = u); }
+        return 3 * (1 - u) * (1 - u) * u * EASE[1] + 3 * (1 - u) * u * u * EASE[3] + u * u * u;
+      };
+      let solar = null, s = 0, sT = 0, timed = null, raf = 0, last = 0, pushFromButton = false, announced = false;
+      const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+      function ensure() {
+        if (solar || !window.OnyxSolar) return solar;
+        solar = OnyxSolar.create(stage, {
+          globeEl,
+          globeRadius: () => (globe ? globe.limbPx() : 0),
+          onHover: (pl, x, y) => {
+            if (!pl) { tip.hidden = true; return; }
+            tip.textContent = pl.name;
+            const sub = document.createElement('span');
+            sub.textContent = pl.id === 'earth' ? pl.r.toFixed(2) + ' AU from the Sun'
+              : pl.r.toFixed(2) + ' AU from the Sun · ' + pl.dEarth.toFixed(2) + ' AU from Earth · ' + pl.lightMin.toFixed(1) + ' light min';
+            tip.append(sub);
+            tip.style.left = x + 'px'; tip.style.top = y + 'px'; tip.hidden = false;
+          },
+          onSelect: (pl) => { if (!pl) return; tip.hidden = true; if (pl.id === 'earth') to(0, 700); else pv && pv.open(pl.id); },
+          onActive: (on) => {
+            live.textContent = on ? 'Solar system view. Planet positions for today.' : '';
+            announced = on;
+          },
+        });
+        return solar;
+      }
+      function apply() {
+        const was = stage.classList.contains('sys-on'), on = s > 0.001;
+        if (on && !ensure()) { s = sT = 0; return; }
+        if (on !== was) {
+          stage.classList.toggle('sys-on', on);
+          globeEl.inert = on;
+          if (globe) globe.setAutoRotate(!on && !calm());
+          tip.hidden = true;
+        }
+        if (solar) solar.setState(Math.min(s, 1), Math.max(s - 1, 0), calm());
+      }
+      function frame(ts) {
+        raf = 0;
+        const dt = Math.min((ts - last) / 1000, 0.1); last = ts;
+        if (timed) {
+          const k = Math.min((ts - timed.t0) / timed.dur, 1);
+          s = timed.from + (timed.to - timed.from) * (calm() ? k : bez(k));
+          if (k >= 1) { s = timed.to; timed = null; if (calm() && s >= 1) s = sT; }
+        } else if (Math.abs(sT - s) > 1e-3) s += (sT - s) * (1 - Math.exp(-dt * 14)); else s = sT;
+        apply();
+        if (timed || s !== sT) raf = requestAnimationFrame(frame);
+      }
+      function kick() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+      // Animated move to a target scale. Reduced motion: stops only, a 200 ms crossfade, no camera move.
+      function to(target, dur) {
+        target = clamp(target, 0, 2);
+        if (!timed && target === sT && s === target) return;
+        if (calm()) {
+          sT = target <= 0.25 ? 0 : target < 1.5 ? 1 : 2;
+          if (s >= 1 && sT >= 1) s = sT; else if (s > 1) s = 1;   // changing the system zoom level snaps
+          timed = s === Math.min(sT, 1) ? null : { t0: performance.now(), dur: 200, from: s, to: Math.min(sT, 1) };
+        } else { sT = target; timed = dur ? { t0: performance.now(), dur, from: s, to: target } : null; }
+        kick();
+      }
+      let stopAt = 0;
+      const stop = (dir) => { // reduced motion: one stop per gesture
+        if (performance.now() - stopAt < 500) return;
+        stopAt = performance.now();
+        to(dir > 0 ? (sT < 1 ? 1 : 2) : (sT > 1 ? 1 : 0));
+      };
+      return {
+        get on() { return s > 0.001 || sT > 0.001; },
+        get solar() { return solar; },
+        to, bez, refresh: apply,
+        // globe.js asked for more zoom-out than it has: `amount` is how far past, in log units.
+        push(amount) {
+          const ds = amount * GAIN;
+          if (calm()) { stop(1); return; }
+          if (pushFromButton) to(sT + ds, 600); else { timed = null; sT = clamp(sT + ds, 0, 2); kick(); }
+        },
+        step(dir) { // + / - while in the system view
+          if (calm()) { stop(dir); return; }
+          to(sT + dir * 0.5, 600);
+        },
+        out() { pushFromButton = true; try { globe && globe.zoomBy(1 / 1.2); } finally { pushFromButton = false; } },
+        // wheel or pinch over the stage while the system view is up: zoom the system, back toward the globe on the way in
+        wheel(e) {
+          const r = stage.getBoundingClientRect();
+          if (Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2) > r.width / 2) return;
+          e.preventDefault(); e.stopPropagation();
+          const px = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+          if (calm()) { if (Math.abs(px) > 4) stop(px > 0 ? 1 : -1); return; }
+          timed = null; sT = clamp(sT + px * (e.ctrlKey ? 0.01 : 0.0015) * GAIN, 0, 2); kick();
+        },
+      };
+    })();
+    // A planet opened from the system view (planet-view.js draws it on the globe canvas). While it is open the
+    // globe's own wheel and keys zoom the planet, so the system view's handlers stand aside.
+    const pv = window.OnyxPlanetView ? OnyxPlanetView.create({
+      stage: $('globe-stage'), globeEl: $('globe'), hero: $('hero'),
+      getGlobe: () => globe, getSolar: () => sys.solar, calm, bez: (k) => sys.bez(k),
+      onOpen: () => { hideCard(); tip.hidden = true; $('solar-live').textContent = ''; },
+      restoreGlobe: () => sys.refresh(),
+      onLeaveToEarth: () => sys.to(0, 700),
+    }) : null;
+    $('globe-stage').addEventListener('wheel', (e) => { if (sys.on && !(pv && pv.active)) sys.wheel(e); }, { capture: true, passive: false });
+    $('globe-stage').addEventListener('keydown', (e) => {
+      if (!sys.on || (pv && pv.active)) return;
+      if (e.key === '-' || e.key === '_') { e.preventDefault(); sys.step(1); }
+      else if (e.key === '+' || e.key === '=') { e.preventDefault(); sys.step(-1); }
+    });
+    const home = city(homeId);
+    // Without a home city, centre on the longitude the system clock implies.
+    const startLon = home.lon != null ? home.lon : T.zoned(new Date(), LOCAL.tz).offsetMinutes / 4;
+    function startGlobe(tex) {
+      if (!window.OnyxGlobe) return;
+      try {
+        globe = OnyxGlobe.create($('globe'), {
+          dayTexture: tex ? tex.day : 'earth/day.jpg',
+          nightTexture: tex ? tex.night : 'earth/night.jpg',
+          cities: T.CITIES,
+          sunVector: T.sunVector,
+          markerLabel: (c) => c.name + ', ' + fmtShort(new Date(), c.tz),
+          onHover: (c, x, y) => {
+            if (!c) { tip.hidden = true; return; }
+            tip.textContent = c.name;
+            const sub = document.createElement('span');
+            sub.textContent = fmtShort(new Date(), c.tz);
+            tip.append(sub);
+            tip.style.left = x + 'px';
+            tip.style.top = y + 'px';
+            tip.hidden = false;
+          },
+          onSelect: (c) => { tip.hidden = true; c.id === shownId ? showCard(c) : select(c.id); },
+          reducedMotion: calm(),
+          onZoomPastMin: (amount, onPlanet) => { if (onPlanet) pv && pv.leave(false); else sys.push(amount); },
+          onBodyTexture: (r) => pv && pv.onTexture(r),
+          initialView: { lat: (home.lat != null ? home.lat : 20) * 0.6, lon: startLon },
+        });
+        globe.setPrimary(homeId === 'local' ? null : homeId);
+        globe.setAutoRotate(!calm());
+      } catch (e) {
+        globe = null;
+      }
+      if (!globe) $('globe-stage').classList.add('no-globe');
+    }
+    // The textures (about 2 MB as data URLs, built by build.sh) load after first paint.
+    // Without that file (a plain web preview) the image paths work directly.
+    const texScript = document.createElement('script');
+    texScript.src = 'earth-textures.js';
+    texScript.onload = () => startGlobe(window.OnyxEarthTextures);
+    texScript.onerror = () => startGlobe(null);
+    setTimeout(() => document.head.append(texScript), 60);
+    $('globe-zoom-in').addEventListener('click', () => { if (pv && pv.active) globe.zoomBy(1.2); else if (sys.on) sys.step(-1); else globe && globe.zoomBy(1.2); });
+    $('globe-zoom-out').addEventListener('click', () => { if (pv && pv.active) globe.zoomBy(1 / 1.2); else if (sys.on) sys.step(1); else sys.out(); });
+    $('globe-reset').addEventListener('click', () => { if (pv && pv.active) pv.leave(true); else goHome(); });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && pv && (pv.active || pv.busy)) { pv.leave(false); return; }
+      if (e.key === 'Escape' && sys.on) { sys.to(0, 700); return; }
+      if (e.key === 'Escape' && (!card.hidden || shownId !== homeId)) goHome();
+    });
+
+    // Workspace pill (was an inline handler)
+    const pill = $('startpage-profile-pill');
+    const openProfiles = () => window.webkit?.messageHandlers?.openProfileManager?.postMessage({});
+    pill.addEventListener('click', openProfiles);
+    pill.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openProfiles(); } });
+
+    // Tick on the minute; also catch up when the tab comes back.
+    function tick() {
+      renderClock(true, 'up');
+      renderStrip();
+      if (cardCity) showCard(cardCity);
+      globe && globe.refreshLabels();
+    }
+    (function schedule() {
+      setTimeout(() => { tick(); schedule(); }, 60000 - (Date.now() % 60000) + 50);
+    })();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+
+    // Information hub below the hero: sections, editorial cards, markets, reading list.
+    window.OnyxBridge = OnyxBridge;
+    if (window.OnyxFeeds && window.OnyxHub) {
+      const marketBridge = window.webkit?.messageHandlers?.onyxMarket;
+      OnyxFeeds.configure({
+        fetchText: (url) => nativeFetchText(url),
+        market: (req) => marketBridge ? marketBridge.postMessage(req) : Promise.reject(new Error('no key')),
+      });
+      const hub = OnyxHub.mount($('hub'), {
+        feeds: OnyxFeeds,
+        openUrl: (url) => OnyxBridge.openUrl(url),
+        // A story about a place lights that city on the globe while it is hovered.
+        onStoryFocus: (story) => {
+          if (!globe) return;
+          const id = story && story.cities && story.cities[0];
+          globe.setSelected(id || (shownId === homeId ? null : shownId));
+        },
+        extraTabs: [{ id: 'workspaces', label: 'Workspaces', element: $('ws-panel') }],
+        storage: localStorage,
+      });
+      window.OnyxHomeHub = hub;
+      const applyNews = (on) => { if (!on) hub.show('workspaces'); $('hub').classList.toggle('news-off', !on); };
+      document.addEventListener('onyx-news-enabled', (e) => applyNews(e.detail));
+    }
+
+    renderClock(false);
+    renderStrip();
+    if (K && !calm()) {
+      K.reveal(cityEl, { delay: 260 });
+      K.reveal(dateEl, { delay: 420 });
+    }
+  })();
 </script>
 </body>
 </html>

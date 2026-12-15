@@ -51,6 +51,7 @@ extension BrowserController {
             "downloadsPath": downloadsPath,
             "isDefaultBrowser": DefaultBrowser.isDefault,
             "shortcuts": shortcutList,
+            "marketKeyConfigured": marketAPIKey() != nil,
             "bangs": customBangs.sorted { $0.key < $1.key }.map { ["key": $0.key, "url": $0.value] },
             "themes": OnyxTheme.all.map { ["id": $0.id, "name": $0.name, "accent": OnyxTheme.css($0.accent), "chrome": OnyxTheme.css($0.chrome)] },
             "theme": theme.id,
@@ -139,6 +140,18 @@ extension BrowserController {
             } else {
                 showVaultToastHUD(icon: "exclamationmark.triangle.fill", title: "BANG NOT SAVED", message: "Use letters for the bang and an address containing %s")
             }
+            
+        case "setMarketKey":
+            let key = (dict["key"] as? String) ?? ""
+            if !setMarketAPIKey(key) {
+                showVaultToastHUD(icon: "exclamationmark.triangle.fill", title: "KEY NOT SAVED", message: "A Finnhub key is 16 to 64 letters and numbers")
+            }
+            
+        case "testMarketKey":
+            testMarketKey(in: webView)
+            
+        case "openFinnhubSignup":
+            if let url = URL(string: "https://finnhub.io/register") { createNewTab(url: url) }
             
         case "removeBang":
             if let key = dict["key"] as? String {
@@ -321,7 +334,9 @@ extension BrowserController {
                     let target = resolveQuery(urlStr)
                     // The start page may only send the tab to the web or back to Onyx pages.
                     guard ["http", "https"].contains(target.scheme?.lowercased() ?? "") || isInternalPageURL(target) else { return }
-                    if let tab = tabs.first(where: { $0.webView == message.webView }) {
+                    if body?["newTab"] as? Bool == true {
+                        createNewTab(url: target)
+                    } else if let tab = tabs.first(where: { $0.webView == message.webView }) {
                         noteTypedGuess(tab: tab, input: urlStr, url: target)
                         loadTabURL(tab: tab, url: target)
                     } else {
@@ -345,23 +360,34 @@ extension BrowserController {
     // MARK: - Start Page Feed Proxy
     /// The start page runs from file://, which (correctly) cannot read cross-origin feeds that
     /// lack CORS headers. This proxies an allowlisted set of feed hosts for Onyx's own pages only.
-    static let feedHostAllowlist: Set<String> = ["news.google.com", "hn.algolia.com"]
+    static let feedHostAllowlist: Set<String> = [
+        "news.google.com", "hn.algolia.com", "feeds.bbci.co.uk", "www.aljazeera.com",
+        "www.theverge.com", "feeds.arstechnica.com", "api.github.com",
+        "api.exchange.coinbase.com", "api.frankfurter.dev", "home.treasury.gov"
+    ]
+    private static let feedMaxBytes = 3_000_000
     
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage, replyHandler: @escaping (Any?, String?) -> Void) {
-        guard message.name == "onyxFetchFeed" else { return replyHandler(nil, "unknown handler") }
+        guard message.name == "onyxFetchFeed" || message.name == "onyxMarket" else { return replyHandler(nil, "unknown handler") }
         guard messageSource(message).isInternal else { return replyHandler(nil, "untrusted sender") }
+        if message.name == "onyxMarket" { return handleMarketMessage(message.body as? [String: Any], reply: replyHandler) }
         guard let urlStr = (message.body as? [String: Any])?["url"] as? String,
               let url = URL(string: urlStr), url.scheme == "https",
               let host = url.host?.lowercased(), BrowserController.feedHostAllowlist.contains(host) else {
             return replyHandler(nil, "url not allowed")
         }
         var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 6)
-        request.setValue("application/json, text/xml, */*", forHTTPHeaderField: "Accept")
+        request.setValue("application/json, application/rss+xml, application/atom+xml, text/xml, text/csv, */*", forHTTPHeaderField: "Accept")
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
+        request.setValue("Onyx/\(version) (macOS)", forHTTPHeaderField: "User-Agent")
         URLSession.shared.dataTask(with: request) { data, response, error in
             let ok = ((response as? HTTPURLResponse)?.statusCode ?? 0) < 400
-            let text = data.flatMap { String(data: $0, encoding: .utf8) }
+            let tooBig = (data?.count ?? 0) > BrowserController.feedMaxBytes
+            let text = tooBig ? nil : data.flatMap { String(data: $0, encoding: .utf8) }
             DispatchQueue.main.async {
-                if error == nil, ok, let text = text {
+                if tooBig {
+                    replyHandler(nil, "response too large")
+                } else if error == nil, ok, let text = text {
                     replyHandler(text, nil)
                 } else {
                     replyHandler(nil, error?.localizedDescription ?? "fetch failed")

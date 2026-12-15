@@ -66,7 +66,13 @@ class BrowserController: NSWindowController, WKNavigationDelegate, WKUIDelegate,
     var webLeadingToEdge: NSLayoutConstraint!
     var isChromeRevealed = false
     var isSidebarRevealed = false
-    var renderedTabIDs: Set<UUID> = []
+    /// Tab groups by id, across workspaces. A group exists only while a tab refers to it.
+    var tabGroups: [UUID: TabGroup] = [:]
+    var tabViews: [UUID: TabItemView] = [:]
+    var groupChips: [UUID: TabGroupChipView] = [:]
+    /// Vertical tabs: the favicon rows of pinned tabs at the top of the sidebar.
+    var pinnedRows: [NSStackView] = []
+    var tabOverflowBtn: TabBarIconButton!
     /// The compiled EasyList, EasyPrivacy and cookie lists, by name.
     var filterRuleLists: [String: WKContentRuleList] = [:]
     var sessionSaveWorkItem: DispatchWorkItem?
@@ -117,7 +123,7 @@ class BrowserController: NSWindowController, WKNavigationDelegate, WKUIDelegate,
     var tabStack: NSStackView!
     var tabScrollView: TabStripScrollView!
     var tabStripWidthConstraint: NSLayoutConstraint!
-    var newTabBtn: NavIconButton!
+    var newTabBtn: TabBarIconButton!
     var suggestedTabsBtn: NavIconButton!
     var suggestedPopover: NSPopover?
     var tabSeparator: NSBox!

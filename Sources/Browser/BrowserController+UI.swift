@@ -17,7 +17,7 @@ extension BrowserController {
         // Bottom edge of the titlebar (0 in full screen, where it hides).
         let belowTitlebar = (window.contentLayoutGuide as? NSLayoutGuide)?.topAnchor ?? contentView.topAnchor
         
-        // 1. Tab row (Height: 38px, below the titlebar band; empty space in it still drags the window)
+        // 1. Tab row (Height: 36px, below the titlebar band; empty space in it still drags the window)
         tabBar = TabBarView()
         tabBar.translatesAutoresizingMaskIntoConstraints = false
         tabBar.wantsLayer = true
@@ -51,12 +51,17 @@ extension BrowserController {
         tabScrollView.documentView = tabStack
         tabBar.addSubview(tabScrollView)
         
-        newTabBtn = NavIconButton(iconName: "plus", tooltip: "New Tab (⌘T)", target: self, action: #selector(newTabClicked), size: 24)
-        newTabBtn.layer?.cornerRadius = 12
-        newTabBtn.layer?.backgroundColor = NSColor(white: 1.0, alpha: 0.04).cgColor
-        newTabBtn.layer?.borderWidth = 1
-        newTabBtn.layer?.borderColor = NSColor(white: 1.0, alpha: 0.06).cgColor
+        newTabBtn = TabBarIconButton(symbol: "plus", tooltip: "New Tab (⌘T)", target: self, action: #selector(newTabClicked))
         tabBar.addSubview(newTabBtn)
+        
+        // Shown only while tabs are scrolled out of view: lists every tab.
+        tabOverflowBtn = TabBarIconButton(symbol: "chevron.down", tooltip: "All Tabs", target: self, action: #selector(showTabOverflowMenu(_:)))
+        tabOverflowBtn.isHidden = true
+        tabBar.addSubview(tabOverflowBtn)
+        tabScrollView.contentView.postsBoundsChangedNotifications = true
+        NotificationCenter.default.addObserver(forName: NSView.boundsDidChangeNotification, object: tabScrollView.contentView, queue: .main) { [weak self] _ in
+            self?.updateTabStripFades()
+        }
         
         // 2. Toolbar Container (Height: 40px, full-width below titlebar)
         topBar = NSView()
@@ -258,7 +263,7 @@ extension BrowserController {
         tabBar.postsFrameChangedNotifications = true
         
         chromeTopConstraint = tabBar.topAnchor.constraint(equalTo: belowTitlebar)
-        tabBarHeightConstraint = tabBar.heightAnchor.constraint(equalToConstant: 38)
+        tabBarHeightConstraint = tabBar.heightAnchor.constraint(equalToConstant: Self.tabRowHeight)
         setupSidebar(in: contentView)
         webTopToBookmarks = webContainerView.topAnchor.constraint(equalTo: bookmarksBar.bottomAnchor)
         webTopToTitlebar = webContainerView.topAnchor.constraint(equalTo: belowTitlebar)
@@ -274,7 +279,7 @@ extension BrowserController {
             titlebarBand.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
             titlebarBand.bottomAnchor.constraint(equalTo: belowTitlebar),
             
-            // Row 1: Tab row (38px, directly below the titlebar band)
+            // Row 1: Tab row (36px, directly below the titlebar band)
             chromeTopConstraint,
             tabBar.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
             tabBar.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
@@ -286,14 +291,16 @@ extension BrowserController {
             tabSeparator.heightAnchor.constraint(equalToConstant: 1),
             
             tabScrollView.leadingAnchor.constraint(equalTo: tabBar.leadingAnchor, constant: 12),
-            tabScrollView.centerYAnchor.constraint(equalTo: tabBar.centerYAnchor),
-            tabScrollView.heightAnchor.constraint(equalToConstant: 32),
+            tabScrollView.topAnchor.constraint(equalTo: tabBar.topAnchor),
+            tabScrollView.heightAnchor.constraint(equalToConstant: Self.tabRowHeight),
             tabStack.leadingAnchor.constraint(equalTo: tabScrollView.contentView.leadingAnchor),
             tabStack.topAnchor.constraint(equalTo: tabScrollView.contentView.topAnchor),
             tabStack.heightAnchor.constraint(equalTo: tabScrollView.contentView.heightAnchor),
             
-            newTabBtn.leadingAnchor.constraint(equalTo: tabScrollView.trailingAnchor, constant: 4),
+            newTabBtn.leadingAnchor.constraint(equalTo: tabScrollView.trailingAnchor, constant: 6),
             newTabBtn.centerYAnchor.constraint(equalTo: tabBar.centerYAnchor),
+            tabOverflowBtn.leadingAnchor.constraint(equalTo: newTabBtn.trailingAnchor, constant: 4),
+            tabOverflowBtn.centerYAnchor.constraint(equalTo: tabBar.centerYAnchor),
             
             // Row 2: Toolbar (40px)
             topBar.topAnchor.constraint(equalTo: tabBar.bottomAnchor),

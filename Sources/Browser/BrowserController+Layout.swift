@@ -58,21 +58,15 @@ extension BrowserController {
         sidebar.layer?.masksToBounds = true
         contentView.addSubview(sidebar, positioned: .above, relativeTo: webContainerView)
 
-        let newTab = NSButton(title: "  New Tab", image: NSImage(systemSymbolName: "plus", accessibilityDescription: nil) ?? NSImage(),
-                              target: self, action: #selector(newTabClicked))
-        newTab.translatesAutoresizingMaskIntoConstraints = false
-        newTab.isBordered = false
-        newTab.imagePosition = .imageLeading
-        newTab.alignment = .left
-        newTab.contentTintColor = NSColor(white: 0.75, alpha: 1)
-        newTab.font = NSFont.systemFont(ofSize: 12, weight: .medium)
+        let newTab = TabBarIconButton(symbol: "plus", title: "New Tab", tooltip: "New Tab (⌘T)", target: self,
+                                      action: #selector(newTabClicked), size: NSSize(width: 0, height: 28))
         sidebar.addSubview(newTab)
 
         sideStack = NSStackView()
         sideStack.translatesAutoresizingMaskIntoConstraints = false
         sideStack.orientation = .vertical
         sideStack.alignment = .centerX
-        sideStack.spacing = 4
+        sideStack.spacing = 6
         let scroll = NSScrollView()
         scroll.translatesAutoresizingMaskIntoConstraints = false
         scroll.drawsBackground = false
@@ -93,7 +87,7 @@ extension BrowserController {
             sidebarWidthConstraint,
             newTab.topAnchor.constraint(equalTo: sidebar.topAnchor, constant: 8),
             newTab.leadingAnchor.constraint(equalTo: sidebar.leadingAnchor, constant: 16),
-            newTab.heightAnchor.constraint(equalToConstant: 28),
+            newTab.trailingAnchor.constraint(equalTo: sidebar.leadingAnchor, constant: Self.sidebarWidth - 16),
             scroll.topAnchor.constraint(equalTo: newTab.bottomAnchor, constant: 8),
             scroll.leadingAnchor.constraint(equalTo: sidebar.leadingAnchor),
             // A fixed width keeps the tabs from squeezing while the sidebar slides.
@@ -115,6 +109,13 @@ extension BrowserController {
     /// `tabStack` is whichever row of tabs is on screen; rendering and dragging only know it.
     func useTabStack(vertical: Bool) {
         tabStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        tabViews.values.forEach { $0.removeFromSuperview() }
+        tabViews = [:]
+        groupChips.values.forEach { $0.removeFromSuperview() }
+        groupChips = [:]
+        pinnedRows.forEach { $0.removeFromSuperview() }
+        pinnedRows = []
+        tabScrollView?.layer?.mask = nil
         tabStack = vertical ? sideStack : topTabStack
     }
 
@@ -130,7 +131,7 @@ extension BrowserController {
     func applyChromeLayout(animated: Bool) {
         let vertical = isVerticalTabs, compact = isCompactMode
         let shown = !compact || isChromeRevealed
-        let tabRow: CGFloat = vertical ? 0 : 38
+        let tabRow: CGFloat = vertical ? 0 : Self.tabRowHeight
         let chromeHeight = tabRow + Self.toolbarHeight + bookmarksBarHeightConstraint.constant
         NSAnimationContext.runAnimationGroup { ctx in
             ctx.duration = animated ? 0.3 : 0
@@ -172,7 +173,7 @@ extension BrowserController {
         guard isCompactMode, let window = window else { return }
         let fromTop = window.frame.height - point.y
         let titlebar = window.frame.height - window.contentLayoutRect.height
-        let bars = (isVerticalTabs ? 0 : 38) + Self.toolbarHeight + bookmarksBarHeightConstraint.constant
+        let bars = (isVerticalTabs ? 0 : Self.tabRowHeight) + Self.toolbarHeight + bookmarksBarHeightConstraint.constant
         var chrome = isChromeRevealed, side = isSidebarRevealed
         if fromTop < titlebar + 6 {
             chrome = true
@@ -197,6 +198,16 @@ extension BrowserController: NSMenuItemValidation {
         case #selector(menuToggleVerticalTabs): item.state = isVerticalTabs ? .on : .off
         case #selector(menuToggleCompactMode): item.state = isCompactMode ? .on : .off
         case #selector(menuChooseTheme(_:)): item.state = (item.representedObject as? String) == theme.id ? .on : .off
+        case #selector(menuToggleActiveTabPin): item.title = activeTab.isPinned ? "Unpin Tab" : "Pin Tab"
+        case #selector(menuToggleActiveTabMute):
+            let supported = TabAudio.isSupported(activeTab.webView)
+            item.isHidden = !supported
+            item.title = activeTab.isMuted ? "Unmute Tab" : "Mute Tab"
+        case #selector(menuRemoveActiveTabFromGroup): return activeTab.groupID != nil
+        case #selector(menuNewGroupFromActiveTab): return !activeTab.isPinned
+        case #selector(menuCloseOtherTabs): return tabs.contains { $0.id != activeTab.id && !$0.isPinned }
+        case #selector(menuCloseTabsToRight):
+            return tabs.firstIndex(where: { $0.id == activeTab.id }).map { i in tabs[(i + 1)...].contains { !$0.isPinned } } ?? false
         default: break
         }
         return true
@@ -215,24 +226,21 @@ extension BrowserController {
     func animateTabAppearing(_ view: NSView) {
         guard !Motion.reduceMotion else { return }
         view.layoutSubtreeIfNeeded()
-        Motion.centerScale(view.layer, scales: [0.86, 1.02, 1.0], keyTimes: [0, 0.7, 1], duration: 0.26,
+        Motion.centerScale(view.layer, scales: [0.86, 1.02, 1.0], keyTimes: [0, 0.7, 1], duration: 0.22,
                            timing: Motion.drawer, key: "appear")
-        Motion.fadeIn(view.layer, from: 0, duration: 0.18)
+        Motion.fadeIn(view.layer, from: 0, duration: 0.22)
     }
 
-    /// Closing from the tab's button shrinks it first, so the neighbours slide over.
+    /// Closing from the tab's button fades it first; the neighbours then slide over.
     func closeTabAnimated(_ tab: BrowserTab) {
-        guard !Motion.reduceMotion, tabs.count > 1,
-              let view = tabStack.arrangedSubviews.first(where: { ($0 as? TabItemView)?.tab.id == tab.id }) else {
+        guard !Motion.reduceMotion, tabs.count > 1, let view = tabViews[tab.id], view.superview != nil else {
             return closeTab(tab: tab)
         }
-        let size = view.constraints.first { $0.identifier == (isVerticalTabs ? "onyxTabHeight" : "onyxTabWidth") }
         NSAnimationContext.runAnimationGroup({ ctx in
-            ctx.duration = 0.16
+            ctx.duration = 0.22
             ctx.timingFunction = Motion.drawer
             ctx.allowsImplicitAnimation = true
-            view.alphaValue = 0
-            size?.animator().constant = 0
+            view.animator().alphaValue = 0
         }, completionHandler: { [weak self] in
             self?.closeTab(tab: tab)
         })

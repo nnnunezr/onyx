@@ -2,34 +2,43 @@ import Cocoa
 import WebKit
 import UniformTypeIdentifiers
 
+/// Carries a "move to folder" choice through a menu item.
+final class BookmarkMoveRequest: NSObject {
+    let id: String
+    let parent: String?
+    init(id: String, parent: String?) { self.id = id; self.parent = parent }
+}
+
 extension BrowserController {
     // MARK: - Bookmarks Management & Actions
-    @objc func bookmarkButtonClicked(_ sender: BookmarkButton) {
-        if let url = URL(string: sender.bookmark.urlString) {
-            loadURL(url)
-        }
+    var bookmarkStrip: BookmarkStripView? { bookmarksBar?.strip }
+
+    /// Opens a bookmark (or Cmd-click: in a new tab).
+    func activateBookmark(_ item: BookmarkItem, newTab: Bool = false) {
+        guard !item.isFolder, let url = URL(string: item.urlString), url.scheme != nil else { return }
+        if newTab { createNewTab(url: url) } else { loadURL(url) }
     }
-    
+
+    /// Cmd+1 to Cmd+9: top-level bookmarks in order, folders skipped.
     func openBookmarkIndex(_ idx: Int) {
-        guard idx < bookmarks.count else { return }
-        if let url = URL(string: bookmarks[idx].urlString) {
-            loadURL(url)
-        }
+        let slots = BookmarkTree.slotItems(bookmarks)
+        guard idx >= 0, idx < slots.count else { return }
+        activateBookmark(slots[idx])
     }
-    
+
     @objc func toggleBookmarksBar() {
         let isVisible = bookmarksBarHeightConstraint.constant > 0
         setBookmarksBarVisible(!isVisible)
     }
-    
+
     func setBookmarksBarVisible(_ show: Bool) {
         let currentlyVisible = bookmarksBarHeightConstraint.constant > 0
         guard show != currentlyVisible else { return }
         NSAnimationContext.runAnimationGroup({ ctx in
-            ctx.duration = 0.18
+            ctx.duration = 0.16
             Motion.prepare(ctx)
-            ctx.timingFunction = CAMediaTimingFunction(controlPoints: 0.16, 1.0, 0.3, 1.0)
-            self.bookmarksBarHeightConstraint.animator().constant = show ? 28 : 0
+            ctx.timingFunction = Motion.drawer
+            self.bookmarksBarHeightConstraint.animator().constant = show ? BookmarkBarMetrics.height : 0
             self.bookmarksBar.animator().alphaValue = show ? 1.0 : 0.0
         }, completionHandler: { [weak self] in
             // Compact mode slides the bars by their total height, which just changed.
@@ -37,12 +46,34 @@ extension BrowserController {
         })
         UserDefaults.standard.set(show, forKey: "OnyxShowBookmarksBar")
     }
-    
+
     @objc func manageBookmarksButtonClicked(_ sender: NSButton) {
-        let point = NSPoint(x: sender.bounds.minX, y: sender.bounds.minY)
-        showBookmarksBarMenu(at: point, in: sender)
+        showBookmarksBarMenu(at: NSPoint(x: sender.bounds.minX, y: sender.bounds.minY), in: sender)
     }
-    
+
+    /// Builds the strip on first use and retires the old stack and "..." button (UI.swift creates them).
+    @discardableResult
+    func ensureBookmarkStrip() -> BookmarkStripView? {
+        guard let bar = bookmarksBar else { return nil }
+        if let s = bar.strip { return s }
+        let strip = BookmarkStripView(frame: .zero)
+        strip.translatesAutoresizingMaskIntoConstraints = false
+        strip.controller = self
+        strip.overflowButton.onClick = { [weak self] button, _ in self?.showOverflowMenu(from: button) }
+        if let sep = bookmarksSeparator { bar.addSubview(strip, positioned: .below, relativeTo: sep) } else { bar.addSubview(strip) }
+        NSLayoutConstraint.activate([
+            strip.leadingAnchor.constraint(equalTo: bar.leadingAnchor),
+            strip.trailingAnchor.constraint(equalTo: bar.trailingAnchor),
+            strip.topAnchor.constraint(equalTo: bar.topAnchor),
+            strip.bottomAnchor.constraint(equalTo: bar.bottomAnchor)
+        ])
+        bar.strip = strip
+        bar.toolTip = nil
+        bookmarksStack?.isHidden = true
+        manageBookmarksBtn?.isHidden = true
+        return strip
+    }
+
     func loadSavedBookmarks() {
         let result = Persistence.loadList(BookmarkItem.self, key: "OnyxBookmarks")
         if let problem = result.problem {
@@ -94,256 +125,405 @@ extension BrowserController {
     }
     
     func renderBookmarks() {
-        guard bookmarksStack != nil else { return }
-        
-        for view in bookmarksStack.arrangedSubviews {
-            bookmarksStack.removeArrangedSubview(view)
-            view.removeFromSuperview()
+        guard let strip = ensureBookmarkStrip() else { return }
+        hoveredBookmarkButton = nil
+        let top = BookmarkTree.children(of: nil, in: bookmarks)
+        let slotIds = BookmarkTree.slotItems(bookmarks).map { $0.id }
+        let buttons = top.map { item -> BookmarkButton in
+            let slot = slotIds.firstIndex(of: item.id).map { "⌘\($0 + 1)" } ?? ""
+            let btn = BookmarkButton(bookmark: item, shortcut: slot)
+            btn.onClick = { [weak self] button, flags in self?.bookmarkClicked(button, flags: flags) }
+            btn.onOpenInNewTab = { [weak self] it in self?.activateBookmark(it, newTab: true) }
+            btn.onEdit = { [weak self] it in self?.showEditBookmarkModal(it) }
+            btn.onContextMenu = { [weak self] b in self?.createItemMenu(for: b.bookmark) }
+            return btn
         }
-        bookmarkButtons.removeAll()
-        
-        for (index, bm) in bookmarks.enumerated() {
-            var updatedBM = bm
-            if index < 9 {
-                updatedBM.shortcut = "⌘\(index + 1)"
-            } else {
-                updatedBM.shortcut = ""
-            }
-            
-            let btn = BookmarkButton(bookmark: updatedBM, target: self, action: #selector(bookmarkButtonClicked(_:)))
-            btn.onOpenInNewTab = { [weak self] item in
-                if let url = URL(string: item.urlString) {
-                    self?.createNewTab(url: url)
-                }
-            }
-            btn.onCopyURL = { item in
-                NSPasteboard.general.clearContents()
-                NSPasteboard.general.setString(item.urlString, forType: .string)
-            }
-            btn.onEdit = { [weak self] item in
-                self?.showEditBookmarkModal(item)
-            }
-            btn.onDelete = { [weak self] item in
-                self?.deleteBookmark(id: item.id)
-            }
-            btn.onAddBookmark = { [weak self] in
-                self?.addNewBookmarkPrompt()
-            }
-            btn.onOpenManager = { [weak self] in
-                self?.openBookmarkManagerModal()
-            }
-            btn.onHoverChanged = { [weak self] button, isHovered in
-                guard let self = self else { return }
-                if isHovered {
-                    self.hoveredBookmarkButton = button
-                    for other in self.bookmarkButtons where other !== button {
-                        other.setHovered(false)
-                    }
-                } else if self.hoveredBookmarkButton === button {
-                    self.hoveredBookmarkButton = nil
-                }
-            }
-            
-            bookmarkButtons.append(btn)
-            bookmarksStack.addArrangedSubview(btn)
-        }
-        
+        bookmarkButtons = buttons
+        strip.setItems(buttons)
         updateActiveBookmarkHighlight()
+        fetchMissingBookmarkFavicons()
     }
-    
+
+    func bookmarkClicked(_ button: BookmarkButton, flags: NSEvent.ModifierFlags) {
+        if button.bookmark.isFolder {
+            let menu = buildFolderMenu(button.bookmark.id)
+            button.isMenuOpen = true
+            menu.popUp(positioning: nil, at: NSPoint(x: 0, y: 0), in: button)
+            button.isMenuOpen = false
+            button.setHovered(false)
+        } else {
+            activateBookmark(button.bookmark, newTab: flags.contains(.command))
+        }
+    }
+
+    func showOverflowMenu(from button: BookmarkButton) {
+        guard let strip = bookmarkStrip else { return }
+        let menu = NSMenu(title: "More Bookmarks")
+        menu.autoenablesItems = false
+        appendMenuItems(strip.hiddenItems, to: menu)
+        button.isMenuOpen = true
+        menu.popUp(positioning: nil, at: NSPoint(x: 0, y: 0), in: button)
+        button.isMenuOpen = false
+        button.setHovered(false)
+    }
+
+    // MARK: Favicons
+    func bookmarkHost(_ item: BookmarkItem) -> String? {
+        if let h = URL(string: item.urlString)?.host, !h.isEmpty { return h }
+        return item.domain.isEmpty ? nil : item.domain
+    }
+
+    /// Asks each bookmarked site for its own /favicon.ico once (cached on disk; misses wait 24 h).
+    func fetchMissingBookmarkFavicons() {
+        var asked = Set<String>()
+        for item in bookmarks where !item.isFolder {
+            guard let url = URL(string: item.urlString), url.scheme == "http" || url.scheme == "https",
+                  let host = url.host?.lowercased(), !asked.contains(host),
+                  FaviconManager.shared.cachedFavicon(for: host) == nil,
+                  let icon = URL(string: "\(url.scheme!)://\(host)/favicon.ico") else { continue }
+            asked.insert(host)
+            FaviconManager.shared.fetchFirstValidFavicon(from: [icon], forHost: host) { [weak self] image in
+                guard image != nil else { return }
+                DispatchQueue.main.async {
+                    for b in self?.bookmarkButtons ?? [] where b.faviconHost?.lowercased() == host { b.refreshIcon() }
+                }
+            }
+        }
+    }
+
+    // MARK: Changes (every edit goes through here: save, redraw, refresh the manager)
+    func commitBookmarks(_ updated: [BookmarkItem]) {
+        hoveredBookmarkButton = nil
+        bookmarks = updated
+        saveBookmarks()
+        renderBookmarks()
+        refreshBookmarkManagerList()
+    }
+
     func deleteBookmark(id: String) {
-        hoveredBookmarkButton = nil
-        bookmarks.removeAll { $0.id == id }
-        saveBookmarks()
-        renderBookmarks()
-        refreshBookmarkManagerList()
+        guard let item = bookmarks.first(where: { $0.id == id }) else { return }
+        if item.isFolder { confirmDeleteFolder(id) } else { commitBookmarks(BookmarkTree.deleting(id, in: bookmarks)) }
     }
-    
-    func deleteBookmark(at index: Int) {
-        hoveredBookmarkButton = nil
-        guard index >= 0 && index < bookmarks.count else { return }
-        bookmarks.remove(at: index)
-        saveBookmarks()
-        renderBookmarks()
-        refreshBookmarkManagerList()
+
+    func moveBookmark(_ id: String, toParent parent: String?, before: String? = nil) {
+        guard let moved = BookmarkTree.moving(id, toParent: parent, before: before, in: bookmarks), moved != bookmarks else { return }
+        commitBookmarks(moved)
     }
-    
-    func showBookmarksBarMenu(at point: NSPoint, in view: NSView) {
-        let menu = createBookmarksBarMenu(at: point)
-        menu.popUp(positioning: nil, at: point, in: view)
+
+    @discardableResult
+    func addBookmark(title: String, urlString: String, parent: String? = nil, before: String? = nil) -> BookmarkItem {
+        let item = BookmarkItem(title: title, urlString: urlString, iconName: iconNameForURL(urlString))
+        var list = bookmarks
+        list.append(item)
+        if parent != nil || before != nil, let placed = BookmarkTree.moving(item.id, toParent: parent, before: before, in: list) { list = placed }
+        commitBookmarks(list)
+        return item
     }
-    
-    func createBookmarksBarMenu(at point: NSPoint) -> NSMenu {
-        let menu = NSMenu(title: "Bookmarks")
-        
-        let addItem = NSMenuItem(title: "Add Bookmark...", action: #selector(menuAddBookmark), keyEquivalent: "d")
-        if let img = NSImage(systemSymbolName: "plus", accessibilityDescription: nil) {
-            let cfg = NSImage.SymbolConfiguration(pointSize: 12, weight: .regular)
-            addItem.image = img.withSymbolConfiguration(cfg)
+
+    func performBookmarkDrop(_ payload: BookmarkPasteboard.Payload, target: BookmarkDropTarget, items: [BookmarkItem]) -> Bool {
+        let parent: String?
+        let before: String?
+        switch target {
+        case .folder(let i):
+            guard i < items.count else { return false }
+            parent = items[i].id; before = nil
+        case .insert(let i):
+            parent = nil; before = i < items.count ? items[i].id : nil
         }
-        addItem.target = self
-        menu.addItem(addItem)
-        
-        let addCurrentItem = NSMenuItem(title: "Add Current Page", action: #selector(menuAddCurrentPage), keyEquivalent: "")
-        if let img = NSImage(systemSymbolName: "star", accessibilityDescription: nil) {
-            let cfg = NSImage.SymbolConfiguration(pointSize: 12, weight: .regular)
-            addCurrentItem.image = img.withSymbolConfiguration(cfg)
-        }
-        addCurrentItem.target = self
-        menu.addItem(addCurrentItem)
-        
-        let managerItem = NSMenuItem(title: "Bookmark Manager...", action: #selector(menuOpenManager), keyEquivalent: "b")
-        if let img = NSImage(systemSymbolName: "slider.horizontal.3", accessibilityDescription: nil) {
-            let cfg = NSImage.SymbolConfiguration(pointSize: 12, weight: .regular)
-            managerItem.image = img.withSymbolConfiguration(cfg)
-        }
-        managerItem.target = self
-        menu.addItem(managerItem)
-        
-        menu.addItem(NSMenuItem.separator())
-        
-        // Delete Bookmark Submenu
-        let deleteSubmenu = NSMenu(title: "Delete Bookmark")
-        if bookmarks.isEmpty {
-            let emptyItem = NSMenuItem(title: "No Bookmarks to Delete", action: nil, keyEquivalent: "")
-            emptyItem.isEnabled = false
-            deleteSubmenu.addItem(emptyItem)
-        } else {
-            for (index, bm) in bookmarks.enumerated() {
-                let item = NSMenuItem(title: bm.title, action: #selector(menuDeleteSpecificBookmark(_:)), keyEquivalent: "")
-                if let img = NSImage(systemSymbolName: bm.iconName, accessibilityDescription: nil) {
-                    let cfg = NSImage.SymbolConfiguration(pointSize: 11, weight: .regular)
-                    item.image = img.withSymbolConfiguration(cfg)
-                }
-                item.target = self
-                item.tag = index
-                item.toolTip = "Delete \(bm.title) (\(bm.urlString))"
-                deleteSubmenu.addItem(item)
+        switch payload {
+        case .existing(let id):
+            guard let moved = BookmarkTree.moving(id, toParent: parent, before: before, in: bookmarks) else { return false }
+            if moved != bookmarks { commitBookmarks(moved) }
+            return true
+        case .links(let links):
+            var list = bookmarks
+            for l in links {
+                let item = BookmarkItem(title: l.title, urlString: l.url, iconName: iconNameForURL(l.url))
+                list.append(item)
+                if let placed = BookmarkTree.moving(item.id, toParent: parent, before: before, in: list) { list = placed }
             }
-            deleteSubmenu.addItem(NSMenuItem.separator())
-            let delAllItem = NSMenuItem(title: "Delete All Bookmarks...", action: #selector(menuDeleteAllBookmarks), keyEquivalent: "")
-            if let img = NSImage(systemSymbolName: "trash", accessibilityDescription: nil) {
-                let cfg = NSImage.SymbolConfiguration(pointSize: 11, weight: .regular)
-                delAllItem.image = img.withSymbolConfiguration(cfg)
+            commitBookmarks(list)
+            return true
+        }
+    }
+
+    // MARK: Folders
+    func promptNewFolder(parent: String? = nil) {
+        promptFolderName(title: "New Folder", message: "Name the folder:", button: "Create", initial: "New Folder") { [weak self] name in
+            guard let self = self else { return }
+            self.createFolder(named: name, parent: parent)
+        }
+    }
+
+    @discardableResult
+    func createFolder(named name: String, parent: String? = nil) -> BookmarkItem {
+        let clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let folder = BookmarkItem.folder(title: clean.isEmpty ? "New Folder" : clean, parentId: parent)
+        commitBookmarks(bookmarks + [folder])
+        return folder
+    }
+
+    func renameFolder(_ id: String, to name: String) {
+        let clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !clean.isEmpty, let idx = bookmarks.firstIndex(where: { $0.id == id }) else { return }
+        var list = bookmarks
+        list[idx].title = clean
+        commitBookmarks(list)
+    }
+
+    func showRenameFolderModal(_ item: BookmarkItem) {
+        promptFolderName(title: "Rename Folder", message: "Enter a new name:", button: "Save", initial: item.title) { [weak self] name in
+            self?.renameFolder(item.id, to: name)
+        }
+    }
+
+    private func promptFolderName(title: String, message: String, button: String, initial: String, done: @escaping (String) -> Void) {
+        let alert = NSAlert()
+        alert.messageText = title
+        alert.informativeText = message
+        alert.addButton(withTitle: button)
+        alert.addButton(withTitle: "Cancel")
+        let input = NSTextField(frame: NSRect(x: 0, y: 0, width: 280, height: 24))
+        input.stringValue = initial
+        alert.accessoryView = input
+        guard let win = window else { return }
+        alert.window.initialFirstResponder = input
+        alert.beginSheetModal(for: win) { resp in
+            if resp == .alertFirstButtonReturn { done(input.stringValue) }
+        }
+    }
+
+    func deleteFolder(_ id: String, keepContents: Bool) {
+        commitBookmarks(keepContents ? BookmarkTree.deletingFolderKeepingContents(id, in: bookmarks) : BookmarkTree.deleting(id, in: bookmarks))
+    }
+
+    func confirmDeleteFolder(_ id: String) {
+        guard let folder = bookmarks.first(where: { $0.id == id }) else { return }
+        let count = BookmarkTree.descendantIds(of: id, in: bookmarks).count
+        guard count > 0, let win = window else { deleteFolder(id, keepContents: false); return }
+        let nested = BookmarkTree.parents(bookmarks)[id] != nil
+        let alert = NSAlert()
+        alert.messageText = "Delete \u{201C}\(folder.title)\u{201D}?"
+        alert.informativeText = "It holds \(count) item\(count == 1 ? "" : "s"). You can keep them or delete them with the folder."
+        alert.alertStyle = .warning
+        alert.addButton(withTitle: nested ? "Move Contents Up" : "Move Contents to Bar")
+        let del = alert.addButton(withTitle: "Delete Folder and Contents")
+        del.hasDestructiveAction = true
+        alert.addButton(withTitle: "Cancel")
+        alert.beginSheetModal(for: win) { [weak self] resp in
+            if resp == .alertFirstButtonReturn { self?.deleteFolder(id, keepContents: true) }
+            else if resp == .alertSecondButtonReturn { self?.deleteFolder(id, keepContents: false) }
+        }
+    }
+
+    func openAllInFolder(_ id: String) {
+        let items = BookmarkTree.bookmarks(under: id, in: bookmarks).compactMap { it -> URL? in
+            guard let u = URL(string: it.urlString), u.scheme != nil else { return nil }
+            return u
+        }
+        guard !items.isEmpty else { return }
+        let go = { for (i, u) in items.enumerated() { self.createNewTab(url: u, switchTo: i == 0) } }
+        guard items.count > 12, let win = window else { go(); return }
+        let alert = NSAlert()
+        alert.messageText = "Open \(items.count) tabs?"
+        alert.informativeText = "This folder has \(items.count) bookmarks."
+        alert.addButton(withTitle: "Open All")
+        alert.addButton(withTitle: "Cancel")
+        alert.beginSheetModal(for: win) { resp in if resp == .alertFirstButtonReturn { go() } }
+    }
+
+    // MARK: Menus
+    private func symbol(_ name: String, size: CGFloat = 12) -> NSImage? {
+        NSImage(systemSymbolName: name, accessibilityDescription: nil)?.withSymbolConfiguration(NSImage.SymbolConfiguration(pointSize: size, weight: .regular))
+    }
+
+    private func menuIcon(for item: BookmarkItem) -> NSImage? {
+        if item.isFolder { return symbol("folder", size: 11) }
+        if let host = bookmarkHost(item), let fav = FaviconManager.shared.cachedFavicon(for: host), let copy = fav.copy() as? NSImage {
+            copy.size = NSSize(width: 14, height: 14)
+            return copy
+        }
+        return symbol(item.iconName, size: 11) ?? symbol("globe", size: 11)
+    }
+
+    func appendMenuItems(_ items: [BookmarkItem], to menu: NSMenu) {
+        for item in items {
+            if item.isFolder {
+                let mi = NSMenuItem(title: item.title, action: nil, keyEquivalent: "")
+                mi.image = menuIcon(for: item)
+                mi.submenu = buildFolderMenu(item.id)
+                menu.addItem(mi)
+            } else {
+                let mi = NSMenuItem(title: item.title, action: #selector(menuOpenBookmarkItem(_:)), keyEquivalent: "")
+                mi.target = self
+                mi.representedObject = item.id
+                mi.image = menuIcon(for: item)
+                mi.toolTip = item.urlString
+                menu.addItem(mi)
             }
-            delAllItem.target = self
-            deleteSubmenu.addItem(delAllItem)
         }
-        
-        let deleteMenuItem = NSMenuItem(title: "Delete Bookmark", action: nil, keyEquivalent: "")
-        if let img = NSImage(systemSymbolName: "trash", accessibilityDescription: nil) {
-            let cfg = NSImage.SymbolConfiguration(pointSize: 12, weight: .regular)
-            deleteMenuItem.image = img.withSymbolConfiguration(cfg)
+    }
+
+    func buildFolderMenu(_ folderId: String) -> NSMenu {
+        let menu = NSMenu(title: bookmarks.first(where: { $0.id == folderId })?.title ?? "Folder")
+        menu.autoenablesItems = false
+        let kids = BookmarkTree.children(of: folderId, in: bookmarks)
+        if kids.isEmpty {
+            let empty = NSMenuItem(title: "Empty", action: nil, keyEquivalent: "")
+            empty.isEnabled = false
+            menu.addItem(empty)
+            return menu
         }
-        deleteMenuItem.submenu = deleteSubmenu
-        menu.addItem(deleteMenuItem)
-        
-        // Edit Bookmark Submenu
-        let editSubmenu = NSMenu(title: "Edit Bookmark")
-        if bookmarks.isEmpty {
-            let emptyItem = NSMenuItem(title: "No Bookmarks to Edit", action: nil, keyEquivalent: "")
-            emptyItem.isEnabled = false
-            editSubmenu.addItem(emptyItem)
-        } else {
-            for (index, bm) in bookmarks.enumerated() {
-                let item = NSMenuItem(title: bm.title, action: #selector(menuEditSpecificBookmark(_:)), keyEquivalent: "")
-                if let img = NSImage(systemSymbolName: "pencil", accessibilityDescription: nil) {
-                    let cfg = NSImage.SymbolConfiguration(pointSize: 11, weight: .regular)
-                    item.image = img.withSymbolConfiguration(cfg)
-                }
-                item.target = self
-                item.tag = index
-                item.toolTip = "Edit \(bm.title)"
-                editSubmenu.addItem(item)
-            }
+        appendMenuItems(kids, to: menu)
+        if !BookmarkTree.bookmarks(under: folderId, in: bookmarks).isEmpty {
+            menu.addItem(.separator())
+            let all = NSMenuItem(title: "Open All in New Tabs", action: #selector(menuOpenAllInFolder(_:)), keyEquivalent: "")
+            all.target = self
+            all.representedObject = folderId
+            menu.addItem(all)
         }
-        let editMenuItem = NSMenuItem(title: "Edit Bookmark", action: nil, keyEquivalent: "")
-        if let img = NSImage(systemSymbolName: "pencil", accessibilityDescription: nil) {
-            let cfg = NSImage.SymbolConfiguration(pointSize: 12, weight: .regular)
-            editMenuItem.image = img.withSymbolConfiguration(cfg)
-        }
-        editMenuItem.submenu = editSubmenu
-        menu.addItem(editMenuItem)
-        
-        menu.addItem(NSMenuItem.separator())
-        
-        let resetItem = NSMenuItem(title: "Reset to Default Bookmarks", action: #selector(menuResetDefaults), keyEquivalent: "")
-        if let img = NSImage(systemSymbolName: "arrow.counterclockwise", accessibilityDescription: nil) {
-            let cfg = NSImage.SymbolConfiguration(pointSize: 12, weight: .regular)
-            resetItem.image = img.withSymbolConfiguration(cfg)
-        }
-        resetItem.target = self
-        menu.addItem(resetItem)
-        
-        let isVisible = bookmarksBarHeightConstraint.constant > 0
-        let hideItem = NSMenuItem(title: isVisible ? "Hide Bookmarks Bar" : "Show Bookmarks Bar", action: #selector(toggleBookmarksBar), keyEquivalent: "")
-        if let img = NSImage(systemSymbolName: isVisible ? "eye.slash" : "eye", accessibilityDescription: nil) {
-            let cfg = NSImage.SymbolConfiguration(pointSize: 12, weight: .regular)
-            hideItem.image = img.withSymbolConfiguration(cfg)
-        }
-        hideItem.target = self
-        menu.addItem(hideItem)
-        
         return menu
     }
-    
+
+    @objc func menuOpenBookmarkItem(_ sender: NSMenuItem) {
+        guard let id = sender.representedObject as? String, let item = bookmarks.first(where: { $0.id == id }) else { return }
+        let newTab = NSApp.currentEvent?.modifierFlags.contains(.command) ?? false
+        activateBookmark(item, newTab: newTab)
+    }
+
+    @objc func menuOpenAllInFolder(_ sender: NSMenuItem) {
+        if let id = sender.representedObject as? String { openAllInFolder(id) }
+    }
+
+    /// Right-click menu for one bar item.
+    func createItemMenu(for item: BookmarkItem) -> NSMenu {
+        let menu = NSMenu(title: item.title)
+        menu.autoenablesItems = false
+        func add(_ title: String, _ sel: Selector) {
+            let mi = NSMenuItem(title: title, action: sel, keyEquivalent: "")
+            mi.target = self
+            mi.representedObject = item.id
+            menu.addItem(mi)
+        }
+        if item.isFolder {
+            add("Open All in New Tabs", #selector(menuOpenAllInFolder(_:)))
+            menu.addItem(.separator())
+            add("Rename Folder...", #selector(menuEditItem(_:)))
+        } else {
+            add("Open", #selector(menuContextOpen(_:)))
+            add("Open in New Tab", #selector(menuContextOpenNewTab(_:)))
+            menu.addItem(.separator())
+            add("Edit Bookmark...", #selector(menuEditItem(_:)))
+        }
+        let move = NSMenuItem(title: "Move to Folder", action: nil, keyEquivalent: "")
+        let sub = NSMenu(title: "Move to Folder")
+        sub.autoenablesItems = false
+        let current = BookmarkTree.parents(bookmarks)[item.id]
+        func target(_ title: String, _ parent: String?, depth: Int, icon: String) {
+            let mi = NSMenuItem(title: title, action: #selector(menuMoveBookmark(_:)), keyEquivalent: "")
+            mi.target = self
+            mi.representedObject = BookmarkMoveRequest(id: item.id, parent: parent)
+            mi.indentationLevel = depth
+            mi.image = symbol(icon, size: 11)
+            mi.state = parent == current ? .on : .off
+            sub.addItem(mi)
+        }
+        target("Bookmarks Bar", nil, depth: 0, icon: "rectangle.topthird.inset.filled")
+        for t in BookmarkTree.folderTargets(in: bookmarks, excluding: item.id) { target(t.folder.title, t.folder.id, depth: t.depth + 1, icon: "folder") }
+        move.submenu = sub
+        menu.addItem(move)
+        if !item.isFolder { add("Copy Link", #selector(menuCopyLink(_:))) }
+        menu.addItem(.separator())
+        add(item.isFolder ? "Delete Folder..." : "Delete", #selector(menuDeleteItem(_:)))
+        return menu
+    }
+
+    private func contextItem(_ sender: NSMenuItem) -> BookmarkItem? {
+        guard let id = sender.representedObject as? String else { return nil }
+        return bookmarks.first { $0.id == id }
+    }
+    @objc func menuContextOpen(_ sender: NSMenuItem) { if let i = contextItem(sender) { activateBookmark(i) } }
+    @objc func menuContextOpenNewTab(_ sender: NSMenuItem) { if let i = contextItem(sender) { activateBookmark(i, newTab: true) } }
+    @objc func menuEditItem(_ sender: NSMenuItem) { if let i = contextItem(sender) { showEditBookmarkModal(i) } }
+    @objc func menuDeleteItem(_ sender: NSMenuItem) { if let i = contextItem(sender) { deleteBookmark(id: i.id) } }
+    @objc func menuCopyLink(_ sender: NSMenuItem) {
+        guard let i = contextItem(sender) else { return }
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(i.urlString, forType: .string)
+    }
+    @objc func menuMoveBookmark(_ sender: NSMenuItem) {
+        guard let r = sender.representedObject as? BookmarkMoveRequest else { return }
+        moveBookmark(r.id, toParent: r.parent)
+    }
+
+    func showBookmarksBarMenu(at point: NSPoint, in view: NSView) {
+        createBookmarksBarMenu(at: point).popUp(positioning: nil, at: point, in: view)
+    }
+
+    /// Menu for the empty part of the bar.
+    func createBookmarksBarMenu(at point: NSPoint) -> NSMenu {
+        let menu = NSMenu(title: "Bookmarks")
+        menu.autoenablesItems = false
+        func add(_ title: String, _ icon: String, _ sel: Selector) {
+            let mi = NSMenuItem(title: title, action: sel, keyEquivalent: "")
+            mi.image = symbol(icon)
+            mi.target = self
+            menu.addItem(mi)
+        }
+        add("New Folder...", "folder.badge.plus", #selector(menuNewFolder))
+        add("Add Bookmark...", "plus", #selector(menuAddBookmark))
+        add("Add Current Page", "star", #selector(menuAddCurrentPage))
+        add("Bookmark Manager...", "slider.horizontal.3", #selector(menuOpenManager))
+        menu.addItem(.separator())
+        add("Reset to Default Bookmarks...", "arrow.counterclockwise", #selector(menuResetDefaults))
+        add("Delete All Bookmarks...", "trash", #selector(menuDeleteAllBookmarks))
+        let isVisible = bookmarksBarHeightConstraint.constant > 0
+        add(isVisible ? "Hide Bookmarks Bar" : "Show Bookmarks Bar", isVisible ? "eye.slash" : "eye", #selector(toggleBookmarksBar))
+        return menu
+    }
+
+    @objc func menuNewFolder() { promptNewFolder() }
+
     @objc func menuAddBookmark() {
         addNewBookmarkPrompt()
     }
-    
+
     @objc func menuAddCurrentPage() {
         let currentURL = activeTab.url
         var title = activeTab.title
         if title.isEmpty || title == "New Tab" {
             title = currentURL.host ?? "Bookmark"
         }
-        let urlStr = currentURL.absoluteString
-        let icon = iconNameForURL(urlStr)
-        let item = BookmarkItem(title: title, urlString: urlStr, iconName: icon)
-        bookmarks.append(item)
-        saveBookmarks()
-        renderBookmarks()
+        addBookmark(title: title, urlString: currentURL.absoluteString)
     }
-    
+
     @objc func menuOpenManager() {
         openBookmarkManagerModal()
     }
-    
-    @objc func menuDeleteSpecificBookmark(_ sender: NSMenuItem) {
-        deleteBookmark(at: sender.tag)
-    }
-    
-    @objc func menuEditSpecificBookmark(_ sender: NSMenuItem) {
-        guard sender.tag >= 0 && sender.tag < bookmarks.count else { return }
-        showEditBookmarkModal(bookmarks[sender.tag])
-    }
-    
-    @objc func menuDeleteAllBookmarks() {
+
+    private func confirm(_ title: String, _ text: String, button: String, then: @escaping () -> Void) {
+        guard let win = window else { return }
         let alert = NSAlert()
-        alert.messageText = "Delete All Bookmarks?"
-        alert.informativeText = "Are you sure you want to remove all bookmarks? This cannot be undone."
-        alert.addButton(withTitle: "Delete All")
-        alert.addButton(withTitle: "Cancel")
+        alert.messageText = title
+        alert.informativeText = text
         alert.alertStyle = .critical
-        if let win = self.window {
-            alert.beginSheetModal(for: win) { [weak self] resp in
-                if resp == .alertFirstButtonReturn {
-                    self?.bookmarks.removeAll()
-                    self?.saveBookmarks()
-                    self?.renderBookmarks()
-                    self?.refreshBookmarkManagerList()
-                }
-            }
+        alert.addButton(withTitle: button)
+        alert.addButton(withTitle: "Cancel")
+        alert.beginSheetModal(for: win) { resp in if resp == .alertFirstButtonReturn { then() } }
+    }
+
+    @objc func menuDeleteAllBookmarks() {
+        confirm("Delete All Bookmarks?", "This removes every bookmark and folder. This cannot be undone.", button: "Delete All") { [weak self] in
+            self?.commitBookmarks([])
         }
     }
-    
+
     @objc func menuResetDefaults() {
-        bookmarks = BrowserController.defaultBookmarks
-        saveBookmarks()
-        renderBookmarks()
-        refreshBookmarkManagerList()
+        confirm("Reset to Default Bookmarks?", "Your bookmarks and folders will be replaced by the defaults. This cannot be undone.", button: "Reset") { [weak self] in
+            self?.commitBookmarks(BrowserController.defaultBookmarks)
+        }
     }
-    
+
     func addNewBookmarkPrompt() {
         let alert = NSAlert()
         alert.messageText = "Add Bookmark"
@@ -375,17 +555,13 @@ extension BrowserController {
                 if !u.lowercased().hasPrefix("http://") && !u.lowercased().hasPrefix("https://") {
                     u = "https://" + u
                 }
-                let icon = self.iconNameForURL(u)
-                let newItem = BookmarkItem(title: t, urlString: u, iconName: icon)
-                self.bookmarks.append(newItem)
-                self.saveBookmarks()
-                self.renderBookmarks()
-                self.refreshBookmarkManagerList()
+                self.addBookmark(title: t, urlString: u)
             }
         }
     }
     
     func showEditBookmarkModal(_ item: BookmarkItem) {
+        if item.isFolder { showRenameFolderModal(item); return }
         let alert = NSAlert()
         alert.messageText = "Edit Bookmark"
         alert.informativeText = "Modify the title or destination URL:"
@@ -427,9 +603,7 @@ extension BrowserController {
                     self.bookmarks[idx].domain = h
                 }
                 self.bookmarks[idx].iconName = self.iconNameForURL(u)
-                self.saveBookmarks()
-                self.renderBookmarks()
-                self.refreshBookmarkManagerList()
+                self.commitBookmarks(self.bookmarks)
             }
         }
     }
@@ -487,6 +661,17 @@ extension BrowserController {
         addBtn.target = self
         addBtn.action = #selector(managerAddClicked)
         headerView.addSubview(addBtn)
+        let folderBtn = NSButton(frame: .zero)
+        folderBtn.translatesAutoresizingMaskIntoConstraints = false
+        folderBtn.bezelStyle = .regularSquare
+        folderBtn.isBordered = false
+        folderBtn.wantsLayer = true
+        folderBtn.layer?.cornerRadius = 5
+        folderBtn.layer?.backgroundColor = NSColor(white: 1.0, alpha: 0.08).cgColor
+        folderBtn.setMonochromeTitle("＋ Folder", color: .white, font: NSFont.systemFont(ofSize: 11, weight: .medium))
+        folderBtn.target = self
+        folderBtn.action = #selector(managerNewFolderClicked)
+        headerView.addSubview(folderBtn)
         container.addSubview(headerView)
         
         let headerSep = NSBox(frame: NSRect(x: 0, y: totalHeight - headerHeight, width: contentWidth, height: 1))
@@ -562,6 +747,11 @@ extension BrowserController {
             addBtn.widthAnchor.constraint(equalToConstant: 104),
             addBtn.heightAnchor.constraint(equalToConstant: 24),
             
+            folderBtn.trailingAnchor.constraint(equalTo: addBtn.leadingAnchor, constant: -6),
+            folderBtn.centerYAnchor.constraint(equalTo: headerView.centerYAnchor),
+            folderBtn.widthAnchor.constraint(equalToConstant: 72),
+            folderBtn.heightAnchor.constraint(equalToConstant: 24),
+            
             resetBtn.leadingAnchor.constraint(equalTo: footerView.leadingAnchor, constant: 14),
             resetBtn.centerYAnchor.constraint(equalTo: footerView.centerYAnchor),
             resetBtn.widthAnchor.constraint(equalToConstant: 96),
@@ -580,13 +770,9 @@ extension BrowserController {
         popover.contentViewController = vc
         self.bookmarkManagerPopover = popover
         
-        if let btn = manageBookmarksBtn {
-            revealChrome(animated: false)
-            popover.show(relativeTo: btn.bounds, of: btn, preferredEdge: .maxY)
-        } else {
-            revealChrome(animated: false)
-            popover.show(relativeTo: bookmarksBar.bounds, of: bookmarksBar, preferredEdge: .maxY)
-        }
+        revealChrome(animated: false)
+        let anchor = NSRect(x: max(0, bookmarksBar.bounds.maxX - 40), y: 0, width: 24, height: bookmarksBar.bounds.height)
+        popover.show(relativeTo: anchor, of: bookmarksBar, preferredEdge: .maxY)
         if let popWin = container.window {
             popWin.isOpaque = false
             popWin.backgroundColor = .clear
@@ -610,8 +796,9 @@ extension BrowserController {
             return
         }
         
-        for bm in bookmarks {
-            let row = BookmarkManagerRowView(bookmark: bm)
+        for (bm, depth) in BookmarkTree.flattened(bookmarks) {
+            let detail = bm.isFolder ? { let n = BookmarkTree.children(of: bm.id, in: bookmarks).count; return "\(n) item\(n == 1 ? "" : "s")" }() : nil
+            let row = BookmarkManagerRowView(bookmark: bm, depth: depth, detail: detail)
             row.widthAnchor.constraint(equalToConstant: 356).isActive = true
             row.onDelete = { [weak self] in
                 self?.deleteBookmark(id: bm.id)
@@ -620,13 +807,15 @@ extension BrowserController {
                 self?.showEditBookmarkModal(bm)
             }
             row.onOpen = { [weak self] in
-                if let url = URL(string: bm.urlString) {
-                    self?.loadURL(url)
-                    self?.bookmarkManagerPopover?.performClose(nil)
-                }
+                self?.activateBookmark(bm)
+                self?.bookmarkManagerPopover?.performClose(nil)
             }
             stack.addArrangedSubview(row)
         }
+    }
+    
+    @objc func managerNewFolderClicked() {
+        promptNewFolder()
     }
     
     @objc func managerAddClicked() {

@@ -10,12 +10,16 @@ swiftc -target arm64-apple-macos14.0 -sdk "$(xcrun --show-sdk-path)" \
     "$DIR/Sources/Core/ExternalAppPolicy.swift" \
     "$DIR/Sources/Core/StartLayout.swift" \
     "$DIR/Sources/Core/TabReorder.swift" \
+    "$DIR/Sources/Core/TabModel.swift" \
+    "$DIR/tests/tabtests.swift" \
     "$DIR/Sources/Core/DownloadSpeed.swift" \
     "$DIR/Sources/Core/SiteZoom.swift" \
     "$DIR/Sources/Core/FilterList.swift" \
     "$DIR/Sources/Core/SearchBangs.swift" \
     "$DIR/Sources/Core/KeyShortcut.swift" \
     "$DIR/Sources/Core/OnyxTheme.swift" \
+    "$DIR/Sources/Core/RateLimiter.swift" \
+    "$DIR/Sources/Core/BookmarkTree.swift" \
     "$DIR/Sources/Support/ErrorPage.swift" \
     "$DIR/Sources/Passwords/PasswordVault.swift" \
     "$DIR/Sources/Support/JavaScript.swift" \
@@ -25,3 +29,8 @@ swiftc -target arm64-apple-macos14.0 -sdk "$(xcrun --show-sdk-path)" \
     "$DIR/Sources/Support/Extensions.swift" \
     "$DIR/tests/main.swift" -o "$OUT"
 "$OUT"
+
+# Astronomy and time zones for the start page (skipped where node is missing).
+if command -v node >/dev/null; then node "$DIR/tests/time.test.js"; fi
+if command -v node >/dev/null; then node "$DIR/tests/feeds.test.js"; fi
+if command -v node >/dev/null; then node "$DIR/tests/solar.test.js"; fi

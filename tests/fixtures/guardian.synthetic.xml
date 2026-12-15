@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Hand-written sample in the Guardian RSS shape (media:content at several widths, dc:date). Not fetched: the live feed returned HTTP 403 to curl. -->
+<rss xmlns:media="http://search.yahoo.com/mrss/" xmlns:dc="http://purl.org/dc/elements/1.1/" version="2.0">
+<channel><title>World news | The Guardian</title>
+<item>
+<title>Markets &amp; leaders: why the G20 can&#8217;t agree</title>
+<link>https://www.theguardian.com/world/2026/dec/14/g20-sample</link>
+<description>&lt;p&gt;Leaders meet &lt;b&gt;again&lt;/b&gt; in Miami.&lt;/p&gt;</description>
+<pubDate>Mon, 14 Dec 2026 19:00:00 GMT</pubDate>
+<media:content width="140" url="https://i.guim.co.uk/img/sample/140.jpg"><media:credit scheme="urn:ebu">Example</media:credit></media:content>
+<media:content width="1000" url="https://i.guim.co.uk/img/sample/1000.jpg"><media:credit scheme="urn:ebu">Example</media:credit></media:content>
+<media:content width="460" url="https://i.guim.co.uk/img/sample/460.jpg"><media:credit scheme="urn:ebu">Example</media:credit></media:content>
+<dc:date>2026-12-14T19:00:00Z</dc:date>
+</item>
+</channel></rss>

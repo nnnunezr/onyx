@@ -19,6 +19,13 @@ class BrowserTab: NSObject {
     /// Address-bar input Onyx guessed was a site (`node.js` -> https://node.js). If that host does
     /// not exist, the input is searched instead.
     var typedGuess: (input: String, url: URL)?
+    /// Pinned tabs sit first in the strip as a favicon only.
+    var isPinned = false
+    /// The tab's group, if any. Group names and colors live in the controller (`tabGroups`).
+    var groupID: UUID?
+    var isAudible = false
+    var isMuted = false
+    var audioWatcher: TabAudioWatcher?
     
     init(url: URL, configuration: WKWebViewConfiguration) {
         self.url = url
@@ -46,4 +53,62 @@ class BrowserTab: NSObject {
         
         super.init()
     }
+
+    deinit { audioWatcher?.stop() }
+}
+
+// MARK: - Page audio (private WebKit, guarded like PrivateWebKit)
+/// `_isPlayingAudio` and `_setPageMuted:` are private but stable. Each is used only if the web view
+/// still implements it; otherwise the speaker is never shown.
+enum TabAudio {
+    private static let playingSel = Selector(("_isPlayingAudio"))
+    private static let muteSel = Selector(("_setPageMuted:"))
+    /// `_WKMediaMutedState`: audio = 1 << 0.
+    private static let audioMuted: UInt = 1
+
+    static func isSupported(_ webView: WKWebView) -> Bool {
+        !PrivateWebKit.isDisabled && webView.responds(to: playingSel) && webView.responds(to: muteSel)
+    }
+
+    static func isPlaying(_ webView: WKWebView) -> Bool {
+        guard isSupported(webView) else { return false }
+        typealias Getter = @convention(c) (AnyObject, Selector) -> Bool
+        return unsafeBitCast(webView.method(for: playingSel), to: Getter.self)(webView, playingSel)
+    }
+
+    static func setMuted(_ webView: WKWebView, _ muted: Bool) {
+        guard isSupported(webView) else { return }
+        typealias Setter = @convention(c) (AnyObject, Selector, UInt) -> Void
+        unsafeBitCast(webView.method(for: muteSel), to: Setter.self)(webView, muteSel, muted ? audioMuted : 0)
+    }
+}
+
+/// Reports changes of a web view's `_isPlayingAudio` (KVO).
+final class TabAudioWatcher: NSObject {
+    private weak var webView: WKWebView?
+    private var onChange: (() -> Void)?
+    private var running = false
+
+    init?(webView: WKWebView, onChange: @escaping () -> Void) {
+        guard TabAudio.isSupported(webView) else { return nil }
+        self.webView = webView
+        self.onChange = onChange
+        super.init()
+        webView.addObserver(self, forKeyPath: "_isPlayingAudio", options: [.new], context: nil)
+        running = true
+    }
+
+    override func observeValue(forKeyPath keyPath: String?, of object: Any?, change: [NSKeyValueChangeKey: Any]?, context: UnsafeMutableRawPointer?) {
+        guard keyPath == "_isPlayingAudio" else { return }
+        DispatchQueue.main.async { [weak self] in self?.onChange?() }
+    }
+
+    func stop() {
+        guard running else { return }
+        running = false
+        webView?.removeObserver(self, forKeyPath: "_isPlayingAudio")
+        onChange = nil
+    }
+
+    deinit { stop() }
 }

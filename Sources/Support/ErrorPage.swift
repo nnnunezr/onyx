@@ -8,9 +8,31 @@ enum ErrorPage {
     struct Content: Equatable {
         let title: String
         let message: String
+        var eyebrow = ""
     }
 
+    /// Title and message as before, plus an eyebrow such as "Can't reach this site · NSURLErrorDomain -1003".
     static func content(domain: String, code: Int, host: String, fallback: String) -> Content {
+        var c = message(domain: domain, code: code, host: host, fallback: fallback)
+        c.eyebrow = "\(kind(domain: domain, code: code)) \u{00B7} \(domain) \(code)"
+        return c
+    }
+
+    private static func kind(domain: String, code: Int) -> String {
+        if domain == "WebKitErrorDomain" && code == 104 { return "Blocked" }
+        guard domain == NSURLErrorDomain else { return "Page failed to load" }
+        switch code {
+        case NSURLErrorCannotFindHost, NSURLErrorDNSLookupFailed: return "Can't reach this site"
+        case NSURLErrorNotConnectedToInternet, NSURLErrorDataNotAllowed, NSURLErrorInternationalRoamingOff: return "Offline"
+        case NSURLErrorTimedOut: return "Timed out"
+        case NSURLErrorCannotConnectToHost, NSURLErrorNetworkConnectionLost: return "Connection failed"
+        case NSURLErrorBadURL, NSURLErrorUnsupportedURL: return "Bad address"
+        case -1206 ... -1200: return "Not secure" // secure connection failed, certificate errors
+        default: return "Page failed to load"
+        }
+    }
+
+    private static func message(domain: String, code: Int, host: String, fallback: String) -> Content {
         let site = host.isEmpty ? "the site" : host
         if domain == NSURLErrorDomain {
             switch code {
@@ -54,38 +76,58 @@ enum ErrorPage {
         return out
     }
 
-    /// No scripts: the page is loaded with the failed site's URL as its address.
+    /// Each character of the title is its own span so CSS can stagger the entrance. No scripts.
+    static func characters(_ text: String) -> String {
+        var i = 0
+        return text.split(separator: " ").map { word in
+            "<span class=\"w\">" + word.map { ch -> String in
+                i += 1
+                return "<span style=\"--i:\(i)\">\(escape(String(ch)))</span>"
+            }.joined() + "</span>"
+        }.joined(separator: " ")
+    }
+
+    /// Loaded with the failed site's URL as its address, so "Try again" is a plain link back to it.
     static func html(_ content: Content, failedURL: URL, searchURL: URL?) -> String {
         let retry = escape(failedURL.absoluteString)
-        let search = searchURL.map { "<a class=\"btn\" href=\"\(escape($0.absoluteString))\">Search instead</a>" } ?? ""
+        let host = escape(failedURL.host ?? failedURL.absoluteString)
+        let search = searchURL.map { "<a class=\"btn\" href=\"\(escape($0.absoluteString))\">Search for it</a>" } ?? ""
         return """
         <!doctype html>
-        <html><head><meta charset="utf-8"><meta name="color-scheme" content="dark">
+        <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="dark">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>\(escape(content.title))</title>
         <style>
-        :root { --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px; --space-8: 32px; }
+        :root { --ease: cubic-bezier(0.22, 1, 0.36, 1); --mono: ui-monospace, "SF Mono", Menlo, monospace; }
         *, *::before, *::after { box-sizing: border-box; }
-        html, body { margin: 0; padding: 0; min-height: 100%; }
-        body { background: #070709; color: #e4e4e7; font: 14px/1.5 -apple-system, BlinkMacSystemFont, sans-serif;
-               display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: var(--space-6); }
-        main { max-width: 480px; width: 100%; padding: var(--space-8); border-radius: 16px;
-               background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); }
-        h1 { margin: 0 0 var(--space-2); font-size: 20px; font-weight: 600; color: #fff; letter-spacing: -0.01em; overflow-wrap: anywhere; }
-        p { margin: 0 0 var(--space-4); color: #a1a1aa; }
-        code { display: block; margin: 0 0 var(--space-6); padding: var(--space-2) var(--space-3); border-radius: 8px;
-               background: rgba(255,255,255,0.05); color: #71717a; font: 12px ui-monospace, Menlo, monospace; overflow-wrap: anywhere; }
-        .actions { display: flex; gap: var(--space-2); flex-wrap: wrap; }
-        .btn { display: inline-flex; align-items: center; height: 40px; padding: 0 var(--space-4); border-radius: 10px;
-               text-decoration: none; font-weight: 600; color: #e4e4e7; background: rgba(255,255,255,0.08);
-               border: 1px solid rgba(255,255,255,0.12); }
-        .btn.primary { background: #fff; color: #070709; border-color: #fff; }
-        .btn:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
+        html, body { margin: 0; padding: 0; min-height: 100%; scrollbar-width: none; }
+        html::-webkit-scrollbar { display: none; }
+        body { background: #070709; color: #fff; font: 14px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; -webkit-font-smoothing: antialiased; min-height: 100vh; display: flex; align-items: center; padding: 48px; }
+        main { width: 100%; max-width: 560px; margin: 0 auto; }
+        .eyebrow { display: flex; align-items: center; gap: 8px; font: 500 11px/1.4 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: #71717a; overflow-wrap: anywhere; }
+        .eyebrow::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: #ff7a70; }
+        h1 { margin: 16px 0 0; font: 600 40px/1.1 "SF Pro Display", -apple-system, BlinkMacSystemFont, sans-serif; letter-spacing: -0.035em; overflow-wrap: anywhere; }
+        h1 .w { display: inline-block; }
+        h1 .w span { display: inline-block; animation: rise 560ms var(--ease) both; animation-delay: calc(80ms + var(--i) * 22ms); }
+        p { margin: 16px 0 0; max-width: 48ch; color: #a1a1aa; }
+        .host { margin: 32px 0 0; padding: 16px 0; border-top: 1px solid rgba(255,255,255,0.08); border-bottom: 1px solid rgba(255,255,255,0.08); font: 500 13px/1.4 var(--mono); color: #d4d4d8; overflow-wrap: anywhere; }
+        .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+        .btn { display: inline-flex; align-items: center; height: 40px; padding: 0 20px; border-radius: 12px; text-decoration: none; font-weight: 500; color: #a1a1aa; border: 1px solid rgba(255,255,255,0.16); transition: color 200ms, background-color 200ms, border-color 200ms; }
+        .btn:hover { color: #fff; border-color: rgba(255,255,255,0.4); }
+        .btn.primary { color: #fff; border-color: rgba(255,255,255,0.6); }
+        .btn.primary:hover { background: rgba(255,255,255,0.1); border-color: #fff; }
+        .btn:focus-visible { outline: 2px solid rgba(255,255,255,0.6); outline-offset: 2px; }
+        .in { animation: rise 560ms var(--ease) both; animation-delay: var(--d); }
+        @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+        @media (max-width: 480px) { body { padding: 24px; } h1 { font-size: 32px; } }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
         </style></head>
         <body><main>
-        <h1>\(escape(content.title))</h1>
-        <p>\(escape(content.message))</p>
-        <code>\(retry)</code>
-        <div class="actions"><a class="btn primary" href="\(retry)">Try Again</a>\(search)</div>
+        <div class="eyebrow in" style="--d: 0ms">\(escape(content.eyebrow.isEmpty ? "Page failed to load" : content.eyebrow))</div>
+        <h1 aria-label="\(escape(content.title))"><span aria-hidden="true">\(characters(content.title))</span></h1>
+        <p class="in" style="--d: 240ms">\(escape(content.message))</p>
+        <div class="host in" style="--d: 300ms" title="\(retry)">\(host)</div>
+        <div class="actions in" style="--d: 360ms"><a class="btn primary" href="\(retry)">Try again</a>\(search)</div>
         </main></body></html>
         """
     }

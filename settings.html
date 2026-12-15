@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#070709">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Settings — Onyx</title>
+<title>Settings · Onyx</title>
 <style>
   :root {
     --space-1: 4px;
@@ -20,36 +20,32 @@
 
     --sat: env(safe-area-inset-top, 0px);
     --sab: env(safe-area-inset-bottom, 0px);
-    --sal: env(safe-area-inset-left, 0px);
-    --sar: env(safe-area-inset-right, 0px);
 
     --bg: #070709;
-    --sidebar-bg: rgba(12, 12, 16, 0.75);
-    --surface: rgba(255, 255, 255, 0.035);
-    --surface-hover: rgba(255, 255, 255, 0.065);
-    --surface-active: rgba(255, 255, 255, 0.10);
+    --accent: #ffffff;
+    --surface: rgba(255, 255, 255, 0.04);
+    --surface-hover: rgba(255, 255, 255, 0.07);
     --border: rgba(255, 255, 255, 0.08);
     --border-hover: rgba(255, 255, 255, 0.16);
-    --border-focus: rgba(255, 255, 255, 0.32);
+    --border-focus: rgba(255, 255, 255, 0.4);
 
     --text: #ffffff;
     --text-muted: #a1a1aa;
     --text-subtle: #71717a;
     --text-dim: #52525b;
 
-    --accent-purple: #a855f7;
-    --accent-blue: #3b82f6;
-    --accent-green: #10b981;
-    --accent-amber: #f59e0b;
-    --accent-pink: #ec4899;
+    --ok: #6fd39a;
+    --bad: #ff7a70;
 
-    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+    --display: "SF Pro Display", -apple-system, BlinkMacSystemFont, sans-serif;
+    --ease-kinetic: cubic-bezier(0.22, 1, 0.36, 1);
+    --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+    --rail-w: 232px;
   }
 
-  *, *::before, *::after {
-    box-sizing: border-box;
-  }
+  *, *::before, *::after { box-sizing: border-box; }
 
   html, body {
     width: 100%;
@@ -62,552 +58,297 @@
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", sans-serif;
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
+    transition: background-color 400ms var(--ease-kinetic);
   }
+  html { scrollbar-width: none; }
+  html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; height: 0; }
 
-  button, input, select, textarea {
-    margin: 0;
-    font: inherit;
-    color: inherit;
-  }
+  button, input, select, textarea { margin: 0; font: inherit; color: inherit; }
+  h1, p { margin: 0; }
+  :focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
 
-  /* App Shell Grid */
+  /* ---------- Shell ---------- */
   .app-shell {
-    display: flex;
+    display: grid;
+    grid-template-columns: var(--rail-w) minmax(0, 1fr);
     min-height: 100vh;
     position: relative;
     z-index: 10;
   }
 
-  /* Sidebar Navigation Rail (Fixed 240px expanded) */
+  /* ---------- Rail ---------- */
   .sidebar {
-    width: 240px;
-    flex-shrink: 0;
-    background: var(--sidebar-bg);
-    border-right: 1px solid var(--border);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-    padding: var(--space-6) var(--space-3);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-6);
     position: sticky;
     top: 0;
     height: 100vh;
-    overflow-y: auto;
-  }
-
-  .sidebar-header {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    padding: 0 var(--space-3);
-  }
-
-  .sidebar-logo {
-    width: 28px;
-    height: 28px;
-    border-radius: var(--space-2);
-    background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.04) 100%);
-    border: 1px solid var(--border-hover);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .sidebar-logo svg {
-    width: 16px;
-    height: 16px;
-    fill: var(--text);
-  }
-
-  .sidebar-title {
-    font-size: 14px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-  }
-
-  .sidebar-badge {
-    font-size: 10px;
-    font-weight: 500;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid var(--border);
-    border-radius: 9999px;
-    padding: 2px 6px;
-    color: var(--text-muted);
-  }
-
-  .nav-group {
     display: flex;
     flex-direction: column;
-    gap: var(--space-1);
+    gap: var(--space-8);
+    padding: var(--space-8) var(--space-4) var(--space-6) var(--space-6);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    scrollbar-width: none;
   }
-
-  .nav-header {
-    font-size: 11px;
-    font-weight: 600;
+  .sidebar::-webkit-scrollbar { display: none; }
+  .eyebrow {
+    font: 500 11px/1.4 var(--mono);
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--text-dim);
-    padding: var(--space-2) var(--space-3);
+    color: var(--text-subtle);
   }
-
+  .wordmark {
+    font: 600 13px/1 var(--display);
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: var(--space-2);
+  }
+  .rail-nav { position: relative; display: flex; flex-direction: column; flex: 1 1 auto; gap: var(--space-1); }
+  .nav-ind, .tab-ind {
+    position: absolute;
+    left: 0;
+    background: var(--accent);
+    pointer-events: none;
+    opacity: 0;
+  }
+  .nav-ind { top: 0; width: 2px; height: 24px; }
+  .tab-ind { bottom: 0; height: 2px; width: 1px; transform-origin: 0 0; }
+  .ready .nav-ind, .ready .tab-ind { opacity: 1; transition: transform 300ms var(--ease-kinetic); }
   .nav-item {
     display: flex;
     align-items: center;
     gap: var(--space-3);
-    padding: var(--space-2) var(--space-3);
-    border-radius: var(--space-2);
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--text-muted);
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    text-align: left;
     width: 100%;
-    transition: all 180ms var(--ease-out);
+    min-height: 40px;
+    padding: 0 var(--space-3) 0 var(--space-4);
+    border: 0;
+    background: none;
+    color: var(--text-subtle);
+    font: 500 14px/1.2 var(--display);
+    letter-spacing: -0.01em;
+    text-align: left;
+    cursor: pointer;
+    transition: color 200ms;
   }
-
-  .nav-item:hover {
-    color: var(--text);
-    background: var(--surface-hover);
-  }
-
-  .nav-item.active {
-    color: var(--text);
-    background: rgba(255, 255, 255, 0.09);
-    border: 1px solid var(--border);
-  }
-
-  .nav-item svg {
-    width: 16px;
-    height: 16px;
-    flex-shrink: 0;
-    opacity: 0.7;
-    transition: opacity 180ms var(--ease-out);
-  }
-
-  .nav-item:hover svg,
-  .nav-item.active svg {
-    opacity: 1;
-  }
-
-  /* Main Content Area */
-  .main-content {
-    flex: 1;
-    min-width: 0;
-    padding: var(--space-8) var(--space-8);
+  .nav-item .num { font: 500 11px/1 var(--mono); letter-spacing: 0.08em; color: var(--text-dim); transition: color 200ms; }
+  .nav-item:hover { color: var(--text-muted); }
+  .nav-item.active { color: var(--text); }
+  .nav-item.active .num { color: var(--accent); }
+  .rail-foot {
     display: flex;
-    flex-direction: column;
-    gap: var(--space-8);
-    max-width: 900px;
-  }
-
-  .content-header {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    padding-bottom: var(--space-4);
-    border-bottom: 1px solid var(--border);
-  }
-
-  .content-title {
-    font-size: 22px;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-  }
-
-  .content-desc {
-    font-size: 13px;
-    color: var(--text-muted);
-    line-height: 1.5;
-  }
-
-  /* Section Card */
-  .settings-section {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-  }
-
-  .section-label {
-    font-size: 12px;
-    font-weight: 600;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-3);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--border);
+    font: 500 11px/1.4 var(--mono);
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--text-dim);
+    color: var(--text-subtle);
   }
+  .rail-foot #rail-time { font-variant-numeric: tabular-nums; color: var(--text-muted); }
+  .rail-foot #rail-ver { letter-spacing: 0.04em; text-transform: none; }
 
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--space-3);
-    padding: var(--space-4);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+  /* ---------- Main column ---------- */
+  .main-content { min-width: 0; padding: var(--space-12) var(--space-12) calc(var(--space-12) + var(--sab)); }
+  .page { max-width: 760px; }
+  .page-head { padding-bottom: var(--space-8); border-bottom: 1px solid var(--border); margin-bottom: var(--space-8); }
+  .page-title {
+    margin-top: var(--space-3);
+    font: 600 40px/1.1 var(--display);
+    letter-spacing: -0.035em;
+    color: var(--text);
   }
+  .page-desc { margin-top: var(--space-3); max-width: 56ch; font-size: 14px; line-height: 1.5; color: var(--text-muted); }
 
-  .row-item {
+  .settings-section { display: none; }
+  .settings-section.on { display: block; }
+
+  .group-label {
+    margin: var(--space-8) 0 var(--space-2);
+    font: 500 11px/1.4 var(--mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-subtle);
+  }
+  .settings-section > .group-label:first-child { margin-top: 0; }
+  .group-label + .row, .group-label + div > .row:first-child { border-top: 1px solid var(--border); }
+
+  /* ---------- Rows ---------- */
+  .row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-4);
-    min-height: 44px;
-    padding: var(--space-2) 0;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-6);
+    min-height: 64px;
+    padding: var(--space-4) 0;
+    border-bottom: 1px solid var(--border);
   }
+  .row-info { flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+  .row-title { font-size: 14px; font-weight: 500; line-height: 1.4; color: var(--text); overflow-wrap: anywhere; }
+  .row-desc { max-width: 52ch; font-size: 13px; line-height: 1.5; color: var(--text-muted); overflow-wrap: anywhere; }
+  .row-control { display: flex; align-items: center; flex: 0 0 auto; gap: var(--space-3); max-width: 100%; }
+  .row-end { justify-content: flex-end; }
+  .mono-val { font: 500 12px/1.4 var(--mono); letter-spacing: 0.04em; color: var(--text-muted); }
 
-  .row-item:not(:last-child) {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-  }
+  /* ---------- Status dots ---------- */
+  .status { display: inline-flex; align-items: center; gap: var(--space-2); margin-top: var(--space-1);
+    font: 500 11px/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+  .status .dot, .tag .dot { width: 6px; height: 6px; flex: none; border-radius: 50%; background: var(--c, var(--text-dim));
+    animation: dot-in 480ms var(--ease-kinetic) both; }
+  .status .dot.ok, .tag .dot.ok { --c: var(--ok); }
+  .status .dot.bad { --c: var(--bad); }
+  @keyframes dot-in { from { opacity: 0; transform: scale(0.2); } to { opacity: 1; transform: none; } }
+  .tag { display: inline-flex; align-items: center; gap: var(--space-2); font: 500 11px/1.4 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); }
 
-  .row-info {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    max-width: 65%;
-  }
-
-  .row-title {
-    font-size: 13.5px;
-    font-weight: 500;
-    color: var(--text);
-  }
-
-  .row-desc {
-    font-size: 12px;
-    color: var(--text-muted);
-    line-height: 1.4;
-  }
-
-  .row-control {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-  }
-
-  /* iOS / macOS Style Toggle Switch */
-  .toggle {
-    position: relative;
-    display: inline-block;
-    width: 44px;
-    height: 24px;
-    flex-shrink: 0;
-  }
-
-  .toggle input {
-    opacity: 0;
-    width: 0;
-    height: 0;
-  }
-
+  /* ---------- Toggle ---------- */
+  .toggle { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
+  .toggle input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; z-index: 1; }
   .slider {
     position: absolute;
-    cursor: pointer;
     inset: 0;
-    background-color: rgba(255, 255, 255, 0.12);
-    border: 1px solid var(--border);
-    transition: 240ms var(--ease-out);
-    border-radius: 24px;
+    border: 1px solid var(--border-hover);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.06);
+    transition: background-color 240ms var(--ease-kinetic), border-color 240ms var(--ease-kinetic);
   }
-
   .slider::before {
-    position: absolute;
     content: "";
-    height: 18px;
-    width: 18px;
+    position: absolute;
+    top: 2px;
     left: 2px;
-    bottom: 2px;
-    background-color: #ffffff;
-    transition: 240ms var(--ease-out);
+    width: 18px;
+    height: 18px;
     border-radius: 50%;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+    background: var(--text-muted);
+    transition: transform 420ms var(--spring), background-color 240ms var(--ease-kinetic);
   }
+  .toggle input:checked + .slider { background: var(--accent); border-color: var(--accent); }
+  .toggle input:checked + .slider::before { transform: translateX(20px); background: var(--bg); }
+  .toggle input:focus-visible + .slider { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+  .toggle input:disabled { cursor: not-allowed; }
+  .toggle input:disabled + .slider { opacity: 0.45; }
 
-  input:checked + .slider {
-    background-color: var(--accent-blue);
-    border-color: rgba(255, 255, 255, 0.3);
+  /* ---------- Inputs, selects ---------- */
+  .text-input, .custom-select {
+    height: 40px;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background-color: rgba(14, 16, 22, 0.76);
+    color: var(--text);
+    font-size: 14px;
+    transition: border-color 200ms, background-color 200ms, box-shadow 260ms var(--ease-kinetic);
   }
-
-  input:checked + .slider::before {
-    transform: translateX(20px);
-  }
-
-  /* Select dropdown */
+  .text-input::placeholder { color: var(--text-dim); }
+  .text-input:hover, .custom-select:hover { border-color: var(--border-hover); }
+  .text-input:focus, .custom-select:focus { outline: none; border-color: var(--border-focus); box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08); }
+  .text-input:focus-visible, .custom-select:focus-visible { outline: none; }
   .custom-select {
     appearance: none;
     -webkit-appearance: none;
-    background-color: rgba(255, 255, 255, 0.06);
-    border: 1px solid var(--border);
-    border-radius: var(--space-2);
-    padding: var(--space-2) var(--space-8) var(--space-2) var(--space-3);
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--text);
+    min-width: 224px;
+    padding-right: var(--space-8);
     cursor: pointer;
-    outline: none;
-    height: 36px;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
     background-repeat: no-repeat;
-    background-position: right 10px center;
-    transition: all 180ms var(--ease-out);
+    background-position: right 12px center;
   }
+  .custom-select option { background-color: #121218; color: #ffffff; }
+  .name-input { width: 224px; }
 
-  .custom-select:hover {
-    border-color: var(--border-hover);
-    background-color: rgba(255, 255, 255, 0.09);
-  }
-
-  .custom-select:focus {
-    border-color: var(--border-focus);
-    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.1);
-  }
-
-  .custom-select option {
-    background-color: #121218;
-    color: #ffffff;
-  }
-
-  /* Action Buttons */
+  /* ---------- Buttons ---------- */
   .btn {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: var(--space-2);
-    height: 36px;
+    height: 40px;
     padding: 0 var(--space-4);
-    border-radius: var(--space-2);
+    border: 1px solid var(--border-hover);
+    border-radius: 12px;
+    background: transparent;
+    color: var(--text-muted);
     font-size: 13px;
     font-weight: 500;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    color: var(--text);
-    cursor: pointer;
-    transition: all 180ms var(--ease-out);
     white-space: nowrap;
-  }
-
-  .btn:hover {
-    background: var(--surface-hover);
-    border-color: var(--border-hover);
-  }
-
-  .btn:active {
-    background: var(--surface-active);
-    transform: scale(0.98);
-  }
-
-  .btn-primary {
-    background: rgba(255, 255, 255, 0.14);
-    border-color: rgba(255, 255, 255, 0.25);
-  }
-
-  .btn-primary:hover {
-    background: rgba(255, 255, 255, 0.20);
-    border-color: rgba(255, 255, 255, 0.35);
-  }
-
-  .btn-danger {
-    color: #ef4444;
-    border-color: rgba(239, 68, 68, 0.3);
-    background: rgba(239, 68, 68, 0.08);
-  }
-
-  .btn-danger:hover {
-    background: rgba(239, 68, 68, 0.16);
-    border-color: rgba(239, 68, 68, 0.45);
-  }
-
-  /* Text input */
-  .text-input {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid var(--border);
-    border-radius: var(--space-2);
-    padding: 0 var(--space-3);
-    height: 36px;
-    font-size: 13px;
-    color: var(--text);
-    outline: none;
-    transition: all 180ms var(--ease-out);
-  }
-
-  .text-input:focus {
-    border-color: var(--border-focus);
-    background: rgba(255, 255, 255, 0.08);
-  }
-
-  /* Workspaces Grid */
-  .workspaces-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: var(--space-4);
-  }
-
-  .workspace-card {
-    background: rgba(255, 255, 255, 0.025);
-    border: 1px solid var(--border);
-    border-radius: var(--space-3);
-    padding: var(--space-4);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    position: relative;
-    transition: all 200ms var(--ease-out);
-  }
-
-  .workspace-card:hover {
-    background: rgba(255, 255, 255, 0.05);
-    border-color: var(--border-hover);
-  }
-
-  .workspace-card.active {
-    border-color: rgba(255, 255, 255, 0.28);
-    background: rgba(255, 255, 255, 0.06);
-  }
-
-  .workspace-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .workspace-identity {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-  }
-
-  .workspace-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-  }
-
-  .workspace-name {
-    font-size: 14px;
-    font-weight: 600;
-  }
-
-  .active-badge {
-    font-size: 10px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    padding: 2px 8px;
-    border-radius: 9999px;
-    background: rgba(255, 255, 255, 0.12);
-    color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-  }
-
-  .workspace-stats {
-    font-size: 12px;
-    color: var(--text-muted);
-  }
-
-  .workspace-actions {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    margin-top: var(--space-1);
-  }
-
-  /* Color Swatches for Workspace Creator */
-  .color-swatches {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-  }
-
-  .color-swatch {
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
     cursor: pointer;
-    border: 2px solid transparent;
-    transition: transform 180ms var(--ease-out);
+    transition: color 200ms, background-color 200ms, border-color 200ms, transform 200ms var(--ease-kinetic);
   }
+  .btn:hover:not(:disabled) { color: var(--text); background: var(--surface); border-color: var(--border-focus); }
+  .btn:active:not(:disabled) { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.5; cursor: default; }
+  .btn-sm { height: 32px; padding: 0 var(--space-3); font-size: 12px; border-radius: 8px; }
+  .btn-primary { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+  .btn-primary:hover:not(:disabled) { color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); border-color: var(--accent); }
+  .btn-danger { color: var(--bad); border-color: rgba(255, 122, 112, 0.35); }
+  .btn-danger:hover:not(:disabled) { color: var(--bad); background: rgba(255, 122, 112, 0.08); border-color: rgba(255, 122, 112, 0.6); }
+  .btn svg { flex: none; }
 
-  .color-swatch:hover {
-    transform: scale(1.15);
+  /* ---------- Forms in rows ---------- */
+  .bang-form { gap: var(--space-2); flex-wrap: wrap; justify-content: flex-start; }
+  .bang-form .text-input:first-child { width: 96px; flex-shrink: 0; }
+  .bang-form .bang-url { flex: 1 1 160px; min-width: 0; }
+  .keycap { min-width: 56px; padding: var(--space-1) var(--space-2); border: 1px solid var(--border-hover); border-radius: 8px; text-align: center;
+    font: 500 12px/1.4 var(--mono); color: var(--text); }
+
+  /* ---------- Workspaces ---------- */
+  .ws-list { display: block; }
+  .ws-name { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+  .workspace-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; }
+  .color-swatches { display: flex; align-items: center; gap: var(--space-2); }
+  .color-swatch { width: 24px; height: 24px; padding: 0; border-radius: 50%; border: 1px solid var(--border-hover); cursor: pointer;
+    box-shadow: 0 0 0 0 var(--bg), 0 0 0 0 var(--text);
+    transition: box-shadow 260ms var(--ease-kinetic), transform 260ms var(--spring); }
+  .color-swatch:hover { transform: scale(1.1); }
+  .color-swatch.selected { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text); }
+
+  /* ---------- Theme swatches ---------- */
+  .theme-swatches { display: flex; gap: var(--space-2); flex-wrap: wrap; justify-content: flex-end; }
+  .theme-swatch {
+    width: 32px; height: 32px; border-radius: 50%; cursor: pointer; padding: 0;
+    border: 1px solid var(--border-hover); position: relative;
+    transition: transform 260ms var(--spring), box-shadow 260ms var(--ease-kinetic);
   }
+  .theme-swatch::after { content: ""; position: absolute; inset: 10px; border-radius: 50%; background: var(--dot); }
+  .theme-swatch:hover { transform: scale(1.1); }
+  .theme-swatch[aria-checked="true"] { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--dot); }
 
-  .color-swatch.selected {
-    border-color: #ffffff;
-    transform: scale(1.1);
-  }
-
-  /* Toast Notification */
+  /* ---------- Toast ---------- */
   .toast {
     position: fixed;
     bottom: var(--space-6);
     right: var(--space-6);
-    background: #18181f;
-    border: 1px solid var(--border-hover);
-    color: #ffffff;
-    padding: var(--space-3) var(--space-5);
-    border-radius: var(--space-2);
-    font-size: 13px;
-    font-weight: 500;
     display: flex;
     align-items: center;
-    gap: var(--space-2);
-    box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+    gap: var(--space-3);
+    max-width: calc(100vw - var(--space-8));
+    padding: var(--space-3) var(--space-5);
+    border: 1px solid var(--border-hover);
+    border-radius: 12px;
+    background: rgba(14, 16, 22, 0.92);
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
+    color: var(--text);
+    font-size: 13px;
     opacity: 0;
     transform: translateY(12px);
-    transition: all 240ms var(--ease-out);
+    transition: opacity 260ms var(--ease-kinetic), transform 360ms var(--ease-kinetic);
     pointer-events: none;
     z-index: 999;
   }
+  .toast.show { opacity: 1; transform: none; }
+  .toast .dot { width: 6px; height: 6px; flex: none; border-radius: 50%; background: var(--ok); }
 
-  .toast.show {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  /* ---------- Mobile chrome (hidden on desktop) ---------- */
+  .mobile-settings-topbar, .mobile-category-tabs { display: none; }
 
-  /* Shield Stats Badge */
-  .shield-badge {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    padding: var(--space-2) var(--space-3);
-    background: rgba(16, 185, 129, 0.1);
-    border: 1px solid rgba(16, 185, 129, 0.25);
-    border-radius: var(--space-2);
-    color: var(--accent-green);
-    font-size: 12px;
-    font-weight: 500;
-  }
+  @media (max-width: 1100px) { .main-content { padding: var(--space-10) var(--space-10) var(--space-12); } }
 
-  .shield-pulse {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background-color: var(--accent-green);
-    box-shadow: 0 0 8px var(--accent-green);
-  }
-
-  /* Mobile Settings Navigation Header */
-  .mobile-settings-topbar {
-    display: none;
-  }
-  .mobile-category-tabs {
-    display: none;
-  }
-
-  @media (max-width: 768px) {
-    .app-shell {
-      flex-direction: column;
-      width: 100%;
-      min-height: 100vh;
-    }
-
-    .sidebar {
-      display: none !important;
-    }
+  @media (max-width: 760px) {
+    .app-shell { display: block; }
+    .sidebar { display: none; }
 
     .mobile-settings-topbar {
       display: flex;
@@ -615,266 +356,156 @@
       justify-content: space-between;
       position: sticky;
       top: 0;
-      left: 0;
-      right: 0;
       height: calc(56px + var(--sat));
-      padding-top: var(--sat);
-      padding-left: var(--space-4);
-      padding-right: var(--space-4);
-      background: rgba(10, 10, 14, 0.94);
-      backdrop-filter: blur(24px);
+      padding: var(--sat) var(--space-4) 0;
+      background: rgba(7, 7, 9, 0.94);
       -webkit-backdrop-filter: blur(24px);
+      backdrop-filter: blur(24px);
       border-bottom: 1px solid var(--border);
       z-index: 100;
     }
-
     .mobile-back-btn {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid var(--border);
-      border-radius: 9999px;
-      height: 36px;
-      padding: 0 14px;
-      color: var(--text);
+      gap: var(--space-2);
+      height: 40px;
+      padding: 0 var(--space-3);
+      border: 1px solid var(--border-hover);
+      border-radius: 12px;
+      background: transparent;
+      color: var(--text-muted);
       font-size: 13px;
       font-weight: 500;
       cursor: pointer;
-      transition: background-color 160ms var(--ease-out), transform 120ms var(--ease-out);
       touch-action: manipulation;
     }
-
-    .mobile-back-btn:active {
-      background: rgba(255, 255, 255, 0.16);
-      transform: scale(0.95);
-    }
-
-    .mobile-topbar-title {
-      font-size: 16px;
-      font-weight: 600;
-      color: #ffffff;
-      letter-spacing: -0.01em;
-    }
+    .mobile-back-btn:active { color: var(--text); background: var(--surface); }
+    .mobile-topbar-title { font: 600 13px/1 var(--display); letter-spacing: 0.32em; text-transform: uppercase; color: var(--text-muted); }
+    .mobile-topbar-spacer { width: 72px; }
 
     .mobile-category-tabs {
       display: flex;
-      align-items: center;
-      gap: var(--space-2);
+      align-items: stretch;
+      gap: var(--space-5);
+      position: sticky;
+      top: calc(56px + var(--sat));
+      padding: 0 var(--space-4);
       overflow-x: auto;
       scrollbar-width: none;
       -webkit-overflow-scrolling: touch;
-      position: sticky;
-      top: calc(56px + var(--sat));
-      background: rgba(10, 10, 14, 0.92);
-      backdrop-filter: blur(20px);
+      background: rgba(7, 7, 9, 0.94);
       -webkit-backdrop-filter: blur(20px);
+      backdrop-filter: blur(20px);
       border-bottom: 1px solid var(--border);
-      padding: var(--space-2) var(--space-4);
       z-index: 99;
     }
     .mobile-category-tabs::-webkit-scrollbar { display: none; }
-
     .mobile-cat-tab {
-      height: 32px;
-      padding: 0 12px;
-      border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      font-size: 12px;
-      font-weight: 500;
+      flex: none;
+      min-height: 48px;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--text-subtle);
+      font: 500 14px/1 var(--display);
+      letter-spacing: -0.01em;
       white-space: nowrap;
       cursor: pointer;
-      flex-shrink: 0;
-      transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), color 160ms var(--ease-out);
+      transition: color 200ms;
       touch-action: manipulation;
     }
+    .mobile-cat-tab.active { color: var(--text); }
 
-    .mobile-cat-tab.active {
-      background: rgba(255, 255, 255, 0.12);
-      border-color: var(--border-focus);
-      color: #ffffff;
-    }
-
-    .main-content {
-      padding: var(--space-4) var(--space-4) calc(var(--space-10) + var(--sab));
-    }
-
-    .setting-item {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: var(--space-3);
-    }
-
-    .setting-ctrl {
-      width: 100%;
-      justify-content: flex-end;
-    }
-
-    .workspaces-grid,
-    .shortcuts-grid {
-      grid-template-columns: 1fr !important;
-    }
+    .main-content { padding: var(--space-8) var(--space-4) calc(var(--space-12) + var(--sab)); }
+    .page-title { font-size: 32px; }
+    .page-head { padding-bottom: var(--space-6); margin-bottom: var(--space-6); }
+    .row-control:has(select, .text-input) { flex: 1 1 100%; }
+    .row-control .custom-select, .row-control .name-input { width: 100%; min-width: 0; }
+    .theme-swatches { justify-content: flex-start; }
+    .toast { left: var(--space-4); right: var(--space-4); bottom: calc(var(--space-4) + var(--sab)); }
   }
-  .theme-swatches { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-  .theme-swatch {
-    width: 32px; height: 32px; border-radius: 50%; cursor: pointer; padding: 0;
-    border: 1px solid var(--border-hover); position: relative;
-    transition: transform 200ms cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 200ms ease;
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
   }
-  .theme-swatch::after { content: ""; position: absolute; inset: 10px; border-radius: 50%; background: var(--dot); }
-  .theme-swatch:hover { transform: scale(1.12); }
-  .theme-swatch[aria-checked="true"] { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--dot); }
-  .bang-form { gap: 8px; }
-  .bang-form .text-input:first-child { width: 96px; flex-shrink: 0; }
-  .bang-form .bang-url { flex: 1; min-width: 0; }
-  .keycap { font: 12px ui-monospace, Menlo, monospace; color: var(--text); min-width: 56px; }
-  body { transition: background-color 260ms ease; }
-  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body>
 
 <div class="app-shell">
-  <!-- Mobile Navigation Topbar & Category Bar -->
+  <!-- Mobile navigation topbar and category tabs -->
   <header class="mobile-settings-topbar">
     <button type="button" class="mobile-back-btn" onclick="exitSettings()" aria-label="Back to Browser">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M19 12H5M12 19l-7-7 7-7"/>
       </svg>
       <span>Back</span>
     </button>
-    <div class="mobile-topbar-title">Settings</div>
-    <div style="width: 60px;"></div>
+    <div class="mobile-topbar-title">Onyx</div>
+    <div class="mobile-topbar-spacer"></div>
   </header>
 
-  <nav class="mobile-category-tabs">
+  <nav class="mobile-category-tabs" aria-label="Settings sections" id="mobile-tabs">
     <button type="button" class="mobile-cat-tab active" data-sec="general" onclick="switchSection('general')">General</button>
     <button type="button" class="mobile-cat-tab" data-sec="workspaces" onclick="switchSection('workspaces')">Workspaces</button>
     <button type="button" class="mobile-cat-tab" data-sec="shield" onclick="switchSection('shield')">Shield</button>
     <button type="button" class="mobile-cat-tab" data-sec="appearance" onclick="switchSection('appearance')">Appearance</button>
     <button type="button" class="mobile-cat-tab" data-sec="shortcuts" onclick="switchSection('shortcuts')">Shortcuts</button>
+    <button type="button" class="mobile-cat-tab" data-sec="marketdata" onclick="switchSection('marketdata')">Market</button>
     <button type="button" class="mobile-cat-tab" data-sec="passwords" onclick="switchSection('passwords')">Vault</button>
     <button type="button" class="mobile-cat-tab" data-sec="about" onclick="switchSection('about')">About</button>
+    <span class="tab-ind" id="tab-ind" aria-hidden="true"></span>
   </nav>
 
-  <!-- Sidebar Navigation Rail (Desktop) -->
+  <!-- Navigation rail (desktop) -->
   <aside class="sidebar">
-    <div class="sidebar-header">
-      <div class="sidebar-logo">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-          <!-- Orbital rings matching homepage 3D particle orb -->
-          <ellipse cx="12" cy="12" rx="8.8" ry="4.6" transform="rotate(-26 12 12)" stroke="currentColor" stroke-width="1.3" opacity="0.9"/>
-          <ellipse cx="12" cy="12" rx="8.2" ry="3.8" transform="rotate(48 12 12)" stroke="currentColor" stroke-width="1" stroke-dasharray="2 1.5" opacity="0.6"/>
-          <!-- Central singularity nexus -->
-          <circle cx="12" cy="12" r="1.6" fill="currentColor"/>
-          <!-- Harmonic beacon nodes -->
-          <circle cx="4.5" cy="8.4" r="1.2" fill="currentColor"/>
-          <circle cx="19.4" cy="15.5" r="1.3" fill="currentColor"/>
-          <circle cx="15.8" cy="6.2" r="1.0" fill="currentColor"/>
-          <circle cx="8.2" cy="17.8" r="1.0" fill="currentColor"/>
-        </svg>
-      </div>
-      <div>
-        <div class="sidebar-title">Onyx</div>
-      </div>
-      <span class="sidebar-badge">Settings</span>
+    <div>
+      <div class="wordmark">Onyx</div>
+      <div class="eyebrow">Settings</div>
     </div>
 
-    <div class="nav-group">
-      <div class="nav-header">Preferences</div>
-      <button class="nav-item active" onclick="switchSection('general')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="3"></circle>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-        </svg>
-        <span>General</span>
-      </button>
+    <nav class="rail-nav" id="rail-nav" aria-label="Settings sections">
+      <span class="nav-ind" id="nav-ind" aria-hidden="true"></span>
+      <button type="button" class="nav-item active" data-sec="general" onclick="switchSection('general')"><span class="num">01</span><span>General</span></button>
+      <button type="button" class="nav-item" data-sec="workspaces" onclick="switchSection('workspaces')"><span class="num">02</span><span>Workspaces</span></button>
+      <button type="button" class="nav-item" data-sec="shield" onclick="switchSection('shield')"><span class="num">03</span><span>Onyx Shield &amp; YT</span></button>
+      <button type="button" class="nav-item" data-sec="appearance" onclick="switchSection('appearance')"><span class="num">04</span><span>Appearance</span></button>
+      <button type="button" class="nav-item" data-sec="shortcuts" onclick="switchSection('shortcuts')"><span class="num">05</span><span>Shortcuts &amp; Bangs</span></button>
+      <button type="button" class="nav-item" data-sec="marketdata" onclick="switchSection('marketdata')"><span class="num">06</span><span>Market data</span></button>
+      <button type="button" class="nav-item" data-sec="passwords" onclick="switchSection('passwords')"><span class="num">07</span><span>Passwords &amp; Vault</span></button>
+      <button type="button" class="nav-item" data-sec="about" onclick="switchSection('about')"><span class="num">08</span><span>About &amp; System</span></button>
+    </nav>
 
-      <button class="nav-item" onclick="switchSection('workspaces')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="3" width="7" height="7"></rect>
-          <rect x="14" y="3" width="7" height="7"></rect>
-          <rect x="14" y="14" width="7" height="7"></rect>
-          <rect x="3" y="14" width="7" height="7"></rect>
-        </svg>
-        <span>Workspaces</span>
-      </button>
-
-      <button class="nav-item" onclick="switchSection('shield')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-        </svg>
-        <span>Onyx Shield & YT</span>
-      </button>
-
-      <button class="nav-item" onclick="switchSection('appearance')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="5"></circle>
-          <line x1="12" y1="1" x2="12" y2="3"></line>
-          <line x1="12" y1="21" x2="12" y2="23"></line>
-          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-          <line x1="1" y1="12" x2="3" y2="12"></line>
-          <line x1="21" y1="12" x2="23" y2="12"></line>
-          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-        </svg>
-        <span>Appearance</span>
-      </button>
-
-      <button class="nav-item" onclick="switchSection('shortcuts')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="2" y="5" width="20" height="14" rx="2"></rect>
-          <path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M7 15h10"></path>
-        </svg>
-        <span>Shortcuts & Bangs</span>
-      </button>
-
-      <button class="nav-item" onclick="switchSection('passwords')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-        </svg>
-        <span>Passwords & Vault</span>
-      </button>
-
-      <button class="nav-item" onclick="switchSection('about')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"></circle>
-          <line x1="12" y1="16" x2="12" y2="12"></line>
-          <line x1="12" y1="8" x2="12.01" y2="8"></line>
-        </svg>
-        <span>About & System</span>
-      </button>
+    <div class="rail-foot">
+      <span id="rail-time" aria-label="Local time"></span>
+      <span id="rail-ver"></span>
     </div>
   </aside>
 
-  <!-- Main Content Area -->
+  <!-- Main content -->
   <main class="main-content">
-    
-    <!-- 1. GENERAL SECTION -->
-    <section id="section-general" class="settings-section">
-      <div class="content-header">
-        <div class="content-title">
-          <span>General Settings</span>
-        </div>
-        <div class="content-desc">Configure search engines, startup options, bookmarks bar, and download destinations.</div>
-      </div>
+    <div class="page">
+      <header class="page-head">
+        <div class="eyebrow" id="page-eyebrow">Settings · 01</div>
+        <h1 class="page-title" id="page-title">General</h1>
+        <p class="page-desc" id="page-desc">Search, startup, bookmarks and downloads.</p>
+      </header>
 
-      <div class="card">
-        <div class="row-item" id="row-default-browser">
+      <!-- 1. GENERAL -->
+      <section id="section-general" class="settings-section on">
+        <div class="group-label">Browsing</div>
+        <div class="row" id="row-default-browser">
           <div class="row-info">
             <div class="row-title">Default Browser</div>
             <div class="row-desc" id="default-browser-desc">Open links from Mail, Messages and other apps in Onyx. macOS asks you to confirm.</div>
+            <div class="status" id="default-browser-status"></div>
           </div>
           <div class="row-control">
             <button class="btn" id="btn-default-browser" onclick="makeDefaultBrowser()">Make Default</button>
           </div>
         </div>
 
-        <div class="row-item">
+        <div class="row">
           <div class="row-info">
             <div class="row-title">Default Search Engine</div>
             <div class="row-desc">Used when typing standard queries or keywords into the top omnibar without a bang.</div>
@@ -891,7 +522,7 @@
           </div>
         </div>
 
-        <div class="row-item">
+        <div class="row">
           <div class="row-info">
             <div class="row-title">On Startup</div>
             <div class="row-desc">Choose what opens whenever you launch Onyx or open a new window.</div>
@@ -905,7 +536,8 @@
           </div>
         </div>
 
-        <div class="row-item">
+        <div class="group-label">Interface</div>
+        <div class="row">
           <div class="row-info">
             <div class="row-title">Always Show Bookmarks Bar</div>
             <div class="row-desc">Displays the bookmarks shelf directly beneath the unified top bar (shortcut: ⌘⇧B).</div>
@@ -918,7 +550,7 @@
           </div>
         </div>
 
-        <div class="row-item">
+        <div class="row">
           <div class="row-info">
             <div class="row-title">Downloads Location</div>
             <div class="row-desc">Files are downloaded directly to your macOS user Downloads directory.</div>
@@ -932,53 +564,44 @@
             </button>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- 2. WORKSPACES SECTION -->
-    <section id="section-workspaces" class="settings-section" style="display: none;">
-      <div class="content-header">
-        <div class="content-title">
-          <span>Workspaces & Profiles</span>
+      <!-- 2. WORKSPACES -->
+      <section id="section-workspaces" class="settings-section">
+        <div class="group-label">Your workspaces</div>
+        <div id="workspaces-container" class="ws-list">
+          <!-- Rendered dynamically -->
         </div>
-        <div class="content-desc">Manage isolated browsing spaces. Each workspace keeps its own tabs, cookies, and local sessions.</div>
-      </div>
 
-      <div class="section-label">Active Workspaces</div>
-      <div id="workspaces-container" class="workspaces-grid">
-        <!-- Rendered dynamically -->
-      </div>
-
-      <div class="section-label" style="margin-top: var(--space-4);">Create New Workspace</div>
-      <div class="card">
-        <div class="row-item">
+        <div class="group-label">New workspace</div>
+        <div class="row">
           <div class="row-info">
             <div class="row-title">Workspace Name</div>
             <div class="row-desc">Give your new context a recognizable name (e.g. "Crypto", "Side Project").</div>
           </div>
           <div class="row-control">
-            <input type="text" id="new-workspace-name" class="text-input" placeholder="e.g. Work, Trading" style="width: 200px;">
+            <input type="text" id="new-workspace-name" class="text-input name-input" placeholder="e.g. Work, Trading" aria-label="Workspace name">
           </div>
         </div>
 
-        <div class="row-item">
+        <div class="row">
           <div class="row-info">
             <div class="row-title">Accent Color</div>
             <div class="row-desc">Identifies this workspace in the top bar pill and edge glow animations.</div>
           </div>
           <div class="row-control">
-            <div class="color-swatches" id="color-swatches">
-              <div class="color-swatch selected" data-color="#A855F7" style="background: #A855F7;" onclick="selectColor(this)"></div>
-              <div class="color-swatch" data-color="#EC4899" style="background: #EC4899;" onclick="selectColor(this)"></div>
-              <div class="color-swatch" data-color="#06B6D4" style="background: #06B6D4;" onclick="selectColor(this)"></div>
-              <div class="color-swatch" data-color="#F97316" style="background: #F97316;" onclick="selectColor(this)"></div>
-              <div class="color-swatch" data-color="#10B981" style="background: #10B981;" onclick="selectColor(this)"></div>
-              <div class="color-swatch" data-color="#E4E4E7" style="background: #E4E4E7;" onclick="selectColor(this)"></div>
+            <div class="color-swatches" id="color-swatches" role="radiogroup" aria-label="Accent color">
+              <button type="button" class="color-swatch selected" role="radio" aria-checked="true" aria-label="Purple" data-color="#A855F7" style="background: #A855F7;" onclick="selectColor(this)"></button>
+              <button type="button" class="color-swatch" role="radio" aria-checked="false" aria-label="Pink" data-color="#EC4899" style="background: #EC4899;" onclick="selectColor(this)"></button>
+              <button type="button" class="color-swatch" role="radio" aria-checked="false" aria-label="Cyan" data-color="#06B6D4" style="background: #06B6D4;" onclick="selectColor(this)"></button>
+              <button type="button" class="color-swatch" role="radio" aria-checked="false" aria-label="Orange" data-color="#F97316" style="background: #F97316;" onclick="selectColor(this)"></button>
+              <button type="button" class="color-swatch" role="radio" aria-checked="false" aria-label="Green" data-color="#10B981" style="background: #10B981;" onclick="selectColor(this)"></button>
+              <button type="button" class="color-swatch" role="radio" aria-checked="false" aria-label="Light grey" data-color="#E4E4E7" style="background: #E4E4E7;" onclick="selectColor(this)"></button>
             </div>
           </div>
         </div>
 
-        <div style="display: flex; justify-content: flex-end;">
+        <div class="row row-end">
           <button class="btn btn-primary" onclick="createWorkspace()">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <line x1="12" y1="5" x2="12" y2="19"></line>
@@ -987,27 +610,16 @@
             Create Workspace
           </button>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- 3. ONYX SHIELD & YOUTUBE AD BLOCKER SECTION -->
-    <section id="section-shield" class="settings-section" style="display: none;">
-      <div class="content-header">
-        <div class="content-title">
-          <span>Onyx Shield & YouTube Ad Engine</span>
-          <div class="shield-badge">
-            <div class="shield-pulse"></div>
-            <span>Shield Active</span>
-          </div>
-        </div>
-        <div class="content-desc">Blocks ads, trackers and cookie banners. Turn it off for a single site from the Shield button in the toolbar.</div>
-      </div>
-
-      <div class="card">
-        <div class="row-item">
+      <!-- 3. SHIELD -->
+      <section id="section-shield" class="settings-section">
+        <div class="group-label">Blocking</div>
+        <div class="row">
           <div class="row-info">
             <div class="row-title">Ad, Tracker and Cookie-Banner Blocking</div>
             <div class="row-desc">Uses EasyList, EasyPrivacy and the EasyList Cookie List (easylist.to, CC BY-SA 3.0), refreshed every few days.</div>
+            <div class="status" id="shield-status"></div>
           </div>
           <div class="row-control">
             <label class="toggle">
@@ -1017,9 +629,10 @@
           </div>
         </div>
 
-        <div class="row-item">
+        <div class="group-label">YouTube</div>
+        <div class="row">
           <div class="row-info">
-            <div class="row-title">YouTube Video Ad Skipping & Acceleration</div>
+            <div class="row-title">YouTube Video Ad Skipping &amp; Acceleration</div>
             <div class="row-desc">Fast-forwards video pre-rolls/mid-rolls at 16x speed, mutes ad audio, and triggers auto-skip immediately.</div>
           </div>
           <div class="row-control">
@@ -1030,7 +643,7 @@
           </div>
         </div>
 
-        <div class="row-item">
+        <div class="row">
           <div class="row-info">
             <div class="row-title">Anti-Adblock Modal Neutralizer</div>
             <div class="row-desc">Automatically dismisses YouTube's "Ad blockers are not allowed" dialogs and restores natural playback.</div>
@@ -1043,7 +656,7 @@
           </div>
         </div>
 
-        <div class="row-item">
+        <div class="row">
           <div class="row-info">
             <div class="row-title">InnerTube JSON Ad Pruning (uBlock Origin pattern)</div>
             <div class="row-desc">Strips adSlots and adPlacements payloads before the HTML5 video player initializes them.</div>
@@ -1056,7 +669,8 @@
           </div>
         </div>
 
-        <div class="row-item">
+        <div class="group-label">Data</div>
+        <div class="row">
           <div class="row-info">
             <div class="row-title">Clear Active Profile Browsing Data</div>
             <div class="row-desc">Purges cookies, cache, and indexed data for the currently active workspace.</div>
@@ -1065,20 +679,12 @@
             <button class="btn btn-danger" onclick="clearProfileCache()">Clear Data Now</button>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- 4. APPEARANCE SECTION -->
-    <section id="section-appearance" class="settings-section" style="display: none;">
-      <div class="content-header">
-        <div class="content-title">
-          <span>Appearance & Design</span>
-        </div>
-        <div class="content-desc">Colors and layout. Animations follow the Mac's Reduce Motion setting.</div>
-      </div>
-
-      <div class="card">
-        <div class="row-item">
+      <!-- 4. APPEARANCE -->
+      <section id="section-appearance" class="settings-section">
+        <div class="group-label">Colour</div>
+        <div class="row">
           <div class="row-info">
             <div class="row-title">Theme</div>
             <div class="row-desc">Colors the toolbar, the tabs, the start page and this page.</div>
@@ -1086,7 +692,8 @@
           <div class="row-control theme-swatches" id="theme-swatches" role="radiogroup" aria-label="Theme"></div>
         </div>
 
-        <div class="row-item">
+        <div class="group-label">Layout</div>
+        <div class="row">
           <div class="row-info">
             <div class="row-title">Vertical Tabs</div>
             <div class="row-desc">Tabs run down the left side instead of across the top.</div>
@@ -1099,7 +706,7 @@
           </div>
         </div>
 
-        <div class="row-item">
+        <div class="row">
           <div class="row-info">
             <div class="row-title">Compact Mode</div>
             <div class="row-desc">Hides the tabs and toolbar. Move the pointer to the top edge to bring them back.</div>
@@ -1112,7 +719,7 @@
           </div>
         </div>
 
-        <div class="row-item">
+        <div class="row">
           <div class="row-info">
             <div class="row-title">Live News Ticker on Startpage</div>
             <div class="row-desc">Displays curated live market and AI tech headlines on the canvas home screen.</div>
@@ -1124,47 +731,52 @@
             </label>
           </div>
         </div>
+      </section>
 
-      </div>
-    </section>
+      <!-- 5. SHORTCUTS -->
+      <section id="section-shortcuts" class="settings-section">
+        <div class="group-label">Search bangs</div>
+        <div>
+          <div id="bang-list"></div>
+          <form class="row bang-form" id="bang-form">
+            <input type="text" class="text-input" id="bang-key" maxlength="13" placeholder="!jira" aria-label="Bang" autocomplete="off" spellcheck="false">
+            <input type="text" class="text-input bang-url" id="bang-url" placeholder="jira.example.com/search?q=%s" aria-label="Address with %s where the search goes" autocomplete="off" spellcheck="false">
+            <button type="submit" class="btn">Add</button>
+          </form>
+        </div>
 
-    <section id="section-shortcuts" class="settings-section" style="display: none;">
-      <div class="content-header">
-        <div class="content-title"><span>Shortcuts & Bangs</span></div>
-        <div class="content-desc">Your own search shortcuts and keys.</div>
-      </div>
+        <div class="group-label">Keyboard shortcuts</div>
+        <div>
+          <div id="shortcut-list"></div>
+          <div class="row">
+            <div class="row-info"><div class="row-desc">Copy, paste, Quit and other Mac shortcuts stay as they are.</div></div>
+            <div class="row-control"><button type="button" class="btn" onclick="sendToSwift('resetShortcuts')">Restore all</button></div>
+          </div>
+        </div>
+      </section>
 
-      <div class="section-label">Search bangs</div>
-      <div class="card">
-        <div id="bang-list"></div>
-        <form class="row-item bang-form" id="bang-form">
-          <input type="text" class="text-input" id="bang-key" maxlength="13" placeholder="!jira" aria-label="Bang" autocomplete="off" spellcheck="false">
-          <input type="text" class="text-input bang-url" id="bang-url" placeholder="jira.example.com/search?q=%s" aria-label="Address with %s where the search goes" autocomplete="off" spellcheck="false">
-          <button type="submit" class="btn">Add</button>
+      <!-- 6. MARKET DATA -->
+      <section id="section-marketdata" class="settings-section">
+        <div class="group-label">Finnhub</div>
+        <div class="row">
+          <div class="row-info">
+            <div class="row-title">Finnhub API key</div>
+            <div class="status" id="market-status" role="status">Not connected</div>
+          </div>
+          <div class="row-control"><button type="button" class="btn" onclick="sendToSwift('openFinnhubSignup')">Get a free key</button></div>
+        </div>
+        <form class="row bang-form" id="market-form">
+          <input type="password" class="text-input bang-url" id="market-key" maxlength="64" placeholder="Paste your key" aria-label="Finnhub API key" autocomplete="off" spellcheck="false">
+          <button type="submit" class="btn btn-primary">Save</button>
+          <button type="button" class="btn" onclick="sendToSwift('testMarketKey')">Test</button>
+          <button type="button" class="btn" onclick="sendToSwift('setMarketKey', { key: '' })">Remove key</button>
         </form>
-      </div>
+      </section>
 
-      <div class="section-label" style="margin-top: var(--space-4);">Keyboard shortcuts</div>
-      <div class="card">
-        <div id="shortcut-list"></div>
-        <div class="row-item">
-          <div class="row-info"><div class="row-desc">Copy, paste, Quit and other Mac shortcuts stay as they are.</div></div>
-          <div class="row-control"><button type="button" class="btn" onclick="sendToSwift('resetShortcuts')">Restore all</button></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. PASSWORDS SECTION -->
-    <section id="section-passwords" class="settings-section" style="display: none;">
-      <div class="content-header">
-        <div class="content-title">
-          <span>Passwords & Vault</span>
-        </div>
-        <div class="content-desc">Native macOS Keychain integration for encrypted autofill and login security.</div>
-      </div>
-
-      <div class="card">
-        <div class="row-item">
+      <!-- 7. PASSWORDS -->
+      <section id="section-passwords" class="settings-section">
+        <div class="group-label">Keychain</div>
+        <div class="row">
           <div class="row-info">
             <div class="row-title">Manage Passwords Vault</div>
             <div class="row-desc">View, edit, search, and export your securely stored website credentials.</div>
@@ -1180,7 +792,7 @@
           </div>
         </div>
 
-        <div class="row-item">
+        <div class="row">
           <div class="row-info">
             <div class="row-title">Offer to Save Passwords</div>
             <div class="row-desc">Prompts to save new credentials in macOS Keychain when logging into websites.</div>
@@ -1192,56 +804,45 @@
             </label>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- 6. ABOUT SECTION -->
-    <section id="section-about" class="settings-section" style="display: none;">
-      <div class="content-header">
-        <div class="content-title">
-          <span>About Onyx & System</span>
-        </div>
-        <div class="content-desc">A native macOS browser built on WebKit.</div>
-      </div>
-
-      <div class="card">
-        <div class="row-item">
+      <!-- 8. ABOUT -->
+      <section id="section-about" class="settings-section">
+        <div class="group-label">This build</div>
+        <div class="row">
           <div class="row-info">
             <div class="row-title">Version</div>
-            <div class="row-desc" id="app-version">Onyx</div>
           </div>
+          <div class="row-control"><span class="mono-val" id="app-version">Onyx</span></div>
         </div>
 
-        <div class="row-item">
+        <div class="row">
           <div class="row-info">
             <div class="row-title">Rendering Engine</div>
             <div class="row-desc">Apple WebKit, the system's own engine.</div>
           </div>
+          <div class="row-control"><span class="mono-val">WebKit</span></div>
         </div>
 
-        <div class="row-item">
+        <div class="row">
           <div class="row-info">
             <div class="row-title">Memory (Onyx app only)</div>
             <div class="row-desc">Web pages run in separate WebKit processes and are not counted here.</div>
           </div>
-          <div class="row-control">
-            <span id="ram-usage" style="font-size: 12px; color: var(--accent-green); font-family: monospace;">–</span>
-          </div>
+          <div class="row-control"><span class="mono-val" id="ram-usage">–</span></div>
         </div>
-      </div>
-    </section>
-
+      </section>
+    </div>
   </main>
 </div>
 
 <!-- Toast element -->
-<div id="toast" class="toast">
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <polyline points="20 6 9 17 4 12"></polyline>
-  </svg>
+<div id="toast" class="toast" role="status" aria-live="polite">
+  <i class="dot"></i>
   <span id="toast-text">Settings updated</span>
 </div>
 
+<script src="kinetic.js"></script>
 <script>
   let currentSettings = {
     searchEngine: 'duckduckgo',
@@ -1254,17 +855,83 @@
 
   let selectedNewColor = '#A855F7';
 
+  const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+  const reducedMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  // Section metadata: eyebrow number, display title, one-line description.
+  const SECTIONS = {
+    general:    { n: '01', title: 'General',     desc: 'Search, startup, bookmarks and downloads.' },
+    workspaces: { n: '02', title: 'Workspaces',  desc: 'Isolated browsing spaces. Each keeps its own tabs, cookies and sessions.' },
+    shield:     { n: '03', title: 'Shield',      desc: 'Blocks ads, trackers and cookie banners. Turn it off for a single site from the Shield button in the toolbar.' },
+    appearance: { n: '04', title: 'Appearance',  desc: 'Colors and layout. Animations follow the Mac’s Reduce Motion setting.' },
+    shortcuts:  { n: '05', title: 'Shortcuts',   desc: 'Your own search shortcuts and keys.' },
+    marketdata: { n: '06', title: 'Market data', desc: 'Stock and ETF prices come from Finnhub with your own free API key. Crypto, exchange rates and Treasury yields need no key.' },
+    passwords:  { n: '07', title: 'Passwords',   desc: 'Native macOS Keychain integration for encrypted autofill and login security.' },
+    about:      { n: '08', title: 'About',       desc: 'A native macOS browser built on WebKit.' }
+  };
+  const ORDER = Object.keys(SECTIONS);
+  let currentSection = null;
+
+  // Slide the 2px indicators to the active rail item and the active mobile tab.
+  function placeIndicators() {
+    const item = document.querySelector('.nav-item.active');
+    const navInd = document.getElementById('nav-ind');
+    if (item && navInd && item.offsetHeight) {
+      navInd.style.transform = 'translateY(' + (item.offsetTop + (item.offsetHeight - 24) / 2) + 'px)';
+    }
+    const tab = document.querySelector('.mobile-cat-tab.active');
+    const tabInd = document.getElementById('tab-ind');
+    if (tab && tabInd && tab.offsetWidth) {
+      tabInd.style.transform = 'translateX(' + tab.offsetLeft + 'px) scaleX(' + tab.offsetWidth + ')';
+    }
+  }
+
+  // Rows rise 8px and fade in with a short stagger. Transform and opacity only, so nothing reflows.
+  function enterSection(section) {
+    if (reducedMotion() || !section.animate) return;
+    section.querySelectorAll('.group-label, .row').forEach((el, i) => {
+      el.animate(
+        [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }],
+        { duration: 480, delay: Math.min(i * 32, 320), easing: EASE, fill: 'backwards' }
+      );
+    });
+  }
+
   // Section switcher
   function switchSection(sectionId) {
-    document.querySelectorAll('.settings-section').forEach(s => s.style.display = 'none');
-    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.mobile-cat-tab').forEach(t => t.classList.remove('active'));
+    const meta = SECTIONS[sectionId];
+    const target = document.getElementById('section-' + sectionId);
+    if (!meta || !target) return;
+    const first = currentSection === null;
+    const same = currentSection === sectionId;
+    const direction = !first && ORDER.indexOf(sectionId) < ORDER.indexOf(currentSection) ? 'down' : 'up';
 
-    const targetSection = document.getElementById('section-' + sectionId);
-    if (targetSection) targetSection.style.display = 'flex';
+    document.querySelectorAll('.settings-section').forEach(s => s.classList.toggle('on', s === target));
+    document.querySelectorAll('[data-sec]').forEach(el => {
+      const on = el.getAttribute('data-sec') === sectionId;
+      el.classList.toggle('active', on);
+      if (on) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current');
+    });
+    placeIndicators();
+    const activeTab = document.querySelector('.mobile-cat-tab.active');
+    if (activeTab && activeTab.scrollIntoView && !first) activeTab.scrollIntoView({ inline: 'center', block: 'nearest' });
 
-    // Highlight active nav item and mobile tab
-    document.querySelectorAll(`[onclick*="'${sectionId}'"]`).forEach(el => el.classList.add('active'));
+    document.getElementById('page-eyebrow').textContent = 'Settings · ' + meta.n;
+    const title = document.getElementById('page-title');
+    const desc = document.getElementById('page-desc');
+    if (window.OnyxKinetic) {
+      if (first) { OnyxKinetic.text(title, meta.title); OnyxKinetic.reveal(title, { delay: 80 }); }
+      else OnyxKinetic.text(title, meta.title, { direction: direction, animate: true });
+    } else {
+      title.textContent = meta.title;
+    }
+    desc.textContent = meta.desc;
+    if (!first && !same) {
+      window.scrollTo(0, 0);
+      if (!reducedMotion() && desc.animate) desc.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 480, delay: 120, easing: EASE, fill: 'backwards' });
+    }
+    if (!same) enterSection(target);
+    currentSection = sectionId;
   }
 
   function exitSettings() {
@@ -1290,6 +957,17 @@
     }, 2400);
   }
 
+  // A status line: a small dot that eases in (a fresh node each time restarts the animation) plus text.
+  function setStatus(el, state, text) {
+    if (!el) return;
+    const dot = document.createElement('i');
+    dot.className = 'dot' + (state ? ' ' + state : '');
+    const label = document.createElement('span');
+    label.textContent = text;
+    el.textContent = '';
+    el.append(dot, label);
+  }
+
   // Workspaces render
   function renderWorkspaces(profiles, activeId) {
     const container = document.getElementById('workspaces-container');
@@ -1297,30 +975,30 @@
 
     profiles.forEach(p => {
       const isActive = (p.id === activeId);
-      const card = document.createElement('div');
-      card.className = 'workspace-card' + (isActive ? ' active' : '');
-      card.innerHTML = `
-        <div class="workspace-header">
-          <div class="workspace-identity">
-            <div class="workspace-dot" style="background: ${safeColor(p.colorHex)}; box-shadow: 0 0 8px ${safeColor(p.colorHex)}88;"></div>
-            <div class="workspace-name">${escapeHTML(p.name)}</div>
+      const row = document.createElement('div');
+      row.className = 'row' + (isActive ? ' active' : '');
+      row.innerHTML = `
+        <div class="row-info">
+          <div class="ws-name">
+            <span class="workspace-dot" style="background: ${safeColor(p.colorHex)}; box-shadow: 0 0 8px ${safeColor(p.colorHex)}88;"></span>
+            <span class="row-title">${escapeHTML(p.name)}</span>
+            ${isActive ? '<span class="tag"><i class="dot ok"></i>Active</span>' : ''}
           </div>
-          ${isActive ? '<span class="active-badge">Active</span>' : ''}
+          <div class="row-desc">${p.tabCount || 0} open tab${p.tabCount === 1 ? '' : 's'}</div>
         </div>
-        <div class="workspace-stats">${p.tabCount || 0} open tab${p.tabCount === 1 ? '' : 's'}</div>
-        <div class="workspace-actions">
-          ${!isActive ? `<button class="btn" style="height: 28px; font-size: 11.5px; padding: 0 var(--space-3);" data-action="switch" data-id="${escapeHTML(p.id)}">Switch</button>` : ''}
-          ${!p.isDefault && !isActive ? `<button class="btn btn-danger" style="height: 28px; font-size: 11.5px; padding: 0 var(--space-3);" data-action="delete" data-id="${escapeHTML(p.id)}">Delete</button>` : ''}
+        <div class="row-control">
+          ${!isActive ? `<button class="btn btn-sm" data-action="switch" data-id="${escapeHTML(p.id)}">Switch</button>` : ''}
+          ${!p.isDefault && !isActive ? `<button class="btn btn-sm btn-danger" data-action="delete" data-id="${escapeHTML(p.id)}">Delete</button>` : ''}
         </div>
       `;
-      card.querySelectorAll('[data-action]').forEach(btn => {
+      row.querySelectorAll('[data-action]').forEach(btn => {
         btn.addEventListener('click', () => {
           const id = btn.getAttribute('data-id');
           if (btn.getAttribute('data-action') === 'switch') switchWorkspace(id);
           else deleteWorkspace(id);
         });
       });
-      container.appendChild(card);
+      container.appendChild(row);
     });
   }
 
@@ -1333,8 +1011,9 @@
   }
 
   function selectColor(el) {
-    document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('selected'));
+    document.querySelectorAll('.color-swatch').forEach(s => { s.classList.remove('selected'); s.setAttribute('aria-checked', 'false'); });
     el.classList.add('selected');
+    el.setAttribute('aria-checked', 'true');
     selectedNewColor = el.getAttribute('data-color');
   }
 
@@ -1368,8 +1047,13 @@
     showToast(checked ? 'Bookmarks bar shown' : 'Bookmarks bar hidden');
   }
 
+  function shieldStatus(on) {
+    setStatus(document.getElementById('shield-status'), on ? 'ok' : '', on ? 'Shield active' : 'Shield paused');
+  }
+
   function toggleAdblock(checked) {
     sendToSwift('setAdBlockEnabled', { enabled: checked });
+    shieldStatus(checked);
     showToast(checked ? 'Global ad shield enabled' : 'Ad shield paused');
   }
 
@@ -1423,7 +1107,8 @@
   // Theme colors, pushed by Onyx after each load.
   window.setOnyxTheme = function(theme) {
     if (!theme) return;
-    document.documentElement.style.setProperty('--bg', theme.page);
+    if (theme.page) document.documentElement.style.setProperty('--bg', theme.page);
+    if (theme.accent) document.documentElement.style.setProperty('--accent', theme.accent);
     try { localStorage.setItem('onyx-theme', JSON.stringify(theme)); } catch (e) {}
   };
   try { window.setOnyxTheme(JSON.parse(localStorage.getItem('onyx-theme') || 'null')); } catch (e) {}
@@ -1435,11 +1120,12 @@
     return node;
   }
   function listRow(title, detail, buttonLabel, onClick) {
-    const row = element('div', 'row-item');
+    const row = element('div', 'row');
     const info = element('div', 'row-info');
-    info.append(element('div', 'row-title', title), element('div', 'row-desc', detail));
+    info.append(element('div', 'row-title', title));
+    if (detail) info.append(element('div', 'row-desc', detail));
     const control = element('div', 'row-control');
-    const button = element('button', 'btn', buttonLabel);
+    const button = element('button', 'btn btn-sm', buttonLabel);
     button.type = 'button';
     button.setAttribute('aria-label', buttonLabel + ' ' + title);
     button.addEventListener('click', onClick);
@@ -1479,6 +1165,17 @@
       });
     }
   }
+  document.getElementById('market-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const key = document.getElementById('market-key');
+    if (!key.value.trim()) return;
+    sendToSwift('setMarketKey', { key: key.value });
+    key.value = '';
+  });
+  window.setMarketStatus = function(text) {
+    const state = /^(connected|working)$/i.test(text) ? 'ok' : /^not working/i.test(text) ? 'bad' : '';
+    setStatus(document.getElementById('market-status'), state, text);
+  };
   document.getElementById('bang-form').addEventListener('submit', (e) => {
     e.preventDefault();
     const key = document.getElementById('bang-key');
@@ -1510,10 +1207,12 @@
     setValue('select-startup', data.startup);
     setChecked('toggle-bookmarks', data.showBookmarksBar);
     setChecked('toggle-adblock', data.adBlockEnabled);
+    shieldStatus(document.getElementById('toggle-adblock').checked);
     setChecked('toggle-news', data.newsEnabled);
     setChecked('toggle-vertical-tabs', data.verticalTabs);
     setChecked('toggle-compact', data.compactMode);
     renderCustomization(data);
+    window.setMarketStatus(data.marketKeyConfigured ? 'Connected' : 'Not connected');
     setChecked('toggle-save-passwords', data.offerSavePasswords);
 
     if (data.isDefaultBrowser !== undefined) {
@@ -1528,10 +1227,13 @@
           ? 'Onyx opens links from Mail, Messages and other apps.'
           : 'Open links from Mail, Messages and other apps in Onyx. macOS asks you to confirm.';
       }
+      setStatus(document.getElementById('default-browser-status'), data.isDefaultBrowser ? 'ok' : '', data.isDefaultBrowser ? 'Default browser' : 'Not default');
     }
 
     const version = document.getElementById('app-version');
     if (version && data.appVersion) version.textContent = 'Onyx ' + data.appVersion;
+    const railVer = document.getElementById('rail-ver');
+    if (railVer && data.appVersion) railVer.textContent = 'v' + data.appVersion;
     const ram = document.getElementById('ram-usage');
     if (ram && data.ramUsage) ram.textContent = data.ramUsage;
 
@@ -1541,6 +1243,31 @@
   };
   // Older name kept for any caller still using it.
   window.receiveSettings = window.renderSettings;
+
+  // Give unlabeled toggles and selects the name of their row, for screen readers.
+  document.querySelectorAll('.row').forEach(row => {
+    const title = row.querySelector('.row-title');
+    const control = row.querySelector('input[type=checkbox], select');
+    if (title && control && !control.hasAttribute('aria-label')) control.setAttribute('aria-label', title.textContent);
+  });
+
+  // Local time in the rail footer.
+  function tickClock() {
+    const el = document.getElementById('rail-time');
+    if (el) el.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+  tickClock();
+  setInterval(tickClock, 1000);
+
+  window.addEventListener('resize', placeIndicators);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeIndicators);
+
+  switchSection('general');
+  shieldStatus(true);
+  setStatus(document.getElementById('default-browser-status'), '', 'Not default');
+  setStatus(document.getElementById('market-status'), '', 'Not connected');
+  // Enable the indicator transition only after its first placement, so it does not slide in from the corner.
+  requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add('ready')));
 
   // Initial load request
   document.addEventListener('DOMContentLoaded', () => {

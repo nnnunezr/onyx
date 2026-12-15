@@ -102,7 +102,32 @@ check(((layout(["order": [], "workspaces": bad])?["workspaces"] as? [Any])?.isEm
 let longCard: [String: Any] = ["id": "e", "title": String(repeating: "a", count: 90), "desc": String(repeating: "b", count: 90), "url": "https://example.com"]
 let longOut = (layout(["workspaces": [longCard]])?["workspaces"] as? [[String: String]])?.first
 check(longOut?["title"]?.count == 40 && longOut?["desc"]?.count == 60, "layout caps title and subtitle length")
-check(((layout(["workspaces": Array(repeating: goodCard, count: 30)])?["workspaces"] as? [Any])?.count) == StartLayout.maxCards, "layout caps card count")
+check(((layout(["workspaces": Array(repeating: goodCard, count: 30)])?["workspaces"] as? [Any])?.count) == StartLayout.maxCards && StartLayout.maxCards == 24, "layout caps card count at 24")
+// Old saved layouts (no optional fields) keep every field and gain none
+let oldCards: [[String: Any]] = [
+    ["id": "research", "title": "AI Research", "desc": "Canvas & Synthesis", "url": "https://duckduckgo.com/?q=&ia=chat"],
+    ["id": "card-a1", "title": "Claude course", "desc": "Learning course", "url": "https://claude.ai/learn"],
+    ["id": "campus", "title": "UNAPEC Virtual", "desc": "Academic Portal", "url": "https://canvas.unapec.edu.do/"]
+]
+let oldOut = layout(["order": ["workspaces", "news"], "workspaces": oldCards])?["workspaces"] as? [[String: Any]] ?? []
+check(oldOut.count == 3 && zip(oldOut, oldCards).allSatisfy { a, b in
+    Set(a.keys) == Set(b.keys) && a.allSatisfy { k, v in (v as? String) == (b[k] as? String) || (k == "url" && (v as? String)?.hasPrefix("https://") == true) }
+}, "old-format layout keeps every field and adds none")
+let newCard: [String: Any] = ["id": "n", "title": "T", "url": "https://example.com", "icon": " 📚 ", "accent": "sage", "category": " Course ", "group": "School", "newTab": true]
+let newOut = (layout(["workspaces": [newCard]])?["workspaces"] as? [[String: Any]])?.first
+check(newOut?["icon"] as? String == "📚" && newOut?["accent"] as? String == "sage" && newOut?["category"] as? String == "Course" && newOut?["group"] as? String == "School" && newOut?["newTab"] as? Bool == true, "layout keeps and trims the new optional fields")
+func badOut(_ extra: [String: Any]) -> [String: Any]? {
+    let base: [String: Any] = ["id": "n", "title": "T", "url": "https://example.com"]
+    return (layout(["workspaces": [base.merging(extra) { $1 }]])?["workspaces"] as? [[String: Any]])?.first
+}
+check(badOut(["icon": "toolong"])?["icon"] == nil && badOut(["icon": "toolong"])?["title"] as? String == "T", "layout drops an icon over 4 characters but keeps the card")
+check(badOut(["icon": "a\nb"])?["icon"] == nil && badOut(["icon": "  "])?["icon"] == nil, "layout drops a multi-line or blank icon")
+check(badOut(["icon": "👨‍👩‍👧"])?["icon"] as? String == "👨‍👩‍👧", "layout counts a family emoji as one character")
+check(badOut(["accent": "#ff0000"])?["accent"] == nil && badOut(["accent": "Sage"])?["accent"] == nil && badOut(["accent": 3])?["accent"] == nil, "layout drops accents outside the palette")
+check(StartLayout.accents.allSatisfy { badOut(["accent": $0])?["accent"] as? String == $0 }, "layout accepts every palette accent")
+check((badOut(["category": String(repeating: "c", count: 60)])?["category"] as? String)?.count == 24 && (badOut(["group": String(repeating: "g", count: 60)])?["group"] as? String)?.count == 24, "layout caps category and group at 24")
+check(badOut(["category": "   ", "group": 5])?["category"] == nil && badOut(["category": "   ", "group": 5])?["group"] == nil, "layout drops blank or non-text category and group")
+check(badOut(["newTab": false])?["newTab"] == nil && badOut(["newTab": "yes"])?["newTab"] == nil && badOut(["newTab": true])?["newTab"] as? Bool == true, "layout keeps newTab only when true")
 check(StartLayout.sanitizedJSON("nope") == nil && StartLayout.sanitizedJSON(nil) == nil, "layout rejects non-dictionaries")
 // Tab reordering: the pointer picks a slot, and a reorder may never drop or duplicate a tab
 let edges: [CGFloat] = [100, 206, 312]
@@ -181,6 +206,78 @@ check(!KeyShortcut(key: "a").isUsable && !KeyShortcut(key: "a", option: true).is
 check(KeyShortcut(key: "}", command: true, shift: true) == KeyShortcut(key: "}", command: true) && KeyShortcut(key: "t", command: true, shift: true).shift, "shift is part of a punctuation key")
 check(KeyShortcut(key: "\u{f702}", command: true).display == "⌘←" && KeyShortcut(key: "\u{7f}", command: true).display == "⌘⌫", "special keys have names")
 check(OnyxTheme.named("nope").id == "black" && OnyxTheme.css(0x0E0E11) == "#0E0E11", "theme fallback and css color")
+// Market data budget
+var limiter = RateLimiter(limit: 3, window: 60)
+let t0 = Date()
+check((0..<3).allSatisfy { _ in limiter.allow(now: t0) } && !limiter.allow(now: t0.addingTimeInterval(30)), "limiter refuses past the limit")
+check(limiter.allow(now: t0.addingTimeInterval(61)), "limiter frees up after the window")
+// Bookmark folders and the adaptive bar
+do {
+    let old = Data(#"[{"id":"a","title":"A","shortcut":"⌘1","urlString":"https://a.test","domain":"a.test","iconName":"globe"},{"title":"B","urlString":"https://b.test"}]"#.utf8)
+    let oldItems = try! JSONDecoder().decode([BookmarkItem].self, from: old)
+    check(oldItems.count == 2 && oldItems.allSatisfy { !$0.isFolder && $0.parentId == nil } && oldItems[0].id == "a" && oldItems[1].title == "B", "old bookmark JSON loads as top-level bookmarks in order")
+    let reenc = String(data: try! JSONEncoder().encode(oldItems[0]), encoding: .utf8)!
+    check(!reenc.contains("kind") && !reenc.contains("parentId"), "plain bookmarks encode without new keys")
+    let f = BookmarkItem.folder(id: "f", title: "Work")
+    let c = BookmarkItem(id: "c", title: "C", urlString: "https://c.test", parentId: "f")
+    let rt = try! JSONDecoder().decode([BookmarkItem].self, from: try! JSONEncoder().encode([oldItems[0], f, c]))
+    check(rt == [oldItems[0], f, c] && rt[1].isFolder && rt[2].parentId == "f", "new format round trips")
+    struct OldBookmark: Codable { var id: String; var title: String; var shortcut: String; var urlString: String; var domain: String; var iconName: String }
+    let asOld = try? JSONDecoder().decode([OldBookmark].self, from: try! JSONEncoder().encode([f, c]))
+    check(asOld?.count == 2 && asOld?[0].urlString == "", "an older build's shape still decodes folders")
+    let fNoUrl = try! JSONDecoder().decode([BookmarkItem].self, from: Data(#"[{"id":"x","title":"X","kind":"folder"},{"id":"y","title":"Y","urlString":"https://y.test","kind":"future"}]"#.utf8))
+    check(fNoUrl[0].isFolder && fNoUrl[0].urlString == "" && !fNoUrl[1].isFolder, "folder without url and unknown kind decode")
+    check((try? JSONDecoder().decode([BookmarkItem].self, from: Data(#"[{"title":"no url"}]"#.utf8))) == nil, "a bookmark without url still fails like before (salvaged by Persistence)")
+
+    func bm(_ id: String, _ parent: String? = nil) -> BookmarkItem { BookmarkItem(id: id, title: id, urlString: "https://\(id).test", parentId: parent) }
+    func fo(_ id: String, _ parent: String? = nil) -> BookmarkItem { BookmarkItem.folder(id: id, title: id, parentId: parent) }
+    func ids(_ a: [BookmarkItem]) -> [String] { a.map { $0.id } }
+    let tree = [bm("a"), fo("F"), bm("b", "F"), fo("G", "F"), bm("c", "G"), bm("d"), bm("e", "missing"), bm("f", "a")]
+    check(ids(BookmarkTree.children(of: nil, in: tree)) == ["a", "F", "d", "e", "f"], "orphans and bookmark-parents count as top level")
+    check(ids(BookmarkTree.slotItems(tree)) == ["a", "d", "e", "f"], "Cmd+1..9 slots are top-level bookmarks, folders skipped")
+    check(BookmarkTree.slotItems((0..<12).map { bm("n\($0)") }).count == 9, "at most nine slots")
+    check(ids(BookmarkTree.bookmarks(under: "F", in: tree)) == ["b", "c"], "open all lists nested bookmarks in order")
+    check(BookmarkTree.flattened(tree).map { "\($0.item.id)\($0.depth)" } == ["a0", "F0", "b1", "G1", "c2", "d0", "e0", "f0"], "flattened depth order")
+    let cyc = [fo("A", "B"), fo("B", "A"), bm("x", "A")]
+    check(ids(BookmarkTree.children(of: nil, in: cyc)).count == 1 && ids(BookmarkTree.flattened(cyc).map { $0.item }).count == 3, "a folder cycle is broken, nothing lost")
+    check(BookmarkTree.moving("F", toParent: "G", before: nil, in: tree) == nil && BookmarkTree.moving("F", toParent: "F", before: nil, in: tree) == nil && BookmarkTree.moving("a", toParent: "d", before: nil, in: tree) == nil, "no folder into itself, its child, or a bookmark")
+    let m1 = BookmarkTree.moving("d", toParent: "F", before: "b", in: tree)!
+    check(ids(BookmarkTree.children(of: "F", in: m1)) == ["d", "b", "G"], "move into folder before a sibling")
+    let m2 = BookmarkTree.moving("a", toParent: nil, before: "d", in: tree)!
+    check(ids(BookmarkTree.children(of: nil, in: m2)) == ["F", "a", "d", "e", "f"], "reorder on the bar")
+    let m3 = BookmarkTree.moving("a", toParent: nil, before: "a", in: tree)!
+    check(ids(BookmarkTree.children(of: nil, in: m3)) == ["F", "d", "e", "f", "a"] || ids(BookmarkTree.children(of: nil, in: m3)) == ids(BookmarkTree.children(of: nil, in: tree)), "moving before itself does not crash or drop")
+    check(BookmarkTree.moving("b", toParent: nil, before: nil, in: tree)!.count == tree.count, "move keeps every item")
+    check(ids(BookmarkTree.deleting("F", in: tree)) == ["a", "d", "e", "f"], "delete folder with contents removes descendants")
+    let k = BookmarkTree.deletingFolderKeepingContents("F", in: tree)
+    check(ids(BookmarkTree.children(of: nil, in: k)) == ["a", "b", "G", "d", "e", "f"] && !k.contains { $0.id == "F" } && ids(BookmarkTree.children(of: "G", in: k)) == ["c"], "delete folder keeping contents promotes members in place")
+    let k2 = BookmarkTree.deletingFolderKeepingContents("G", in: tree)
+    check(ids(BookmarkTree.children(of: "F", in: k2)) == ["b", "c"], "nested folder contents move up one level")
+    check(BookmarkTree.folderTargets(in: tree, excluding: "F").isEmpty && BookmarkTree.folderTargets(in: tree, excluding: "a").map { $0.folder.id } == ["F", "G"], "move targets exclude self and descendants")
+}
+do {
+    typealias S = BookmarkBarItemSpec
+    let few = [S(isFolder: false, labelWidth: 40), S(isFolder: true, labelWidth: 30)]
+    check(BookmarkBarLayout.plan(few, available: 400) == BookmarkBarPlan(mode: .full, visibleCount: 2, hasOverflow: false), "all fit: full labels")
+    let wide = (0..<6).map { _ in S(isFolder: false, labelWidth: 200) }
+    check(BookmarkBarLayout.plan(wide, available: 6 * 151 + 10).mode == .shortened, "long labels shorten to 120 before icons")
+    check(BookmarkBarLayout.itemWidth(wide[0], mode: .shortened) == 6 + 14 + 5 + 120 + 6, "shortened width is capped")
+    let many = (0..<30).map { _ in S(isFolder: false, labelWidth: 60) }
+    let p = BookmarkBarLayout.plan(many, available: 30 * 26 + 29 * 2)
+    check(p.mode == .iconsOnly && p.visibleCount == 30 && !p.hasOverflow, "favicon only when it fits icons")
+    let q = BookmarkBarLayout.plan(many, available: 300)
+    check(q.mode == .iconsOnly && q.hasOverflow && q.visibleCount > 0 && q.visibleCount < 30 && BookmarkBarLayout.itemWidth(many[0], mode: .iconsOnly) * CGFloat(q.visibleCount) + 2 * CGFloat(q.visibleCount - 1) <= 300 - 28, "overflow holds the rest and visible ones fit")
+    check(BookmarkBarLayout.plan(many, available: 10) == BookmarkBarPlan(mode: .iconsOnly, visibleCount: 0, hasOverflow: true), "nothing fits: all in overflow")
+    check(BookmarkBarLayout.plan([], available: 0) == BookmarkBarPlan(mode: .full, visibleCount: 0, hasOverflow: false), "empty bar")
+    check(BookmarkBarLayout.itemWidth(S(isFolder: true, labelWidth: 300), mode: .iconsOnly) == 6 + 14 + 5 + 64 + 4 + 8 + 6, "folders keep a short label in icon mode")
+    var last = 99
+    var monotone = true
+    for w in stride(from: 1200, through: 100, by: -20) { let v = BookmarkBarLayout.plan(many, available: CGFloat(w)).visibleCount; if v > last { monotone = false }; last = v }
+    check(monotone, "narrower never shows more")
+    let fr: [(minX: CGFloat, maxX: CGFloat, droppableFolder: Bool)] = [(12, 60, false), (62, 140, true), (142, 200, false)]
+    check(BookmarkDrop.target(x: 100, frames: fr) == .folder(1) && BookmarkDrop.target(x: 70, frames: fr) == .insert(1) && BookmarkDrop.target(x: 30, frames: fr) == .insert(0) && BookmarkDrop.target(x: 190, frames: fr) == .insert(3) && BookmarkDrop.target(x: 135, frames: fr) == .insert(2), "drop target: folder middle or nearest gap")
+}
+runTabTests(check)
 d.removePersistentDomain(forName: suite)
 try? FileManager.default.removeItem(at: scratchRecovery)
 print(fails == 0 ? "ALL PASS" : "\(fails) FAILED")

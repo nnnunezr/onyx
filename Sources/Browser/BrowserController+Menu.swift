@@ -195,9 +195,10 @@ extension BrowserController {
 extension BrowserController: NSMenuDelegate {
     func menuNeedsUpdate(_ menu: NSMenu) {
         guard menu.title == "Bookmarks" else { return }
+        let slots = BookmarkTree.slotItems(bookmarks)
         for item in menu.items where item.action == #selector(menuOpenBookmarkSlot(_:)) {
-            if item.tag < bookmarks.count {
-                item.title = bookmarks[item.tag].title
+            if item.tag < slots.count {
+                item.title = slots[item.tag].title
                 item.isHidden = false
             } else {
                 item.title = "Bookmark \(item.tag + 1)"

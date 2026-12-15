@@ -68,6 +68,7 @@ extension BrowserController {
             config.userContentController.add(self, name: name)
         }
         config.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "onyxFetchFeed")
+        config.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "onyxMarket")
         config.userContentController.add(self, contentWorld: .defaultClient, name: "onyxContextMenu")
         
         profileConfigurations[profile.id] = config

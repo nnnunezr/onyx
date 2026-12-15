@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8"?><feed
+	xmlns="http://www.w3.org/2005/Atom"
+	xmlns:thr="http://purl.org/syndication/thread/1.0"
+	xml:lang="en-US"
+	>
+	<title type="text">The Verge</title>
+	<subtitle type="text">The Verge is about technology and how it makes us feel. Founded in 2011, we offer our audience everything from breaking news to reviews to award-winning features and investigations, on our site, in video, and in podcasts.</subtitle>
+
+	<updated>2026-12-14T19:41:50+00:00</updated>
+
+	<link rel="alternate" type="text/html" href="https://www.theverge.com" />
+	<id>https://www.theverge.com/rss/index.xml</id>
+	<link rel="self" type="application/atom+xml" href="https://www.theverge.com/rss/index.xml" />
+
+	<icon>https://platform.theverge.com/wp-content/uploads/sites/2/2025/01/verge-rss-large_80b47e.png?w=150&amp;h=150&amp;crop=1</icon>
+		<entry>
+			
+			<author>
+				<name>Sean Hollister</name>
+			</author>
+			
+			<title type="html"><![CDATA[One label is about to change how you shop online]]></title>
+			<link rel="alternate" type="text/html" href="https://www.theverge.com/policy/1055178/fcc-id-required-online-marketplaces-amazon-ebay-aliexpress-temu-etsy-tiktok" />
+			<id>https://www.theverge.com/?p=1055178</id>
+			<updated>2026-12-14T14:41:50-05:00</updated>
+			<published>2026-12-14T14:41:50-05:00</published>
+			<category scheme="https://www.theverge.com" term="Gadgets" /><category scheme="https://www.theverge.com" term="Policy" /><category scheme="https://www.theverge.com" term="Report" /><category scheme="https://www.theverge.com" term="Tech" />
+							<summary type="html"><![CDATA[People know that online marketplaces sell gadgets they probably shouldn't. Banned, hackable, misleading, unsafe, and copyright-infringing items keep popping up like sore thumbs, despite laws that should rein them in. Now, the FCC is doing something dramatic that could change which products you see on digital storefronts like Amazon. By June 1st, 2027, the agency [&#8230;]]]></summary>
+			
+							<content type="html"><![CDATA[<figure><img src="https://platform.theverge.com/wp-content/uploads/sites/2/sample.jpg?quality=90&strip=all" /></figure><p>Body removed from this fixture; only the first image and this line are kept for the parser test.</p>]]></content>
+			
+					</entry>
+			<entry>
+			
+			<author>
+				<name>Emma Roth</name>
+			</author>
+			
+			<title type="html"><![CDATA[OpenAI claims ChatGPT will use your computer faster than you can with Skydive]]></title>
+			<link rel="alternate" type="text/html" href="https://www.theverge.com/ai-artificial-intelligence/1055846/openai-skydive-chatgpt-computer-use" />
+			<id>https://www.theverge.com/?p=1055846</id>
+			<updated>2026-12-14T14:34:24-05:00</updated>
+			<published>2026-12-14T14:00:00-05:00</published>
+			<category scheme="https://www.theverge.com" term="AI" /><category scheme="https://www.theverge.com" term="Apps" /><category scheme="https://www.theverge.com" term="News" /><category scheme="https://www.theverge.com" term="OpenAI" /><category scheme="https://www.theverge.com" term="Tech" />
+							<summary type="html"><![CDATA[OpenAI is rolling out a big upgrade to ChatGPT's macOS desktop app, saying it can now control your computer to get things done "in a fraction of the time it would take a human." It's calling the speedier interface Skydive, and it operates using OpenAI's new GPT-6.1 Terra model, allowing it to click through apps, [&#8230;]]]></summary>
+			
+							<content type="html"><![CDATA[<figure><img src="https://platform.theverge.com/wp-content/uploads/sites/2/sample.jpg?quality=90&strip=all" /></figure><p>Body removed from this fixture; only the first image and this line are kept for the parser test.</p>]]></content>
+			
+					</entry>
+			<entry>
+			
+			<author>
+				<name>Jess Weatherbed</name>
+			</author>
+			
+			<title type="html"><![CDATA[Apple’s iOS 27.3 update expands Siri AI]]></title>
+			<link rel="alternate" type="text/html" href="https://www.theverge.com/tech/1055610/apple-ios-27-3-update-availability" />
+			<id>https://www.theverge.com/?p=1055610</id>
+			<updated>2026-12-14T13:32:19-05:00</updated>
+			<published>2026-12-14T13:32:19-05:00</published>
+			<category scheme="https://www.theverge.com" term="AI" /><category scheme="https://www.theverge.com" term="Apple" /><category scheme="https://www.theverge.com" term="iOS" /><category scheme="https://www.theverge.com" term="News" /><category scheme="https://www.theverge.com" term="Tech" />
+							<summary type="html"><![CDATA[Apple has just released iOS 27.3, introducing expanded capabilities for Siri AI alongside additional updates to the Safari, Health, and Apple TV apps on iPhones. It's another big software update since Apple launched its long-awaited Siri AI overhaul with iOS 27 in September, with Bloomberg reporting that even bigger multitasking-focused updates are expected for iOS [&#8230;]]]></summary>
+			
+							<content type="html"><![CDATA[<figure><img src="https://platform.theverge.com/wp-content/uploads/sites/2/sample.jpg?quality=90&strip=all" /></figure><p>Body removed from this fixture; only the first image and this line are kept for the parser test.</p>]]></content>
+			
+					</entry>
+			<entry>
+			
+			<author>
+				<name>Sheena Vasani</name>
+			</author>
+			
+			<title type="html"><![CDATA[The sweat-resistant Beats 360 headphones are back to their best price]]></title>
+			<link rel="alternate" type="text/html" href="https://www.theverge.com/gadgets/1055700/beats-360-apple-watch-se-amazon-deal-sale" />
+			<id>https://www.theverge.com/?p=1055700</id>
+			<updated>2026-12-14T13:17:55-05:00</updated>
+			<published>2026-12-14T13:17:55-05:00</published>
+			<category scheme="https://www.theverge.com" term="Deals" /><category scheme="https://www.theverge.com" term="Gadgets" /><category scheme="https://www.theverge.com" term="Verge Shopping" />
+							<summary type="html"><![CDATA[If you’re looking to get a head start on your fitness resolutions but prefer working out with over-ear headphones instead of earbuds, the Beats 360 have returned to their all-time low of $249 ($101 off) at Amazon, Best Buy, and Walmart. Unlike most over-ear headphones, the 360 are built to better withstand sweaty workouts (or [&#8230;]]]></summary>
+			
+							<content type="html"><![CDATA[<figure><img src="https://platform.theverge.com/wp-content/uploads/sites/2/sample.jpg?quality=90&strip=all" /></figure><p>Body removed from this fixture; only the first image and this line are kept for the parser test.</p>]]></content>
+			
+					</entry>
+			<entry>
+			
+			<author>
+				<name>Victoria Song</name>
+			</author>
+			
+			<title type="html"><![CDATA[Apple is delaying Siri Recap and Live Rewind]]></title>
+			<link rel="alternate" type="text/html" href="https://www.theverge.com/news/1055729/apple-is-delaying-siri-recap-and-live-rewind" />
+			<id>https://www.theverge.com/?p=1055729</id>
+			<updated>2026-12-14T13:24:00-05:00</updated>
+			<published>2026-12-14T13:16:12-05:00</published>
+			<category scheme="https://www.theverge.com" term="AI" /><category scheme="https://www.theverge.com" term="Apple" /><category scheme="https://www.theverge.com" term="Gadgets" /><category scheme="https://www.theverge.com" term="News" /><category scheme="https://www.theverge.com" term="Privacy" /><category scheme="https://www.theverge.com" term="Tech" /><category scheme="https://www.theverge.com" term="Wearable" />
+							<summary type="html"><![CDATA[Apple is delaying Siri Recap and Live Rewind, two features that would've let users turn the Apple Watch Series 12 and Ultra 4 into always-listening devices. "We are delaying the public release of Siri Recap and Live Rewind while we continue to refine them and address feedback from customers and the broader community," Apple spokesperson [&#8230;]]]></summary>
+			
+							<content type="html"><![CDATA[<figure><img src="https://platform.theverge.com/wp-content/uploads/sites/2/sample.jpg?quality=90&strip=all" /></figure><p>Body removed from this fixture; only the first image and this line are kept for the parser test.</p>]]></content>
+			
+					</entry>
+			<entry>
+			
+			<author>
+				<name>Stevie Bonifield</name>
+			</author>
+			
+			<title type="html"><![CDATA[Apple CEO John Ternus says he uses AI ‘many times a day,’ and not just Siri]]></title>
+			<link rel="alternate" type="text/html" href="https://www.theverge.com/tech/1055800/john-ternus-omr-podcast-apple-ai-interview" />
+			<id>https://www.theverge.com/?p=1055800</id>
+			<updated>2026-12-14T12:37:01-05:00</updated>
+			<published>2026-12-14T12:37:01-05:00</published>
+			<category scheme="https://www.theverge.com" term="AI" /><category scheme="https://www.theverge.com" term="Apple" /><category scheme="https://www.theverge.com" term="News" /><category scheme="https://www.theverge.com" term="Tech" />
+							<summary type="html"><![CDATA[If you ask John Ternus, Apple isn't "passive" on AI - it just doesn't want to "ship technology for technology's sake." Apple's sluggish roll-out of its AI features was one of the biggest problems facing Apple's new CEO when he took over for Tim Cook earlier this year, as the company continues to lag behind [&#8230;]]]></summary>
+			
+							<content type="html"><![CDATA[<figure><img src="https://platform.theverge.com/wp-content/uploads/sites/2/sample.jpg?quality=90&strip=all" /></figure><p>Body removed from this fixture; only the first image and this line are kept for the parser test.</p>]]></content>
+			
+					</entry>
+			<entry>
+			
+			<author>
+				<name>Jay Peters</name>
+			</author>
+			
+			<title type="html"><![CDATA[Gemini AI is getting a Muse-like agentic makeover]]></title>
+			<link rel="alternate" type="text/html" href="https://www.theverge.com/tech/1055733/google-gemini-ai-agent" />
+			<id>https://www.theverge.com/?p=1055733</id>
+			<updated>2026-12-14T11:49:08-05:00</updated>
+			<published>2026-12-14T12:00:00-05:00</published>
+			<category scheme="https://www.theverge.com" term="AI" /><category scheme="https://www.theverge.com" term="Google" /><category scheme="https://www.theverge.com" term="News" /><category scheme="https://www.theverge.com" term="Tech" />
+							<summary type="html"><![CDATA[Google is giving Gemini a big revamp that makes it look and work more similarly to buzzy AI agents like Meta's Muse. Google is playing a little catch-up here. While Google arguably beat Meta to AI agents with the impressive Gemini Spark earlier this year, that was initially gated behind Google's AI Ultra plan, and [&#8230;]]]></summary>
+			
+							<content type="html"><![CDATA[<figure><img src="https://platform.theverge.com/wp-content/uploads/sites/2/sample.jpg?quality=90&strip=all" /></figure><p>Body removed from this fixture; only the first image and this line are kept for the parser test.</p>]]></content>
+			
+					</entry>
+			<entry>
+			
+			<author>
+				<name>Cameron Faulkner</name>
+			</author>
+			
+			<title type="html"><![CDATA[The PlayStation 5 and PS5 Pro are back in stock (update: sold out)]]></title>
+			<link rel="alternate" type="text/html" href="https://www.theverge.com/gadgets/1053926/sony-playstation-5-digital-edition-pro-restock-holiday-2026" />
+			<id>https://www.theverge.com/?p=1053926</id>
+			<updated>2026-12-14T11:05:45-05:00</updated>
+			<published>2026-12-14T10:59:39-05:00</published>
+			<category scheme="https://www.theverge.com" term="Deals" /><category scheme="https://www.theverge.com" term="Gadgets" /><category scheme="https://www.theverge.com" term="Verge Shopping" />
+							<summary type="html"><![CDATA[Editor’s note: Both consoles have sold out at Amazon, so we’re hanging the sign. We’ll keep our eyes out for any other restocks ahead of the holidays. Sony’s PlayStation 5 has been very difficult to find in stock this season. You can blame RAMageddon, which was a factor in the consoles’ March price increases, or [&#8230;]]]></summary>
+			
+							<content type="html"><![CDATA[<figure><img src="https://platform.theverge.com/wp-content/uploads/sites/2/sample.jpg?quality=90&strip=all" /></figure><p>Body removed from this fixture; only the first image and this line are kept for the parser test.</p>]]></content>
+			
+					</entry>
+			<entry>
+			
+			<author>
+				<name>Emma Roth</name>
+			</author>
+			
+			<title type="html"><![CDATA[Publishers say Meta planned book-scanning operation to train AI on millions of titles]]></title>
+			<link rel="alternate" type="text/html" href="https://www.theverge.com/tech/1055677/meta-project-vellum-book-scanning" />
+			<id>https://www.theverge.com/?p=1055677</id>
+			<updated>2026-12-14T10:40:17-05:00</updated>
+			<published>2026-12-14T10:27:04-05:00</published>
+			<category scheme="https://www.theverge.com" term="AI" /><category scheme="https://www.theverge.com" term="Copyright" /><category scheme="https://www.theverge.com" term="Law" /><category scheme="https://www.theverge.com" term="Meta" /><category scheme="https://www.theverge.com" term="News" /><category scheme="https://www.theverge.com" term="Policy" /><category scheme="https://www.theverge.com" term="Tech" />
+							<summary type="html"><![CDATA[Meta aimed to avoid book piracy concerns when training its AI models by purchasing millions of physical copies and running them through industrial scanners - potentially destroying them in the process, according to a report from Politico. Internal documents revealed as part of copyright lawsuits against Meta lay out "Project Vellum," an operation that at [&#8230;]]]></summary>
+			
+							<content type="html"><![CDATA[<figure><img src="https://platform.theverge.com/wp-content/uploads/sites/2/sample.jpg?quality=90&strip=all" /></figure><p>Body removed from this fixture; only the first image and this line are kept for the parser test.</p>]]></content>
+			
+					</entry>
+			<entry>
+			
+			<author>
+				<name>Nilay Patel</name>
+			</author>
+			
+			<title type="html"><![CDATA[Stack Overflow’s boss insists it isn’t dying]]></title>
+			<link rel="alternate" type="text/html" href="https://www.theverge.com/podcast/1049447/stack-overflow-ceo-prashanth-chandrasekar-ai-coding-agents-claude-code-codex" />
+			<id>https://www.theverge.com/?p=1049447</id>
+			<updated>2026-12-14T10:05:50-05:00</updated>
+			<published>2026-12-14T10:00:00-05:00</published>
+			<category scheme="https://www.theverge.com" term="AI" /><category scheme="https://www.theverge.com" term="Anthropic" /><category scheme="https://www.theverge.com" term="Business" /><category scheme="https://www.theverge.com" term="Decoder" /><category scheme="https://www.theverge.com" term="OpenAI" /><category scheme="https://www.theverge.com" term="Podcasts" /><category scheme="https://www.theverge.com" term="Tech" />
+							<summary type="html"><![CDATA[Today, I&#8217;m talking with Stack Overflow CEO Prashanth Chandrasekar. It’s Prasanth’s third time on the show, and it’s fair to say our conversations about what Stack Overflow is and who it’s for have been radically different every time. That’s because of AI, of course; agents are now writing an enormous amount of code, and Stack [&#8230;]]]></summary>
+			
+							<content type="html"><![CDATA[<figure><img src="https://platform.theverge.com/wp-content/uploads/sites/2/sample.jpg?quality=90&strip=all" /></figure><p>Body removed from this fixture; only the first image and this line are kept for the parser test.</p>]]></content>
+			
+					</entry>
+	</feed>

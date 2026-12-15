@@ -27,6 +27,21 @@ cp "$DIR/onyx" "$MACOS/$APP_NAME"
 cp "$DIR/startpage.html" "$RESOURCES/startpage.html"
 cp "$DIR/settings.html" "$RESOURCES/settings.html"
 cp "$DIR/anime.min.js" "$RESOURCES/anime.min.js"
+for f in onyx-time.js kinetic.js globe.js solar-system.js planet-view.js onyx-feeds.js onyx-hub.js onyx-hub.css; do cp "$DIR/$f" "$RESOURCES/$f"; done
+# WebKit treats bundled file:// images as cross-origin, so WebGL cannot read them; data URLs it can.
+printf "window.OnyxEarthTextures = { day: 'data:image/jpeg;base64,%s', night: 'data:image/jpeg;base64,%s' };\n" \
+    "$(base64 -i "$DIR/earth/day.jpg")" "$(base64 -i "$DIR/earth/night.jpg")" > "$RESOURCES/earth-textures.js"
+# Same for the planet maps: planets/<name>.jpg and planets/saturn-rings.png that exist become data URLs, loaded when a planet is first opened.
+# Missing files are skipped (the planet then draws its procedural look); with none at all the object is empty.
+{
+    printf "window.OnyxPlanetTextures = {"
+    for f in "$DIR"/planets/*.jpg "$DIR"/planets/*.png; do
+        [ -f "$f" ] || continue
+        case "$f" in *.jpg) mime=image/jpeg ;; *) mime=image/png ;; esac
+        printf "\n  '%s': 'data:%s;base64,%s'," "$(basename "${f%.*}")" "$mime" "$(base64 -i "$f" | tr -d '\n')"
+    done
+    printf "\n};\n"
+} > "$RESOURCES/planet-textures.js"
 cp "$DIR/AppIcon.icns" "$RESOURCES/AppIcon.icns"
 cp "$DIR/logo.svg" "$RESOURCES/logo.svg"
 
@@ -52,7 +67,7 @@ cat <<EOF > "$CONTENTS/Info.plist"
         <string>MacOSX</string>
     </array>
     <key>CFBundleShortVersionString</key>
-    <string>1.3.0</string>
+    <string>1.4.0</string>
     <key>CFBundleVersion</key>
     <string>$BUILD_REV</string>
     <key>CFBundleIconFile</key>

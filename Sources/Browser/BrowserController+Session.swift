@@ -8,11 +8,6 @@ extension BrowserController {
     /// What to open at launch. Unset means restore: the browser remembers unless told otherwise.
     var startupBehavior: String { UserDefaults.standard.string(forKey: "OnyxStartupBehavior") ?? "restore" }
 
-    private struct SavedWorkspace: Codable {
-        var urls: [String]
-        var activeIndex: Int
-    }
-
     /// Onyx's bundled pages are saved as onyx:// aliases so a rebuilt/moved bundle still resolves.
     private func sessionString(for tab: BrowserTab) -> String? {
         let url = tab.webView.url ?? tab.url
@@ -23,14 +18,22 @@ extension BrowserController {
     }
 
     private func snapshot(_ tabList: [BrowserTab], activeIndex: Int) -> SavedWorkspace {
-        var urls: [String] = []
-        var mappedActive = 0
-        for (i, tab) in tabList.enumerated() {
-            guard let str = sessionString(for: tab) else { continue }
-            if i == activeIndex { mappedActive = urls.count }
-            urls.append(str)
+        SessionSnapshot.make(tabs: tabList.map { (sessionString(for: $0), $0.isPinned, $0.groupID) },
+                             activeIndex: activeIndex, groups: tabGroups)
+    }
+
+    /// Pins and groups saved for tabs `first..<first + saved.urls.count`. Old data has neither.
+    private func applySavedTabState(_ saved: SavedWorkspace, firstIndex first: Int) {
+        for i in saved.pinned ?? [] where saved.urls.indices.contains(i) && tabs.indices.contains(first + i) {
+            tabs[first + i].isPinned = true
         }
-        return SavedWorkspace(urls: urls, activeIndex: mappedActive)
+        for group in saved.groups ?? [] {
+            let id = UUID()   // fresh id: "reopen last session" can restore the same group twice
+            tabGroups[id] = TabGroup(id: id, name: group.name, color: TabGroupPalette.clamped(group.color), collapsed: group.collapsed)
+            for i in group.members where saved.urls.indices.contains(i) && tabs.indices.contains(first + i) && !tabs[first + i].isPinned {
+                tabs[first + i].groupID = id
+            }
+        }
     }
 
     private static let lastSessionDefaultsKey = "OnyxLastSession"
@@ -123,6 +126,7 @@ extension BrowserController {
         for str in saved.urls {
             createNewTab(url: resolveQuery(str), switchTo: false)
         }
+        applySavedTabState(saved, firstIndex: 0)
         selectTab(at: min(max(saved.activeIndex, 0), tabs.count - 1))
         return true
     }
@@ -144,6 +148,7 @@ extension BrowserController {
             for str in saved.urls {
                 createNewTab(url: resolveQuery(str), switchTo: false)
             }
+            applySavedTabState(saved, firstIndex: firstNew)
             selectTab(at: firstNew + min(max(saved.activeIndex, 0), saved.urls.count - 1))
             if replaceStartPage {
                 closeTab(at: 0)
